@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MyKey Music Labs — Belajar Piano Jadi Menyenangkan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #FFD93D; --yellow-dark: #E6B800; --yellow-pale: #FFF8DC;
+      --coral: #FF6B6B; --coral-dark: #E05555;
+      --mint: #6BCB77; --mint-dark: #4CAF59;
+      --purple: #7F77DD; --purple-dark: #534AB7;
+      --bg-page: #2d1b69; --bg-card: #3d2485;
+      --bg-section: #4a2d85; --bg-input: #3d2485;
+      --border: #5438a8; --border-warm: #5438a8;
+      --text: #f0eeff; --text-muted: #a89fd4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-page);
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+
+    body::before { content: ''; position: fixed; top: -120px; right: -120px; width: 400px; height: 400px; background: radial-gradient(circle, #5438a8 0%, #4a2d8533 50%, transparent 75%); pointer-events: none; }
+    body::after  { content: ''; position: fixed; bottom: -120px; left: -120px; width: 350px; height: 350px; background: radial-gradient(circle, #3d2485 0%, #5438a822 60%, transparent 80%); pointer-events: none; }
+
+    .deco { position: fixed; font-size: 28px; opacity: 0.1; pointer-events: none; animation: float 6s ease-in-out infinite; }
+    .deco:nth-child(1) { top: 10%; left: 8%; animation-delay: 0s; }
+    .deco:nth-child(2) { top: 20%; right: 6%; animation-delay: 1s; }
+    .deco:nth-child(3) { bottom: 25%; left: 5%; animation-delay: 2s; }
+    .deco:nth-child(4) { bottom: 15%; right: 8%; animation-delay: 0.5s; }
+    @keyframes float { 0%,100%{transform:translateY(0) rotate(-5deg)} 50%{transform:translateY(-14px) rotate(5deg)} }
+
+    .card {
+      background: var(--bg-card); border-radius: 28px;
+      border: 2px solid var(--border-warm); box-shadow: 0 8px 0 #1a0e4a;
+      padding: 2rem; width: 100%; max-width: 400px;
+      position: relative; z-index: 1;
+    }
+
+    /* ─── Logo ─── */
+    .logo-area { text-align: center; margin-bottom: 1.5rem; }
+    .logo-bubble { width: 64px; height: 64px; background: var(--yellow); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 12px; box-shadow: 0 5px 0 var(--yellow-dark); }
+    .logo-title { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--text); margin-bottom: 4px; }
+    .logo-sub   { font-size: 13px; color: var(--text-muted); font-weight: 700; }
+
+    /* ─── URL Banner (rejected / verified) ─── */
+    .url-banner {
+      border-radius: 14px; padding: 12px 16px; margin-bottom: 1.25rem;
+      font-size: 13px; font-weight: 700; line-height: 1.6; display: none;
+    }
+    .url-banner.show { display: block; }
+    .url-banner.rejected { background: #4a1515; border: 2px solid #7a2020; color: #ff9a9a; }
+    .url-banner.info     { background: #1a3d2b; border: 2px solid #2d6b4a; color: #6BCB77; }
+
+    /* ─── Buttons Hero ─── */
+    .btn-hero {
+      width: 100%; padding: 16px; border-radius: 18px;
+      border: 2px solid var(--yellow-dark);
+      background: var(--yellow); color: #5C4400;
+      font-family: 'Fredoka One', cursive; font-size: 20px;
+      cursor: pointer; box-shadow: 0 5px 0 var(--yellow-dark);
+      transition: transform 0.1s, box-shadow 0.1s;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      margin-bottom: 10px;
+    }
+    .btn-hero:hover { background: #FFE55A; }
+    .btn-hero:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--yellow-dark); }
+    .btn-hero-sub { font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; color: #7A5C00; opacity: 0.85; }
+
+    .secondary-options { display: flex; gap: 8px; margin-bottom: 1.5rem; }
+    .btn-secondary {
+      flex: 1; padding: 10px 8px; border-radius: 14px;
+      border: 2px solid var(--border-warm); background: #4a2d85; color: #e8e0ff;
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      cursor: pointer; text-align: center; transition: all 0.15s;
+      box-shadow: 0 3px 0 #5438a8; line-height: 1.4;
+    }
+    .btn-secondary:hover { background: #EDE8FF; border-color: var(--purple); color: var(--purple-dark); }
+    .btn-secondary:active { transform: translateY(2px); box-shadow: none; }
+
+    /* ─── Role Picker ─── */
+    .role-picker { display: flex; gap: 10px; margin-bottom: 1rem; }
+    .role-pill {
+      flex: 1; padding: 12px 8px; border-radius: 16px;
+      border: 2px solid var(--border); background: #4a2d85; color: var(--text-muted);
+      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+      cursor: pointer; text-align: center; transition: all 0.2s;
+      box-shadow: 0 3px 0 #3a2070; line-height: 1.4;
+    }
+    .role-pill:hover { border-color: var(--purple); background: #3d2485; }
+    .role-pill.active {
+      border-color: var(--purple); background: var(--purple);
+      color: #fff; box-shadow: 0 3px 0 var(--purple-dark);
+    }
+    .role-pill.active-teacher {
+      border-color: #2d6b4a; background: #1a3d2b;
+      color: #6BCB77; box-shadow: 0 3px 0 #145c3a;
+    }
+    .role-pill-icon { font-size: 22px; display: block; margin-bottom: 4px; }
+    .role-pill-sub  { font-size: 11px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
+
+    /* ─── Teacher Info Banner ─── */
+    .teacher-banner {
+      background: #1a3d2b; border: 2px solid #2d6b4a; border-radius: 14px;
+      padding: 12px 14px; margin-bottom: 1rem; display: none;
+      animation: fadeSlide 0.25s ease;
+    }
+    .teacher-banner.show { display: block; }
+    @keyframes fadeSlide { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+    .teacher-banner-title { font-size: 13px; font-weight: 800; color: #6BCB77; margin-bottom: 4px; }
+    .teacher-banner-list  { font-size: 12px; font-weight: 700; color: #4CAF59; line-height: 1.8; }
+    .teacher-banner-cta   { margin-top: 10px; }
+    .btn-daftar-guru {
+      display: block; width: 100%; padding: 10px; border-radius: 12px;
+      background: #6BCB77; border: 2px solid #4CAF59; color: #0a2e14;
+      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 900;
+      cursor: pointer; text-align: center; box-shadow: 0 3px 0 #4CAF59;
+      transition: transform 0.1s, box-shadow 0.1s; text-decoration: none;
+    }
+    .btn-daftar-guru:hover  { background: #7ad480; }
+    .btn-daftar-guru:active { transform: translateY(2px); box-shadow: none; }
+
+    /* ─── Login Context Banner ─── */
+    .login-context { border-radius: 14px; padding: 12px 16px; margin-bottom: 1rem; display: none; }
+    .login-context.show { display: block; }
+    .login-context.mode-main  { background: #3d2485; border: 2px solid #5438a8; }
+    .login-context.mode-guru  { background: #1a3d2b; border: 2px solid #2d6b4a; }
+    .login-context.mode-lihat { background: #3d2a10; border: 2px solid #7a5500; }
+    .context-title { font-family: 'Fredoka One', cursive; font-size: 16px; margin-bottom: 3px; color: #f0eeff; }
+    .context-desc  { font-size: 12px; font-weight: 700; color: var(--text-muted); line-height: 1.5; }
+
+    /* ─── Error ─── */
+    .error-msg {
+      font-size: 13px; font-weight: 700; color: #ff9a9a;
+      background: #4a1515; border: 2px solid #7a2020;
+      border-radius: 12px; padding: 10px 14px; margin-bottom: 1rem; display: none;
+    }
+
+    /* ─── Login Section ─── */
+    .login-section { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+    .login-section.open { max-height: 600px; }
+
+    .google-btn {
+      width: 100%; padding: 12px; border: 2px solid var(--border-warm);
+      border-radius: 14px; background: var(--bg-card); color: var(--text);
+      font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      margin-bottom: 0.75rem; box-shadow: 0 3px 0 #1a0e4a; transition: transform 0.1s;
+    }
+    .google-btn:hover { background: var(--bg-page); }
+    .google-btn:active { transform: translateY(2px); box-shadow: none; }
+    .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .divider { display: flex; align-items: center; gap: 12px; margin-bottom: 0.85rem; }
+    .divider-line { flex: 1; height: 1.5px; background: #5438a8; }
+    .divider-text { font-size: 12px; color: var(--text-muted); font-weight: 700; white-space: nowrap; }
+
+    .field { margin-bottom: 0.85rem; }
+    .field label { display: block; font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 11px 14px; border: 2px solid var(--border-warm);
+      border-radius: 12px; font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 600; color: var(--text); background: var(--bg-input);
+      outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(127,119,221,0.2); }
+    .field input::placeholder { color: var(--text-muted); }
+
+    /* ─── Bug 3 Fix: Forgot password link ─── */
+    .forgot-link { text-align: right; margin-top: -4px; margin-bottom: 0.75rem; }
+    .forgot-link button {
+      font-size: 12px; font-weight: 800; color: var(--text-muted);
+      background: none; border: none; cursor: pointer; transition: color 0.15s;
+      font-family: 'Nunito', sans-serif;
+    }
+    .forgot-link button:hover { color: var(--purple); }
+
+    .submit-btn {
+      width: 100%; padding: 13px; border-radius: 14px;
+      border: 2px solid var(--purple-dark); background: var(--purple); color: white;
+      font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900;
+      cursor: pointer; margin-bottom: 0.5rem;
+      box-shadow: 0 4px 0 var(--purple-dark); transition: transform 0.1s, box-shadow 0.1s;
+    }
+    .submit-btn:hover { background: #6E66CC; }
+    .submit-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--purple-dark); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-register {
+      width: 100%; padding: 13px; border-radius: 14px;
+      border: 2px solid #2d6b4a; background: #4CAF59; color: white;
+      font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900;
+      cursor: pointer; margin-bottom: 0.5rem;
+      box-shadow: 0 4px 0 var(--mint-dark); transition: transform 0.1s, box-shadow 0.1s;
+      display: none;
+    }
+    .btn-register:hover { background: #5ABF66; }
+    .btn-register:active { transform: translateY(3px); }
+    .btn-register.show { display: block; }
+
+    .footer-note { font-size: 13px; font-weight: 700; color: var(--text-muted); text-align: center; margin-top: 0.75rem; }
+    .footer-note a { color: var(--purple); text-decoration: none; font-weight: 800; }
+    .footer-note a:hover { text-decoration: underline; }
+
+    /* ─── Reset Password Modal (Bug 3 Fix) ─── */
+    .reset-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.65);
+      z-index: 1000; display: none; align-items: center; justify-content: center;
+      padding: 20px; backdrop-filter: blur(4px);
+    }
+    .reset-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    .reset-box {
+      background: var(--bg-card); border: 2px solid var(--border-warm);
+      border-radius: 24px; padding: 28px; max-width: 360px; width: 100%;
+      box-shadow: 0 8px 0 #1a0e4a;
+    }
+    .reset-title { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--text); margin-bottom: 6px; }
+    .reset-desc  { font-size: 13px; font-weight: 600; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+    .reset-msg   { font-size: 13px; font-weight: 700; border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; display: none; }
+    .reset-msg.ok  { background: #1a3d2b; border: 2px solid #2d6b4a; color: #6BCB77; display: block; }
+    .reset-msg.err { background: #4a1515; border: 2px solid #7a2020; color: #ff9a9a; display: block; }
+    .reset-actions { display: flex; gap: 10px; }
+    .btn-reset-send {
+      flex: 2; padding: 12px; border-radius: 12px;
+      background: var(--purple); border: 2px solid var(--purple-dark);
+      box-shadow: 0 3px 0 var(--purple-dark);
+      color: white; font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 900;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-reset-send:hover { background: #6E66CC; }
+    .btn-reset-send:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-reset-cancel {
+      flex: 1; padding: 12px; border-radius: 12px;
+      background: var(--bg-section); border: 2px solid var(--border);
+      color: var(--text-muted); font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800; cursor: pointer; transition: background 0.15s;
+    }
+    .btn-reset-cancel:hover { background: #3d2485; }
+  </style>
+</head>
+<body>
+
+<span class="deco">🎵</span>
+<span class="deco">🎹</span>
+<span class="deco">🎶</span>
+<span class="deco">🎼</span>
+
+<div class="card">
+  <div class="logo-area">
+    <div class="logo-bubble">
+      <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+        <rect x="4" y="20" width="4" height="8" rx="1" fill="#534AB7"/>
+        <rect x="10" y="14" width="4" height="14" rx="1" fill="#534AB7"/>
+        <rect x="16" y="8" width="4" height="20" rx="1" fill="#534AB7"/>
+        <rect x="22" y="16" width="4" height="12" rx="1" fill="#534AB7"/>
+        <circle cx="24" cy="8" r="3" fill="#2d2b4e"/>
+        <path d="M22 8 L16 6" stroke="#2d2b4e" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-title">MyKey Music Labs</div>
+    <div class="logo-sub" id="logo-sub">Kamu siapa hari ini?</div>
+  </div>
+
+  <!-- Role Picker -->
+  <div class="role-picker">
+    <button class="role-pill active" id="pill-student" onclick="selectRole('student')">
+      <span class="role-pill-icon">🎹</span>
+      Murid
+      <div class="role-pill-sub">Latihan piano</div>
+    </button>
+    <button class="role-pill" id="pill-teacher" onclick="selectRole('teacher')">
+      <span class="role-pill-icon">👩‍🏫</span>
+      Guru / Ortu
+      <div class="role-pill-sub">Pantau progress</div>
+    </button>
+  </div>
+
+  <!-- Teacher Info Banner -->
+  <div class="teacher-banner" id="teacher-banner">
+    <div class="teacher-banner-title">👩‍🏫 Untuk Guru &amp; Orang Tua</div>
+    <div class="teacher-banner-list">
+      ✓ Pantau progress belajar murid<br>
+      ✓ Lihat skor &amp; riwayat game<br>
+      ✓ Bagikan link undangan ke murid<br>
+      ✓ Notifikasi aktivitas belajar
+    </div>
+    <div class="teacher-banner-cta">
+      <a class="btn-daftar-guru" href="register.html?role=teacher">Daftar sebagai Guru / Orang Tua →</a>
+    </div>
+  </div>
+
+  <!-- ✅ Bug 2 Fix: Banner dari URL ?msg= -->
+  <div class="url-banner" id="url-banner"></div>
+
+  <div class="login-context" id="login-context">
+    <div class="context-title" id="context-title"></div>
+    <div class="context-desc"  id="context-desc"></div>
+  </div>
+
+  <div class="error-msg" id="error-msg"></div>
+
+  <div class="login-section open" id="login-section">
+    <button class="google-btn" id="btn-google" onclick="loginGoogle()">
+      <svg width="18" height="18" viewBox="0 0 18 18">
+        <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+        <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
+        <path d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+        <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" fill="#EA4335"/>
+      </svg>
+      Masuk pakai Google
+    </button>
+
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-text">atau pakai email</div>
+      <div class="divider-line"></div>
+    </div>
+
+    <div class="field">
+      <label>Email kamu</label>
+      <input type="email" id="email" placeholder="nama@email.com" autocomplete="email" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+
+    <!-- ✅ Bug 3 Fix: Forgot password link -->
+    <div class="forgot-link">
+      <button onclick="openReset()">Lupa password?</button>
+    </div>
+
+    <button class="submit-btn" id="submit-btn" onclick="loginEmail()">Masuk & Main Sekarang!</button>
+    <button class="btn-register" id="btn-register" onclick="goRegister()">🎉 Buat Akun Gratis</button>
+
+    <div class="footer-note">
+      Belum punya akun? <a href="register.html">Daftar gratis di sini</a>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Bug 3 Fix: Reset Password Modal -->
+<div class="reset-overlay" id="reset-overlay" onclick="closeResetOnBg(event)">
+  <div class="reset-box">
+    <div class="reset-title">🔑 Reset Password</div>
+    <div class="reset-desc">Masukkan email kamu. Kami akan kirim link untuk buat password baru.</div>
+    <div class="reset-msg" id="reset-msg"></div>
+    <div class="field" style="margin-bottom: 14px;">
+      <label>Email kamu</label>
+      <input type="email" id="reset-email" placeholder="nama@email.com" autocomplete="email" />
+    </div>
+    <div class="reset-actions">
+      <button class="btn-reset-cancel" onclick="closeReset()">Batal</button>
+      <button class="btn-reset-send" id="btn-reset-send" onclick="sendReset()">📧 Kirim Link</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { auth, db } from './firebase-config.js';
+  import {
+    signInWithPopup, signInWithEmailAndPassword,
+    GoogleAuthProvider, onAuthStateChanged, sendPasswordResetEmail
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  let currentRole = 'student';
+
+  // ─── Bug 2 Fix: Baca ?msg= dari URL ─────────────────────────────
+  const urlParams = new URLSearchParams(window.location.search);
+  const urlMsg    = urlParams.get('msg');
+  const banner    = document.getElementById('url-banner');
+
+  if (urlMsg === 'rejected') {
+    banner.className  = 'url-banner show rejected';
+    banner.textContent = '🚫 Akun gurumu tidak disetujui atau aksesnya telah dicabut. Hubungi admin untuk informasi lebih lanjut.';
+  } else if (urlMsg === 'verified') {
+    banner.className  = 'url-banner show info';
+    banner.textContent = '✅ Email kamu berhasil diverifikasi! Silakan masuk.';
+  } else if (urlMsg === 'expired') {
+    banner.className  = 'url-banner show rejected';
+    banner.textContent = '⚠️ Sesi kamu sudah berakhir. Silakan masuk kembali.';
+  }
+
+  // ─── Auto redirect kalau sudah login ─────────────────────────────
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (!snap.exists()) return;
+      const data = snap.data();
+      // Guru yang rejected — jangan redirect, biarkan di halaman login
+      if (data.role === 'teacher' && data.isApproved === 'rejected') return;
+      if (data.role === 'admin')        window.location.href = 'admin.html';
+      else if (data.role === 'teacher') window.location.href = 'teacher.html';
+      else                              window.location.href = 'games.html';
+    } catch(e) { console.error(e); }
+  });
+
+  function showError(msg) {
+    const el = document.getElementById('error-msg');
+    el.textContent = msg; el.style.display = 'block';
+  }
+
+  // ─── Bug 1 Fix: handleUser dengan isApproved + photoURL ──────────
+  async function handleUser(user) {
+    const ref  = doc(db, 'users', user.uid);
+    const snap = await getDoc(ref);
+
+    if (!snap.exists()) {
+      // User baru via Google — buat dokumen dengan semua field wajib
+      // termasuk isApproved (wajib per firestore.rules)
+      const referralCode = currentRole === 'teacher'
+        ? 'GURU-' + (user.displayName||'X').replace(/\s/g,'').substring(0,4).toUpperCase() + Math.random().toString(36).substring(2,6).toUpperCase()
+        : null;
+
+      await setDoc(ref, {
+        uid:              user.uid,
+        name:             user.displayName || '',
+        email:            user.email || '',
+        photoURL:         user.photoURL || '',
+        role:             currentRole,
+        teacherId:        null,
+        whatsapp:         '',
+        membershipTier:   'free',
+        membershipExpiry: null,
+        unlockedGames:    [],
+        language:         'id',
+        createdAt:        new Date().toISOString(),
+        isApproved:       currentRole === 'teacher' ? false : true,
+        ...(currentRole === 'teacher' && {
+          referralCode,
+          totalReward: 0,
+        }),
+      });
+
+      // Simpan lookup referralCode → teacherId di collection terpisah (aman, public readable)
+      if (referralCode) {
+        await setDoc(doc(db, 'referralCodes', referralCode), {
+          teacherId: user.uid,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    }
+
+    const data = snap.exists() ? snap.data() : { role: currentRole };
+
+    // Guru yang rejected — jangan redirect, tampilkan pesan
+    if (data.role === 'teacher' && data.isApproved === 'rejected') {
+      showError('🚫 Akun gurumu tidak disetujui atau aksesnya telah dicabut. Hubungi admin.');
+      return;
+    }
+
+    if (data.role === 'admin')        window.location.href = 'admin.html';
+    else if (data.role === 'teacher') window.location.href = 'teacher.html';
+    else                              window.location.href = 'games.html';
+  }
+
+  // ─── Role Picker ─────────────────────────────────────────────────
+  window.selectRole = function(role) {
+    currentRole = role;
+    const pillStudent = document.getElementById('pill-student');
+    const pillTeacher = document.getElementById('pill-teacher');
+    const banner      = document.getElementById('teacher-banner');
+    const submitBtn   = document.getElementById('submit-btn');
+    const logoSub     = document.getElementById('logo-sub');
+
+    if (role === 'teacher') {
+      pillStudent.className = 'role-pill';
+      pillTeacher.className = 'role-pill active-teacher';
+      banner.classList.add('show');
+      submitBtn.textContent = 'Masuk sebagai Guru / Ortu';
+      logoSub.textContent   = 'Dashboard guru & orang tua 👩‍🏫';
+    } else {
+      pillStudent.className = 'role-pill active';
+      pillTeacher.className = 'role-pill';
+      banner.classList.remove('show');
+      submitBtn.textContent = 'Masuk & Main Sekarang!';
+      logoSub.textContent   = 'Kamu siapa hari ini?';
+    }
+  };
+
+  window.goRegister = function() {
+    const ctx = Object.values(contexts).find(c => c.role === currentRole && c.showRegister);
+    window.location.href = (ctx && ctx.redirect) ? ctx.redirect : 'register.html';
+  };
+
+  // ─── Login Google ─────────────────────────────────────────────────
+  window.loginGoogle = async function() {
+    const btn = document.getElementById('btn-google');
+    btn.disabled = true;
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const result = await signInWithPopup(auth, provider);
+      await handleUser(result.user);
+    } catch(e) {
+      console.error(e);
+      const msg = e.code === 'auth/popup-closed-by-user'
+        ? 'Login dibatalkan.' : 'Login Google gagal: ' + (e.code || e.message);
+      showError(msg);
+    } finally {
+      btn.disabled = false;
+    }
+  };
+
+  // ─── Login Email ──────────────────────────────────────────────────
+  window.loginEmail = async function() {
+    const email = document.getElementById('email').value.trim();
+    const pass  = document.getElementById('password').value;
+    if (!email || !pass) { showError('Email dan password-nya jangan kosong ya!'); return; }
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true; btn.textContent = 'Memuat...';
+    try {
+      const r = await signInWithEmailAndPassword(auth, email, pass);
+      await handleUser(r.user);
+    } catch(e) {
+      const msg = e.code === 'auth/user-not-found' || e.code === 'auth/wrong-password' || e.code === 'auth/invalid-credential'
+        ? 'Email atau password salah. Cek lagi ya!'
+        : e.code === 'auth/too-many-requests'
+        ? '⚠️ Terlalu banyak percobaan. Coba lagi beberapa saat.'
+        : 'Login gagal. Coba lagi ya!';
+      showError(msg);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = contexts[Object.keys(contexts).find(k => contexts[k].role === currentRole)]?.submitText || 'Masuk';
+    }
+  };
+
+  // ─── Bug 3 Fix: Reset Password ────────────────────────────────────
+  window.openReset = function() {
+    document.getElementById('reset-msg').className = 'reset-msg';
+    document.getElementById('reset-msg').textContent = '';
+    const emailVal = document.getElementById('email').value;
+    document.getElementById('reset-email').value = emailVal;
+    document.getElementById('reset-overlay').classList.add('open');
+  };
+
+  window.closeReset = function() {
+    document.getElementById('reset-overlay').classList.remove('open');
+  };
+
+  window.closeResetOnBg = function(e) {
+    if (e.target === document.getElementById('reset-overlay')) closeReset();
+  };
+
+  window.sendReset = async function() {
+    const email   = document.getElementById('reset-email').value.trim();
+    const msgEl   = document.getElementById('reset-msg');
+    const btn     = document.getElementById('btn-reset-send');
+
+    msgEl.className = 'reset-msg';
+    msgEl.textContent = '';
+
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      msgEl.className = 'reset-msg err';
+      msgEl.textContent = 'Masukkan email yang valid ya!';
+      return;
+    }
+
+    btn.disabled = true; btn.textContent = '⏳ Mengirim...';
+
+    try {
+      await sendPasswordResetEmail(auth, email);
+      msgEl.className = 'reset-msg ok';
+      msgEl.textContent = '✅ Link reset sudah dikirim! Cek inbox (dan folder spam) email kamu ya.';
+      btn.textContent = '✅ Terkirim!';
+    } catch(e) {
+      const msg = e.code === 'auth/user-not-found'
+        ? '❌ Email ini belum terdaftar.'
+        : e.code === 'auth/too-many-requests'
+        ? '⚠️ Terlalu banyak permintaan. Tunggu beberapa menit.'
+        : '❌ Gagal mengirim. Coba lagi ya!';
+      msgEl.className = 'reset-msg err';
+      msgEl.textContent = msg;
+      btn.disabled = false; btn.textContent = '📧 Kirim Link';
+    }
+  };
+</script>
+</body>
+</html>

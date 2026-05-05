@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Explore Games — MyKey Music Labs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg:#0a0a0f; --yellow:#FFD93D; --yellow-dk:#C9A800;
+      --purple:#7F77DD; --mint:#6BCB77; --coral:#FF6B6B; --orange:#FF9F43;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Nunito',sans-serif; background:var(--bg); color:#fff; overflow-x:hidden; min-height:100vh; }
+
+    /* ── NAVBAR ── */
+    .nav {
+      position:fixed; top:0; left:0; right:0; z-index:900; height:64px;
+      display:flex; align-items:center; justify-content:space-between; padding:0 5%;
+      background:linear-gradient(to bottom,rgba(10,10,15,1) 0%,rgba(10,10,15,0) 100%);
+      transition:background 0.4s;
+    }
+    .nav.solid { background:rgba(10,10,15,0.97); border-bottom:1px solid rgba(255,255,255,0.06); }
+    .nav-logo { display:flex; align-items:center; gap:10px; cursor:pointer; }
+    .nav-logo-icon { width:34px; height:34px; background:var(--yellow); border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:18px; box-shadow:0 0 18px rgba(255,217,61,0.5); }
+    .nav-logo-text { font-family:'Fredoka One',cursive; font-size:18px; }
+    .nav-links { display:flex; gap:24px; }
+    .nav-link { font-size:13px; font-weight:700; color:rgba(255,255,255,0.6); cursor:pointer; transition:color 0.2s; background:none; border:none; }
+    .nav-link:hover,.nav-link.active { color:#fff; }
+    .nav-right { display:flex; align-items:center; gap:10px; }
+    .nav-upgrade { padding:7px 16px; border-radius:50px; background:var(--yellow); color:#5C4400; font-size:13px; font-weight:800; cursor:pointer; border:none; box-shadow:0 0 20px rgba(255,217,61,0.35); transition:all 0.2s; display:none; }
+    .nav-upgrade:hover { transform:scale(1.04); }
+    .nav-teacher { padding:7px 16px; border-radius:50px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); color:#fff; font-size:13px; font-weight:800; cursor:pointer; display:none; transition:background 0.2s; }
+    .nav-teacher:hover { background:rgba(255,255,255,0.14); }
+
+    /* ── GUEST BUTTONS ── */
+    .nav-guest-btns { display:none; align-items:center; gap:8px; }
+    .btn-login { padding:7px 16px; border-radius:50px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.2); color:#fff; font-size:13px; font-weight:800; cursor:pointer; transition:background 0.2s; }
+    .btn-login:hover { background:rgba(255,255,255,0.14); }
+    .btn-signup { padding:7px 16px; border-radius:50px; background:var(--purple); border:none; color:#fff; font-size:13px; font-weight:800; cursor:pointer; box-shadow:0 0 16px rgba(127,119,221,0.4); transition:all 0.2s; }
+    .btn-signup:hover { transform:scale(1.04); background:#6E66CC; }
+
+    /* ── PROFILE DROPDOWN ── */
+    .nav-profile { position:relative; }
+
+    .nav-avatar {
+      width:36px; height:36px; border-radius:8px;
+      background:var(--purple); color:#fff; border:none;
+      font-size:15px; font-weight:800; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:opacity 0.2s, transform 0.2s;
+      position:relative; z-index:901;
+    }
+    .nav-avatar:hover { opacity:0.85; transform:scale(1.06); }
+
+    .profile-dropdown {
+      position:absolute; top:calc(100% + 10px); right:0;
+      background:#1c1c2e;
+      border:1px solid rgba(255,255,255,0.10);
+      border-radius:14px;
+      box-shadow:0 16px 48px rgba(0,0,0,0.6);
+      min-width:230px;
+      z-index:9999;
+      /* animasi buka/tutup */
+      opacity:0; visibility:hidden;
+      transform:translateY(-6px) scale(0.97);
+      transition:opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+      pointer-events:none;
+    }
+    .profile-dropdown.open {
+      opacity:1; visibility:visible;
+      transform:translateY(0) scale(1);
+      transition:opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0s;
+      pointer-events:all;
+    }
+
+    .pd-header {
+      padding:15px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .pd-name {
+      font-size:14px; font-weight:800; color:#fff;
+      white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+      margin-bottom:3px;
+    }
+    .pd-role {
+      display:inline-flex; align-items:center; gap:5px;
+      font-size:11px; font-weight:700;
+      padding:2px 8px; border-radius:50px;
+      /* warna diset via JS */
+    }
+    .pd-role.role-student  { background:rgba(107,203,119,0.15); color:#6BCB77; border:1px solid rgba(107,203,119,0.25); }
+    .pd-role.role-teacher  { background:rgba(127,119,221,0.15); color:#AFA9EC; border:1px solid rgba(127,119,221,0.25); }
+    .pd-role.role-admin    { background:rgba(255,217,61,0.15);  color:#FFD93D; border:1px solid rgba(255,217,61,0.25); }
+    .pd-role.role-guest    { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.5); border:1px solid rgba(255,255,255,0.1); }
+
+    .pd-body { padding:6px 0; }
+
+    .pd-item {
+      display:flex; align-items:center; gap:10px;
+      width:100%; padding:11px 16px;
+      background:none; border:none; border:none;
+      color:rgba(255,255,255,0.75);
+      font-family:'Nunito',sans-serif; font-size:13px; font-weight:700;
+      cursor:pointer; text-align:left;
+      transition:background 0.15s, color 0.15s;
+    }
+    .pd-item:hover { background:rgba(255,255,255,0.05); color:#fff; }
+    .pd-item .pd-icon { font-size:16px; width:20px; text-align:center; flex-shrink:0; }
+    .pd-item.logout { color:rgba(255,107,107,0.75); }
+    .pd-item.logout:hover { background:rgba(255,107,107,0.08); color:#FF6B6B; }
+
+    .pd-divider { height:1px; background:rgba(255,255,255,0.07); margin:4px 0; }
+
+    /* ── HERO ── */
+    .hero { position:relative; height:52vh; min-height:340px; display:flex; align-items:flex-end; padding:0 5% 64px; overflow:hidden; }
+    .hero-bg {
+      position:absolute; inset:0;
+      background:
+        radial-gradient(ellipse 80% 60% at 70% 40%,#3d2485 0%,transparent 65%),
+        radial-gradient(ellipse 50% 80% at 20% 80%,#1a0e4a 0%,transparent 60%),
+        linear-gradient(160deg,#0d0b22 0%,#1a1060 40%,#0a0a0f 100%);
+    }
+    .hero-piano { position:absolute; right:5%; top:50%; transform:translateY(-50%); display:flex; gap:3px; align-items:flex-start; opacity:0.18; pointer-events:none; }
+    .key-w { width:52px; height:220px; border-radius:0 0 8px 8px; background:linear-gradient(to bottom,#e8e0ff,#c0b8f0); position:relative; }
+    .key-b { width:34px; height:140px; border-radius:0 0 6px 6px; background:linear-gradient(to bottom,#1a1030,#0d0820); position:absolute; z-index:2; top:0; }
+    .key-b.b1{left:34px} .key-b.b2{left:89px} .key-b.b3{left:199px} .key-b.b4{left:254px} .key-b.b5{left:309px}
+    .hero-particles { position:absolute; inset:0; pointer-events:none; }
+    .particle { position:absolute; border-radius:50%; background:var(--purple); opacity:0; animation:particleFly 8s ease-in-out infinite; }
+    .particle:nth-child(1){width:4px;height:4px;left:60%;top:20%;animation-delay:0s}
+    .particle:nth-child(2){width:3px;height:3px;left:75%;top:35%;animation-delay:1.2s;background:var(--yellow)}
+    .particle:nth-child(3){width:5px;height:5px;left:55%;top:60%;animation-delay:2.4s}
+    .particle:nth-child(4){width:2px;height:2px;left:80%;top:15%;animation-delay:3.6s;background:var(--mint)}
+    .particle:nth-child(5){width:4px;height:4px;left:65%;top:70%;animation-delay:0.8s;background:var(--yellow)}
+    .particle:nth-child(6){width:3px;height:3px;left:50%;top:40%;animation-delay:2s}
+    @keyframes particleFly{0%{opacity:0;transform:translateY(0) scale(1)}20%{opacity:0.8}80%{opacity:0.6}100%{opacity:0;transform:translateY(-80px) scale(0.5)}}
+    .hero-grad-l { position:absolute; inset:0; background:linear-gradient(to right,rgba(10,10,15,0.96) 0%,rgba(10,10,15,0.7) 45%,transparent 70%); }
+    .hero-grad-b { position:absolute; bottom:0; left:0; right:0; height:45%; background:linear-gradient(to top,var(--bg) 0%,transparent 100%); }
+    .hero-content { position:relative; z-index:2; max-width:560px; }
+    .hero-label { display:inline-flex; align-items:center; gap:6px; background:rgba(127,119,221,0.18); border:1px solid rgba(127,119,221,0.4); border-radius:50px; padding:5px 14px; font-size:11px; font-weight:800; color:#AFA9EC; letter-spacing:0.08em; margin-bottom:16px; text-transform:uppercase; }
+    .hero-title { font-family:'Fredoka One',cursive; font-size:clamp(32px,4.5vw,54px); line-height:1.05; margin-bottom:12px; text-shadow:0 2px 40px rgba(0,0,0,0.6); }
+    .hero-title em { color:var(--yellow); font-style:normal; }
+    .hero-desc { font-size:15px; font-weight:600; color:rgba(255,255,255,0.65); line-height:1.7; max-width:400px; }
+
+    /* ── CONTENT ── */
+    .content { padding:0 0 80px; }
+
+    /* ── ROW ── */
+    .row { margin-bottom:52px; }
+    .row-header { display:flex; align-items:center; justify-content:space-between; padding:0 5%; margin-bottom:14px; }
+    .row-title-wrap { display:flex; align-items:center; gap:12px; }
+    .row-title { font-family:'Fredoka One',cursive; font-size:20px; }
+    .row-badge { font-size:11px; font-weight:800; color:rgba(255,255,255,0.4); background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); border-radius:50px; padding:3px 10px; }
+    .row-see-all { font-size:13px; font-weight:800; color:rgba(255,255,255,0.4); cursor:pointer; transition:color 0.2s; }
+    .row-see-all:hover { color:#fff; }
+
+    /* ── SUB TABS ── */
+    .sub-tabs { display:flex; gap:8px; flex-wrap:nowrap; overflow-x:auto; padding:0 5% 6px; margin-bottom:6px; scrollbar-width:none; }
+    .sub-tabs::-webkit-scrollbar { display:none; }
+    .sub-tab { font-size:12px; font-weight:800; color:rgba(255,255,255,0.55); background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08); border-radius:50px; padding:6px 14px; cursor:pointer; transition:all 0.2s; white-space:nowrap; flex-shrink:0; }
+    .sub-tab.is-hidden { display:none; }
+    .sub-tab:hover { color:#fff; background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.18); }
+    .sub-tab.active { color:#0a0a0f; background:var(--yellow); border-color:var(--yellow); box-shadow:0 0 16px rgba(255,217,61,0.3); }
+    .row-outer { position:relative; }
+    .row-arrow { position:absolute; top:0; bottom:24px; width:56px; z-index:10; display:flex; align-items:center; justify-content:center; background:linear-gradient(to right,rgba(10,10,15,0.92),transparent); cursor:pointer; border:none; color:#fff; font-size:26px; opacity:0; transition:opacity 0.2s; }
+    .row-arrow.right { right:0; left:auto; background:linear-gradient(to left,rgba(10,10,15,0.92),transparent); }
+    .row-outer:hover .row-arrow { opacity:1; }
+    .row-arrow:hover { background:rgba(10,10,15,0.97) !important; opacity:1 !important; }
+    .row-scroll { display:flex; gap:10px; overflow-x:auto; padding:16px 5% 24px; scroll-behavior:smooth; scrollbar-width:none; }
+    .row-scroll::-webkit-scrollbar { display:none; }
+
+    /* ── GAME CARD ── */
+    .game-card { flex:0 0 200px; border-radius:8px; overflow:visible; cursor:pointer; position:relative; transition:transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94),z-index 0s 0.3s; z-index:1; }
+    .game-card:hover { transform:scale(1.15) translateY(-10px); z-index:50; transition:transform 0.3s cubic-bezier(0.25,0.46,0.45,0.94),z-index 0s; }
+    .card-thumb { width:200px; height:126px; border-radius:8px; position:relative; overflow:hidden; transition:border-radius 0.3s; }
+    .game-card:hover .card-thumb { border-radius:8px 8px 0 0; }
+    .thumb-notasi   { background:linear-gradient(135deg,#0d0730 0%,#1a0e5e 40%,#2d1b8a 70%,#4a35c0 100%); }
+    .thumb-interval { background:linear-gradient(135deg,#051a0d 0%,#0a3d1f 40%,#1a6b3a 70%,#2d9a55 100%); }
+    .thumb-rhythm   { background:linear-gradient(135deg,#1a0a00 0%,#4a1e00 40%,#8a3c00 70%,#c05800 100%); }
+    .thumb-repertoire   { background:linear-gradient(135deg,#1a0030 0%,#3a0e5e 40%,#6b1b8a 70%,#a035c0 100%); }
+    .thumb-musicianship { background:linear-gradient(135deg,#001a30 0%,#0e3a5e 40%,#1b6b8a 70%,#35a0c0 100%); }
+    .thumb-free-games   { background:linear-gradient(135deg,#0d2010 0%,#1a4a20 40%,#2d8a45 70%,#3dbb5a 100%); }
+
+    .thumb-glow { position:absolute; inset:0; opacity:0; transition:opacity 0.35s; }
+    .thumb-notasi   .thumb-glow { background:radial-gradient(ellipse at center,rgba(127,119,221,0.45) 0%,transparent 65%); }
+    .thumb-interval .thumb-glow { background:radial-gradient(ellipse at center,rgba(107,203,119,0.45) 0%,transparent 65%); }
+    .thumb-rhythm   .thumb-glow { background:radial-gradient(ellipse at center,rgba(255,159,67,0.45) 0%,transparent 65%); }
+    .thumb-repertoire   .thumb-glow { background:radial-gradient(ellipse at center,rgba(160,53,192,0.45) 0%,transparent 65%); }
+    .thumb-musicianship .thumb-glow { background:radial-gradient(ellipse at center,rgba(53,160,192,0.45) 0%,transparent 65%); }
+    .thumb-free-games   .thumb-glow { background:radial-gradient(ellipse at center,rgba(61,187,90,0.45) 0%,transparent 65%); }
+    .game-card:hover .thumb-glow { opacity:1; }
+    .thumb-emoji { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:52px; filter:drop-shadow(0 4px 16px rgba(0,0,0,0.6)); transition:transform 0.35s; padding-bottom:20px; }
+    .thumb-emoji.dim { opacity:0.42; }
+    .game-card:hover .thumb-emoji { transform:scale(1.12) translateY(-4px); }
+    .thumb-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transition:transform 0.35s; }
+    .thumb-img.dim { opacity:0.42; filter:grayscale(0.4); }
+    .game-card:hover .thumb-img { transform:scale(1.06); }
+    .thumb-free { position:absolute; top:8px; left:8px; background:rgba(107,203,119,0.92); border-radius:5px; padding:3px 8px; font-size:10px; font-weight:800; color:#062010; letter-spacing:0.05em; }
+    .thumb-lock { position:absolute; top:8px; right:8px; background:rgba(10,10,15,0.75); border:1px solid rgba(255,255,255,0.15); border-radius:5px; padding:3px 8px; font-size:13px; backdrop-filter:blur(4px); }
+    .thumb-new { position:absolute; top:8px; left:8px; z-index:4; background:linear-gradient(135deg,#FFD93D,#FF6B6B); color:#000; font-size:10px; font-weight:900; padding:3px 8px; border-radius:50px; box-shadow:0 2px 8px rgba(255,107,107,0.45); pointer-events:none; letter-spacing:0.03em; }
+    /* Info DASAR — selalu kelihatan di bawah thumbnail (tanpa hover) */
+    .info-base { padding:10px 4px 0; }
+    .info-name { font-family:'Fredoka One',cursive; font-size:13px; color:#fff; margin-bottom:4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .info-meta { display:flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:rgba(255,255,255,0.55); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .info-dot { width:2px; height:2px; border-radius:50%; background:rgba(255,255,255,0.4); flex-shrink:0; }
+    .info-tags { color:var(--yellow); font-weight:800; letter-spacing:0.3px; overflow:hidden; text-overflow:ellipsis; }
+
+    /* Info HOVER — muncul saat kartu di-hover (panel bawah thumb berisi tombol play & tier) */
+    .info-hover {
+      position:absolute; left:0; right:0; top:100%;
+      background:#1c1c2e; border:1px solid rgba(255,255,255,0.08); border-top:none;
+      border-radius:0 0 8px 8px; padding:12px 14px;
+      opacity:0; pointer-events:none; transform:translateY(-4px);
+      transition:opacity 0.25s 0.08s, transform 0.25s 0.08s;
+      z-index:5;
+    }
+    .game-card:hover .info-hover { opacity:1; pointer-events:all; transform:translateY(0); }
+    .info-row1 { display:flex; align-items:center; gap:8px; }
+    .info-play { width:34px; height:34px; border-radius:50%; background:#fff; color:#0a0a0f; border:none; cursor:pointer; font-size:13px; display:flex; align-items:center; justify-content:center; transition:background 0.2s; flex-shrink:0; }
+    .info-play:hover { background:rgba(255,255,255,0.85); }
+    .info-play.locked { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.4); border:1.5px solid rgba(255,255,255,0.15); }
+    .info-add { width:32px; height:32px; border-radius:50%; background:none; border:1.5px solid rgba(255,255,255,0.35); color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:border-color 0.2s; }
+    .info-add:hover { border-color:#fff; }
+    .info-tier { margin-left:auto; font-size:10px; font-weight:800; padding:4px 9px; border-radius:50px; }
+    .info-tier.free    { background:rgba(107,203,119,0.14); color:var(--mint);   border:1px solid rgba(107,203,119,0.3); }
+    .info-tier.premium { background:rgba(255,217,61,0.12);  color:var(--yellow); border:1px solid rgba(255,217,61,0.25); }
+    .info-tier.locked  { background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.35); border:1px solid rgba(255,255,255,0.1); }
+
+    /* ── CONTINUE CARD ── */
+    .continue-card { flex:0 0 260px; border-radius:8px; overflow:hidden; cursor:pointer; background:#141420; border:1px solid rgba(255,255,255,0.06); transition:transform 0.2s,border-color 0.2s; }
+    .continue-card:hover { transform:scale(1.04) translateY(-4px); border-color:rgba(255,255,255,0.15); }
+    .continue-thumb { height:90px; display:flex; align-items:center; gap:16px; padding:0 18px; }
+    .continue-emoji { font-size:40px; filter:drop-shadow(0 2px 8px rgba(0,0,0,0.5)); }
+    .continue-info  { flex:1; min-width:0; }
+    .continue-name  { font-size:13px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:8px; }
+    .continue-bar   { height:3px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden; }
+    .continue-fill  { height:100%; background:var(--yellow); border-radius:2px; }
+    .continue-time  { font-size:11px; font-weight:700; color:rgba(255,255,255,0.4); margin-top:4px; }
+
+    /* ── SKELETON ── */
+    .skel { flex:0 0 200px; height:126px; border-radius:8px; background:linear-gradient(90deg,rgba(255,255,255,0.04) 25%,rgba(255,255,255,0.08) 50%,rgba(255,255,255,0.04) 75%); background-size:200% 100%; animation:shimmer 1.5s infinite; }
+    @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+    /* ── EMPTY STATE ── */
+    .row-empty { padding:20px 5%; font-size:13px; color:rgba(255,255,255,0.3); font-weight:700; }
+
+    /* ── MODAL ── */
+    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:2000; display:none; align-items:center; justify-content:center; padding:20px; backdrop-filter:blur(6px); }
+    .modal-overlay.open { display:flex; animation:fadeIn 0.2s ease; }
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    .modal-box { background:#1c1c2e; border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:28px; max-width:440px; width:100%; position:relative; }
+    .modal-close { position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.06); border:none; color:#fff; font-size:16px; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .modal-close:hover { background:rgba(255,255,255,0.12); }
+    .modal-thumb { width:100%; height:150px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:72px; margin-bottom:18px; overflow:hidden; position:relative; }
+    .modal-thumb-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+    .modal-title { font-family:'Fredoka One',cursive; font-size:24px; margin-bottom:10px; }
+    .modal-tags { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+    .modal-tag { font-size:12px; font-weight:800; padding:4px 12px; border-radius:50px; }
+    .modal-tag.dim    { background:rgba(255,255,255,0.06); color:rgba(255,255,255,0.6); border:1px solid rgba(255,255,255,0.12); }
+    .modal-tag.purple { background:rgba(127,119,221,0.12); color:#AFA9EC; border:1px solid rgba(127,119,221,0.2); }
+    .modal-tag.green  { background:rgba(107,203,119,0.14); color:var(--mint); border:1px solid rgba(107,203,119,0.3); }
+    .modal-tag.engine { background:rgba(255,159,67,0.12); color:var(--orange); border:1px solid rgba(255,159,67,0.25); }
+    .modal-tag.yellow { background:rgba(255,217,61,0.14); color:var(--yellow); border:1px solid rgba(255,217,61,0.3); }
+    .modal-desc { font-size:14px; font-weight:600; color:rgba(255,255,255,0.6); line-height:1.7; margin-bottom:20px; }
+    .modal-btn-play   { width:100%; padding:14px; border-radius:10px; border:none; font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; cursor:pointer; background:#fff; color:#0a0a0f; transition:background 0.2s; }
+    .modal-btn-play:hover { background:rgba(255,255,255,0.88); }
+    .modal-btn-locked { width:100%; padding:14px; border-radius:10px; border:none; font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; cursor:pointer; background:var(--yellow); color:#5C4400; transition:background 0.2s; }
+    .modal-btn-locked:hover { background:#FFE55A; }
+
+    /* ── TOAST ── */
+    #toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(28,28,46,0.96); border:1px solid rgba(255,255,255,0.1); backdrop-filter:blur(12px); color:#fff; font-size:14px; font-weight:700; padding:12px 24px; border-radius:50px; opacity:0; transition:all 0.3s; pointer-events:none; z-index:9999; white-space:nowrap; }
+    #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:700px){
+      .nav-links{display:none}
+      .hero{height:56vh;padding:0 20px 48px}
+      .hero-piano{display:none}
+      .row-header{padding:0 20px}
+      .row-scroll{padding:16px 20px 24px}
+      .game-card{flex:0 0 150px}
+      .card-thumb{width:150px;height:94px}
+      .hero-title{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav" id="nav">
+  <div class="nav-logo" onclick="window.location.href='games.html'">
+    <div class="nav-logo-icon">🎹</div>
+    <span class="nav-logo-text">MyKey</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active">Games</button>
+    <button class="nav-link" onclick="showToast('📚 Fitur Lagu segera hadir!')">Lagu</button>
+    <button class="nav-link" onclick="showToast('📊 Fitur Progress segera hadir!')">Progress</button>
+    <button class="nav-link" onclick="window.location.href='paket.html'">Paket</button>
+  </div>
+  <div class="nav-right">
+    <button class="nav-upgrade" id="btn-upgrade" onclick="window.location.href='paket.html'">⭐ Upgrade</button>
+    <button class="nav-teacher" id="btn-teacher" onclick="goToDashboard()">👨‍🏫 Dashboard Guru</button>
+
+    <!-- Guest buttons (hanya muncul jika belum login) -->
+    <div class="nav-guest-btns" id="nav-guest-btns">
+      <button class="btn-login" onclick="window.location.href='login.html'">Masuk</button>
+      <button class="btn-signup" onclick="window.location.href='register.html'">Daftar Gratis</button>
+    </div>
+
+    <!-- Profile area with dropdown -->
+    <div class="nav-profile">
+      <button class="nav-avatar" id="btn-avatar" onclick="toggleProfileDropdown(event)" style="display:none">—</button>
+
+      <div class="profile-dropdown" id="profile-dropdown">
+        <!-- Header: nama + role badge -->
+        <div class="pd-header">
+          <div class="pd-name" id="pd-name">Memuat...</div>
+          <span class="pd-role" id="pd-role">—</span>
+        </div>
+
+        <!-- Menu items -->
+        <div class="pd-body">
+          <button class="pd-item" id="pd-dashboard-btn" onclick="goToDashboard()">
+            <span class="pd-icon">📊</span> Dashboard
+          </button>
+          <div class="pd-divider"></div>
+          <button class="pd-item logout" onclick="logout()">
+            <span class="pd-icon">🚪</span> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+    <!-- /Profile area -->
+
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-piano">
+    <div class="key-w"><div class="key-b b1"></div><div class="key-b b2"></div></div>
+    <div class="key-w"></div>
+    <div class="key-w"><div class="key-b b3"></div><div class="key-b b4"></div><div class="key-b b5"></div></div>
+    <div class="key-w"></div><div class="key-w"></div>
+  </div>
+  <div class="hero-particles">
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+  </div>
+  <div class="hero-grad-l"></div>
+  <div class="hero-grad-b"></div>
+  <div class="hero-content">
+    <div class="hero-label">🎮 MyKey Music Labs</div>
+    <h1 class="hero-title">Belajar Piano<br><em>Dengan Bermain!</em></h1>
+    <p class="hero-desc">Pilih game di bawah dan mulai perjalanan musikmu. Gratis untuk semua pemula!</p>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- Continue Playing — hanya muncul jika ada data progress -->
+  <div class="row" id="row-continue" style="display:none">
+    <div class="row-header">
+      <div class="row-title-wrap"><div class="row-title">▶ Lanjut Bermain</div></div>
+    </div>
+    <div class="row-outer">
+      <button class="row-arrow" onclick="scrollRow('grid-continue',-1)">‹</button>
+      <div class="row-scroll" id="grid-continue"></div>
+      <button class="row-arrow right" onclick="scrollRow('grid-continue',1)">›</button>
+    </div>
+  </div>
+
+  <!-- Dynamic category rows — di-render JS dari _categories di games.json -->
+  <div id="categories-container">
+    <div class="row">
+      <div class="row-header">
+        <div class="row-title-wrap"><div class="row-title">Memuat...</div></div>
+      </div>
+      <div class="row-outer">
+        <div class="row-scroll">
+          <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+
+<!-- MODAL DETAIL GAME -->
+<div class="modal-overlay" id="modal" onclick="closeModalBg(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-thumb" id="modal-thumb"></div>
+    <div class="modal-title" id="modal-title"></div>
+    <div class="modal-tags"  id="modal-tags"></div>
+    <div class="modal-desc"  id="modal-desc"></div>
+    <button id="modal-btn"></button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { auth, db } from './firebase-config.js';
+  import { onAuthStateChanged, signOut }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { doc, getDoc }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── Simpan referral code ke sessionStorage kalau ada di URL ──────
+  const _urlP = new URLSearchParams(window.location.search);
+  const _ref  = _urlP.get('ref');
+  if (_ref) sessionStorage.setItem('mykey_ref', _ref.toUpperCase());
+
+  /* ══════════════════════════════════════════════════════════
+     STATE
+  ══════════════════════════════════════════════════════════ */
+  // STATE — diisi dari games.json
+  let STATE = {
+    categories: [],
+    gamesByCat: {},
+    activeSubByCat: {},
+    freeGames: [],           // mirror semua game access:"free", diurutkan by featuredOrder
+  };
+  let uData = {};
+  const SHOW_ALL_SUBCATEGORY_TAB = true;
+
+  // Piano SVG — 7 tuts putih, tuts hitam sesuai aturan piano:
+
+
+  // Helper: cari kategori by key
+  function getCat(key) {
+    return STATE.categories.find(c => c.key === key);
+  }
+  /**
+   * getBestSubCategory — auto-pilih sub kategori default terbaik.
+   * Logic:
+   *   1. Jika ada game tanpa subCategory → '' (tampilkan Semua, konten mixed)
+   *   2. Hitung game per sub, pilih sub pertama yang punya game
+   *   3. Jika tidak ada yang cocok → '' (fallback Semua)
+   */
+  function getBestSubCategory(catKey) {
+    const cat = getCat(catKey);
+    if (!cat || !Array.isArray(cat.subCategories) || cat.subCategories.length === 0) return '';
+    const games = STATE.gamesByCat[catKey] || [];
+    if (games.length === 0) return '';
+    // Hitung game per sub (hanya game yang PUNYA subCategory)
+    // Game tanpa subCategory tetap tampil di tab "Semua", tidak mempengaruhi auto-select
+    const subCount = {};
+    cat.subCategories.forEach(s => { subCount[s.key] = 0; });
+    games.forEach(g => {
+      if (g.subCategory && Object.prototype.hasOwnProperty.call(subCount, g.subCategory)) {
+        subCount[g.subCategory]++;
+      }
+    });
+    // Pilih sub pertama yang ada gamenya (urut sesuai definisi di _categories)
+    const best = cat.subCategories.find(s => subCount[s.key] > 0);
+    return best ? best.key : '';
+  }
+
+  // Helper: thumb class (fallback ke 'thumb-notasi')
+  function getThumbClass(catKey) {
+    const c = getCat(catKey);
+    return (c && c.thumbClass) || 'thumb-notasi';
+  }
+  // Helper: modal label
+  function getModalLabel(catKey) {
+    const c = getCat(catKey);
+    return (c && c.modalLabel) || (c && c.label) || catKey;
+  }
+
+  // Escape HTML untuk title row dll
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════════════════════════ */
+  let tTimer;
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     SCROLL HELPER
+  ══════════════════════════════════════════════════════════ */
+  window.scrollRow = function(id, dir) {
+    document.getElementById(id)?.scrollBy({ left: dir * 500, behavior:'smooth' });
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     PROFILE DROPDOWN
+  ══════════════════════════════════════════════════════════ */
+  window.toggleProfileDropdown = function(e) {
+    e.stopPropagation(); // jangan trigger document click listener
+    const dd = document.getElementById('profile-dropdown');
+    dd.classList.toggle('open');
+  };
+
+  // Tutup dropdown kalau klik di luar
+  document.addEventListener('click', function(e) {
+    const dd  = document.getElementById('profile-dropdown');
+    const btn = document.getElementById('btn-avatar');
+    if (!dd || !btn) return;
+    if (!dd.contains(e.target) && !btn.contains(e.target)) {
+      dd.classList.remove('open');
+    }
+  });
+
+  // Tutup dropdown kalau tekan Escape
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.getElementById('profile-dropdown')?.classList.remove('open');
+    }
+  });
+
+  /* ══════════════════════════════════════════════════════════
+     NAVIGATE KE DASHBOARD SESUAI ROLE
+  ══════════════════════════════════════════════════════════ */
+  window.goToDashboard = function() {
+    // Tutup dropdown dulu
+    document.getElementById('profile-dropdown')?.classList.remove('open');
+
+    const role = uData.role;
+    if (role === 'admin')   { window.location.href = 'admin.html';     return; }
+    if (role === 'teacher') { window.location.href = 'teacher.html';   return; }
+    if (role === 'student') { window.location.href = 'dashboard.html'; return; }
+
+    showToast('⚠️ Role tidak dikenali.');
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     SETUP PROFILE DROPDOWN (isi nama + role badge)
+  ══════════════════════════════════════════════════════════ */
+  function setupProfileDropdown(data, firebaseUser) {
+    const name = data.name || firebaseUser.displayName || firebaseUser.email || 'User';
+
+    // Sembunyikan tombol guest, tampilkan avatar
+    document.getElementById('nav-guest-btns').style.display = 'none';
+    document.getElementById('btn-avatar').style.display     = 'flex';
+
+    // Avatar initial
+    document.getElementById('btn-avatar').textContent = name[0].toUpperCase();
+
+    // Nama di dropdown
+    document.getElementById('pd-name').textContent = name;
+
+    // Role badge
+    const roleEl = document.getElementById('pd-role');
+    const roleLabels = {
+      student: '👨‍🎓 Murid',
+      teacher: '👨‍🏫 Guru',
+      admin:   '⚙️ Admin',
+    };
+    roleEl.textContent = roleLabels[data.role] || data.role || 'Pengguna';
+
+    // Warna badge sesuai role
+    roleEl.className = 'pd-role';
+    if (data.role === 'student') roleEl.classList.add('role-student');
+    else if (data.role === 'teacher') roleEl.classList.add('role-teacher');
+    else if (data.role === 'admin') roleEl.classList.add('role-admin');
+    else roleEl.classList.add('role-guest');
+
+    // Tombol "Dashboard Guru" di navbar (khusus teacher)
+    const btnTeacher = document.getElementById('btn-teacher');
+    if (data.role === 'teacher') {
+      btnTeacher.style.display = 'block';
+    } else {
+      btnTeacher.style.display = 'none';
+    }
+
+    // Tombol Upgrade (hanya untuk tier free non-teacher)
+    const btnUpgrade = document.getElementById('btn-upgrade');
+    if (data.role !== 'teacher' && data.role !== 'admin' && (data.membershipTier || 'free') === 'free') {
+      btnUpgrade.style.display = 'block';
+    } else {
+      btnUpgrade.style.display = 'none';
+    }
+
+    // Label tombol Dashboard di dropdown sesuai role
+    const pdDashBtn = document.getElementById('pd-dashboard-btn');
+    if (data.role === 'student')      pdDashBtn.innerHTML = '<span class="pd-icon">📊</span> Dashboard Murid';
+    else if (data.role === 'teacher') pdDashBtn.innerHTML = '<span class="pd-icon">👨‍🏫</span> Dashboard Guru';
+    else if (data.role === 'admin')   pdDashBtn.innerHTML = '<span class="pd-icon">⚙️</span> Admin Panel';
+    else                              pdDashBtn.innerHTML = '<span class="pd-icon">📊</span> Dashboard';
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     CAN PLAY
+  ══════════════════════════════════════════════════════════ */
+  function canPlay(g) {
+    if (g.access === 'free') return true;
+    const tier = uData.membershipTier || 'free';
+    // Tier dengan akses PENUH ke semua game premium
+    const FULL_ACCESS_TIERS = ['monthly', 'weekly1', 'weekly2', 'icecream'];
+    return FULL_ACCESS_TIERS.includes(tier);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     PLAY GAME
+  ══════════════════════════════════════════════════════════ */
+  window.playGame = function(g) {
+    if (!canPlay(g)) { goUpgrade(g.name); return; }
+    if (g.type === 'engine') {
+      window.location.href = `games/play.html?game=${g.id}`;
+    } else if (g.type === 'html') {
+      window.location.href = `games/${g.file}`;
+    } else {
+      showToast('⚠️ Tipe game tidak dikenali: ' + g.type);
+    }
+  };
+
+  window.goUpgrade = function(name) {
+    showToast('🔒 ' + (name || 'Game ini') + ' perlu upgrade!');
+    setTimeout(() => { window.location.href = 'paket.html'; }, 1400);
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     BUILD CARD
+  ══════════════════════════════════════════════════════════ */
+  function buildCard(g, catKey) {
+    const ok   = canPlay(g);
+    const free = g.access === 'free';
+    const tc   = getThumbClass(catKey);
+    const tl   = free ? '🆓 Gratis' : (ok ? '⭐ Unlocked' : '🔒 Premium');
+    const tcls = free ? 'free' : (ok ? 'premium' : 'locked');
+    const pi   = ok ? `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 1L10 6 2 11V1z"/></svg>` : '🔒';
+    const gJson = encodeURIComponent(JSON.stringify(g));
+    const dimCls = (ok || free) ? '' : ' dim';
+    // Badge "Baru" — game yang ditambahkan dalam 14 hari terakhir
+    const isNew = g.createdAt && (Date.now() - new Date(g.createdAt).getTime() < 14 * 24 * 60 * 60 * 1000);
+    const newBadge = isNew ? '<div class="thumb-new">✨ Baru</div>' : '';
+    // Thumb visual: prefer image, fallback ke emoji. onerror swap balik ke emoji.
+    const thumbVisual = g.image
+      ? `<img class="thumb-img${dimCls}" src="${esc(g.image)}" alt="${esc(g.name)}"
+            onerror="this.outerHTML='<div class=\\'thumb-emoji${dimCls}\\'>${esc(g.emoji || '🎵')}</div>'">`
+      : `<div class="thumb-emoji${dimCls}">${g.emoji || '🎵'}</div>`;
+    return `
+      <div class="game-card" onclick="openModal('${gJson}','${catKey}')">
+        <div class="card-thumb ${tc}">
+          <div class="thumb-glow"></div>
+          ${thumbVisual}
+          ${newBadge}
+          ${free ? '<div class="thumb-free">GRATIS</div>' : ''}
+          ${!ok&&!free ? '<div class="thumb-lock">🔒</div>' : ''}
+        </div>
+        <div class="info-base">
+          <div class="info-name">${g.name}</div>
+          <div class="info-meta">
+            <span>${g.level}</span>${(g.tags && g.tags.length) ? '<span class="info-dot"></span><span class="info-tags">' + g.tags.join(' ') + '</span>' : ''}
+          </div>
+        </div>
+        <div class="info-hover">
+          <div class="info-row1">
+            <button class="info-play${ok?'':' locked'}"
+              onclick="event.stopPropagation(); playGame(JSON.parse(decodeURIComponent('${gJson}')))">
+              ${pi}
+            </button>
+            <button class="info-add" onclick="event.stopPropagation(); showToast('❤️ Ditambahkan ke favorit!')">♡</button>
+            <span class="info-tier ${tcls}">${tl}</span>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     RENDER — bangun semua row kategori secara dynamic
+  ══════════════════════════════════════════════════════════ */
+  function renderAllCategories() {
+    const container = document.getElementById('categories-container');
+    if (!container) return;
+
+    container.innerHTML = '';
+
+    if (!STATE.categories.length) {
+      container.innerHTML = '<div class="row-empty">Belum ada kategori. Tambahkan via Manage Tool. 📋</div>';
+      return;
+    }
+
+    // ── ROW "NEW & FREE" — tampil paling atas jika ada game free ──
+    if (STATE.freeGames && STATE.freeGames.length > 0) {
+      const freeRowHTML = `
+        <div class="row" id="row-new-free">
+          <div class="row-header">
+            <div class="row-title-wrap">
+              <div class="row-title">🆓 New &amp; Free Games</div>
+              <span class="row-badge" id="badge-new-free">${STATE.freeGames.length} Game</span>
+            </div>
+          </div>
+          <div class="row-outer">
+            <button class="row-arrow" onclick="scrollRow('grid-new-free',-1)">‹</button>
+            <div class="row-scroll" id="grid-new-free">
+              ${STATE.freeGames.map(g => buildCard(g, g._sourceCat)).join('')}
+            </div>
+            <button class="row-arrow right" onclick="scrollRow('grid-new-free',1)">›</button>
+          </div>
+        </div>`;
+      container.insertAdjacentHTML('beforeend', freeRowHTML);
+    }
+
+    STATE.categories.forEach(cat => {
+      const games = STATE.gamesByCat[cat.key] || [];
+      const keepIfEmpty = cat.keepIfEmpty === true;
+
+      // Hide row jika kosong & tidak keepIfEmpty
+      if (games.length === 0 && !keepIfEmpty) return;
+
+      const subs = Array.isArray(cat.subCategories) ? cat.subCategories : [];
+      const hasSubs = subs.length > 0;
+      const gridId = 'grid-' + cat.key;
+
+      // Sub-tabs HTML (jika ada)
+      let subTabsHTML = '';
+      if (hasSubs) {
+        const activeSub = STATE.activeSubByCat[cat.key] || '';
+        const tabs = [{ key: '', label: 'Semua' }].concat(subs);
+        subTabsHTML = `
+          <div class="sub-tabs" data-cat="${esc(cat.key)}">
+            ${tabs.map(t => `
+              <button class="sub-tab${t.key === activeSub ? ' active' : ''}${t.key === '' && !SHOW_ALL_SUBCATEGORY_TAB ? ' is-hidden' : ''}"
+                      data-cat="${esc(cat.key)}" data-sub="${esc(t.key)}">
+                ${esc(t.label)}
+              </button>
+            `).join('')}
+          </div>`;
+      }
+
+      // Row HTML
+      const rowHTML = `
+        <div class="row" id="row-${esc(cat.key)}">
+          <div class="row-header">
+            <div class="row-title-wrap">
+              <div class="row-title">${esc(cat.label || cat.key)}</div>
+              <span class="row-badge" id="badge-${esc(cat.key)}">0 Game</span>
+            </div>
+            <div class="row-see-all">Lihat Semua →</div>
+          </div>
+          ${subTabsHTML}
+          <div class="row-outer">
+            <button class="row-arrow" onclick="scrollRow('${esc(gridId)}',-1)">‹</button>
+            <div class="row-scroll" id="${esc(gridId)}"></div>
+            <button class="row-arrow right" onclick="scrollRow('${esc(gridId)}',1)">›</button>
+          </div>
+        </div>`;
+
+      container.insertAdjacentHTML('beforeend', rowHTML);
+    });
+
+    // Bind sub-tab clicks (event delegation)
+    container.addEventListener('click', onSubTabClick);
+
+    // Render games di setiap kategori dengan filter sub aktif
+    STATE.categories.forEach(cat => renderCategoryGames(cat.key));
+
+    // Scroll sub-tab aktif agar terlihat — hanya dalam container horizontal, tidak scroll halaman
+    requestAnimationFrame(() => {
+      document.querySelectorAll('.sub-tabs').forEach(wrap => {
+        const active = wrap.querySelector('.sub-tab.active');
+        if (active) {
+          wrap.scrollLeft += active.offsetLeft - (wrap.clientWidth / 2) + (active.offsetWidth / 2);
+        }
+      });
+      // Paksa halaman tetap di posisi paling atas setelah render selesai
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  }
+
+  // Re-render game list saja (tanpa rebuild row) — dipakai saat sub-tab di-klik
+  function renderCategoryGames(catKey) {
+    const cat = getCat(catKey);
+    if (!cat) return;
+    const grid  = document.getElementById('grid-' + catKey);
+    const badge = document.getElementById('badge-' + catKey);
+    if (!grid) return;
+
+    const all = STATE.gamesByCat[catKey] || [];
+    const activeSub = STATE.activeSubByCat[catKey] || '';
+
+    // Filter:
+    // - activeSub = '' → tampilkan semua (tab "Semua")
+    // - activeSub = key → tampilkan game dengan subCategory cocok SAJA
+    //   (game tanpa subCategory tidak ikut agar tiap tab terasa distinct)
+    let filtered = all;
+    if (activeSub) {
+      filtered = all.filter(g => g.subCategory === activeSub);
+    }
+
+    if (badge) badge.textContent = (activeSub ? filtered.length : all.length) + ' Game';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '<div class="row-empty">Belum ada game di kategori ini. Segera hadir! 🎵</div>';
+      return;
+    }
+    grid.innerHTML = filtered.map(g => buildCard(g, catKey)).join('');
+  }
+
+  // Handler klik sub-tab (event delegation)
+  function onSubTabClick(e) {
+    const btn = e.target.closest('.sub-tab');
+    if (!btn) return;
+    const catKey = btn.dataset.cat;
+    const subKey = btn.dataset.sub || '';
+    if (!catKey) return;
+    STATE.activeSubByCat[catKey] = subKey;
+    // Update active state di tabs
+    const tabsWrap = btn.parentElement;
+    if (tabsWrap) {
+      tabsWrap.querySelectorAll('.sub-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderCategoryGames(catKey);
+  }
+
+  /* ══════════════════════════════════════════════════════════
+     MODAL
+  ══════════════════════════════════════════════════════════ */
+  window.openModal = function(gJson, catKey) {
+    const g = JSON.parse(decodeURIComponent(gJson));
+    if (!g) return;
+
+    const ok   = canPlay(g);
+    const free = g.access === 'free';
+    const th   = document.getElementById('modal-thumb');
+    th.className = 'modal-thumb ' + getThumbClass(catKey);
+    // Render image kalau ada, fallback ke emoji
+    if (g.image) {
+      th.innerHTML = `<img class="modal-thumb-img" src="${esc(g.image)}" alt="${esc(g.name)}"
+        onerror="this.parentElement.textContent='${esc(g.emoji || '🎵')}'">`;
+    } else {
+      th.textContent = g.emoji || '🎵';
+    }
+
+    document.getElementById('modal-title').textContent = g.name;
+    document.getElementById('modal-desc').textContent  = g.desc;
+    document.getElementById('modal-tags').innerHTML = `
+      <span class="modal-tag dim">🌱 ${g.level}</span>
+      <span class="modal-tag purple">${esc(getModalLabel(catKey))}</span>
+      <span class="modal-tag dim">⏱ ${g.dur || '—'}</span>
+      ${(g.tags && g.tags.length) ? '<span class="modal-tag yellow">🎵 ' + g.tags.join(' ') + '</span>' : ''}
+      ${free ? '<span class="modal-tag green">🆓 Gratis</span>' : ''}
+      ${g.type === 'engine' ? '<span class="modal-tag engine">⚡ Interactive</span>' : ''}
+    `;
+
+    const btn = document.getElementById('modal-btn');
+    if (ok || free) {
+      btn.className   = 'modal-btn-play';
+      btn.textContent = '▶  Main Sekarang!';
+      btn.onclick     = () => { closeModal(); playGame(g); };
+    } else {
+      btn.className   = 'modal-btn-locked';
+      btn.textContent = '🔓  Upgrade untuk Main';
+      btn.onclick     = () => { closeModal(); goUpgrade(g.name); };
+    }
+
+    document.getElementById('modal').classList.add('open');
+  };
+
+  window.closeModal   = () => document.getElementById('modal').classList.remove('open');
+  window.closeModalBg = (e) => { if (e.target === document.getElementById('modal')) closeModal(); };
+
+  /* ══════════════════════════════════════════════════════════
+     AUTH + LOAD GAMES
+  ══════════════════════════════════════════════════════════ */
+onAuthStateChanged(auth, async (user) => {
+
+  if (!user) {
+    uData = {
+      role: 'guest',
+      membershipTier: 'free',
+      unlockedGames: []
+    };
+    // Tampilkan tombol Login & Daftar, sembunyikan avatar
+    document.getElementById('nav-guest-btns').style.display = 'flex';
+    document.getElementById('btn-avatar').style.display     = 'none';
+  } else {
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+
+      if (!snap.exists()) {
+        await signOut(auth);
+        return;
+      }
+
+      uData = snap.data();
+
+      if (uData.role === 'teacher' && uData.isApproved === 'rejected') {
+        await signOut(auth);
+        return;
+      }
+
+      window.__currentUser = { ...uData, uid: user.uid };
+
+      setupProfileDropdown(uData, user);
+
+    } catch (err) {
+      console.error('[games.html] Auth error:', err);
+    }
+  }
+
+  try {
+    const res = await fetch('./games.json');
+    if (!res.ok) throw new Error('games.json tidak ditemukan');
+    const data = await res.json();
+
+    let categories = [];
+
+    if (Array.isArray(data._categories) && data._categories.length) {
+      categories = data._categories;
+    } else {
+      if (Array.isArray(data.notasi)) categories.push({ key:'notasi', label:'🎵 Baca Notasi', thumbClass:'thumb-notasi', keepIfEmpty:true });
+      if (Array.isArray(data.interval)) categories.push({ key:'interval', label:'📏 Interval', thumbClass:'thumb-interval' });
+      if (Array.isArray(data.rhythm)) categories.push({ key:'rhythm', label:'🥁 Rhythm', thumbClass:'thumb-rhythm' });
+    }
+
+    const gamesByCat = {};
+    categories.forEach(c => {
+      gamesByCat[c.key] = Array.isArray(data[c.key]) ? data[c.key] : [];
+    });
+
+    STATE.categories = categories;
+    STATE.gamesByCat = gamesByCat;
+
+    // Kumpulkan semua game access:"free" dari semua kategori → row "New & Free"
+    // Sort: game dengan featuredOrder (angka) duluan, sisanya di belakang urut asli
+    const freeGames = [];
+    categories.forEach(cat => {
+      (gamesByCat[cat.key] || []).forEach(g => {
+        if (g.access === 'free') freeGames.push({ ...g, _sourceCat: cat.key });
+      });
+    });
+    freeGames.sort((a, b) => {
+      const ao = a.featuredOrder != null ? a.featuredOrder : 9999;
+      const bo = b.featuredOrder != null ? b.featuredOrder : 9999;
+      return ao - bo;
+    });
+    STATE.freeGames = freeGames;
+
+    // Auto-set sub kategori default terbaik untuk setiap kategori
+    const activeSubByCat = {};
+    categories.forEach(cat => {
+      activeSubByCat[cat.key] = getBestSubCategory(cat.key);
+    });
+    STATE.activeSubByCat = activeSubByCat;
+
+  } catch (err) {
+    console.error('[games.html] Gagal load games.json:', err);
+  }
+
+  renderAllCategories();
+
+});
+  /* ══════════════════════════════════════════════════════════
+     LOGOUT
+  ══════════════════════════════════════════════════════════ */
+  window.logout = async () => {
+    try {
+      document.getElementById('profile-dropdown')?.classList.remove('open');
+      await signOut(auth);
+    } catch (e) {
+      console.error('[games.html] Logout error:', e);
+      alert('Gagal logout. Coba lagi.');
+    }
+  };
+
+</script>
+
+<script>
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('solid', window.scrollY > 60);
+  });
+</script>
+</body>
+</html>

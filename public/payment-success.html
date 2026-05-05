@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pembayaran Berhasil — MyKey Music Labs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --purple: #2d1b69;
+      --purple2: #4c3a9e;
+      --accent: #7F77DD;
+      --yellow: #FFD93D;
+      --green: #4ade80;
+      --green2: #16a34a;
+      --bg: #f0eeff;
+      --white: #ffffff;
+      --text: #1a1140;
+      --muted: #6b5e9e;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 24px;
+    }
+
+    /* ── Card utama ── */
+    .card {
+      background: var(--white);
+      border-radius: 28px;
+      padding: 40px 36px;
+      max-width: 480px; width: 100%;
+      box-shadow: 0 20px 60px rgba(45,27,105,0.15);
+      text-align: center;
+    }
+
+    /* ── Status icon area ── */
+    .status-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 0 auto 20px;
+      transition: all 0.4s;
+    }
+    .status-icon.checking { background: rgba(127,119,221,0.1); animation: pulse 1.5s ease-in-out infinite; }
+    .status-icon.active   { background: rgba(74,222,128,0.15); }
+    .status-icon.pending  { background: rgba(255,217,61,0.15); }
+
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:1} 50%{transform:scale(1.08);opacity:0.8} }
+
+    /* ── Teks ── */
+    .logo { font-family: 'Fredoka One', cursive; font-size: 18px; color: var(--accent); margin-bottom: 28px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+    h1 { font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 8px; line-height: 1.2; }
+    .subtitle { font-size: 14px; color: var(--muted); margin-bottom: 28px; line-height: 1.6; }
+
+    /* ── Tier badge ── */
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 10px 20px; border-radius: 50px;
+      font-size: 15px; font-weight: 800;
+      margin-bottom: 28px;
+    }
+    .tier-badge.active  { background: rgba(74,222,128,0.12); color: var(--green2); border: 2px solid rgba(74,222,128,0.3); }
+    .tier-badge.pending { background: rgba(255,217,61,0.12);  color: #b45309;       border: 2px solid rgba(255,217,61,0.4); }
+
+    /* ── Expiry info ── */
+    .expiry-box {
+      background: rgba(127,119,221,0.07);
+      border: 1px solid rgba(127,119,221,0.2);
+      border-radius: 14px; padding: 14px 18px;
+      margin-bottom: 24px;
+      font-size: 13px; color: var(--muted);
+      display: none;
+    }
+    .expiry-box strong { color: var(--text); }
+
+    /* ── Tombol ── */
+    .btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      width: 100%; padding: 15px 20px;
+      border-radius: 16px; font-family: 'Nunito', sans-serif;
+      font-size: 16px; font-weight: 800;
+      cursor: pointer; border: none; text-decoration: none;
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin-bottom: 12px;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-main  { background: linear-gradient(135deg, #2d1b69, #4c3a9e); color: white; box-shadow: 0 8px 24px rgba(45,27,105,0.3); }
+    .btn-main:hover  { box-shadow: 0 10px 28px rgba(45,27,105,0.4); }
+    .btn-wa   { background: #25D366; color: white; box-shadow: 0 8px 24px rgba(37,211,102,0.3); }
+    .btn-wa:hover   { background: #1ebe5d; }
+    .btn-secondary { background: transparent; color: var(--muted); border: 2px solid rgba(127,119,221,0.2); font-size: 14px; padding: 12px; }
+
+    /* ── Steps ── */
+    .steps { text-align: left; margin-bottom: 24px; }
+    .step { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .step-num { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: white; font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+    .step-num.done { background: var(--green2); }
+    .step-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+    .step-text strong { color: var(--purple); }
+
+    /* ── Divider ── */
+    .divider { border: none; border-top: 1px solid rgba(127,119,221,0.12); margin: 20px 0; }
+
+    /* ── Loading state ── */
+    .loading-text { font-size: 14px; color: var(--muted); margin-bottom: 28px; }
+
+    @media (max-width: 480px) {
+      .card { padding: 32px 24px; border-radius: 20px; }
+      h1 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="main-card">
+
+  <div class="logo">🎹 MyKey Music Labs</div>
+
+  <!-- STATE: Checking (default) -->
+  <div id="state-checking">
+    <div class="status-icon checking">⏳</div>
+    <h1>Memeriksa pembayaran...</h1>
+    <p class="loading-text">Tunggu sebentar, kami sedang mengecek status akunmu.</p>
+  </div>
+
+  <!-- STATE: Aktif (webhook berhasil) -->
+  <div id="state-active" style="display:none">
+    <div class="status-icon active">🎉</div>
+    <h1>Pembayaran Berhasil!</h1>
+    <p class="subtitle">Akunmu sudah aktif. Langsung main sekarang!</p>
+    <div class="tier-badge active" id="badge-active">⭐ Membership Aktif</div>
+    <div class="expiry-box" id="expiry-box">
+      Akses aktif hingga <strong id="expiry-date">—</strong>
+    </div>
+    <a class="btn btn-main" href="games.html">🎮 Mulai Main Sekarang →</a>
+    <a class="btn btn-secondary" href="dashboard.html">Lihat Dashboard Saya</a>
+  </div>
+
+  <!-- STATE: Pending (webhook belum sampai, perlu WA) -->
+  <div id="state-pending" style="display:none">
+    <div class="status-icon pending">✅</div>
+    <h1>Terima Kasih!</h1>
+    <p class="subtitle">Pembayaran kamu sedang diproses. Kirim bukti ke WhatsApp kami untuk aktivasi lebih cepat.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num done">✓</div>
+        <div class="step-text"><strong>Pembayaran selesai</strong> di Mayar.id</div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text"><strong>Kirim bukti bayar</strong> ke WhatsApp kami dengan tombol di bawah</div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text"><strong>Akun diaktifkan</strong> dalam 1×24 jam (biasanya lebih cepat 😊)</div>
+      </div>
+    </div>
+
+    <a class="btn btn-wa" id="btn-wa-pending" href="#" target="_blank" rel="noopener">
+      💬 Kirim Bukti via WhatsApp
+    </a>
+    <hr class="divider">
+    <a class="btn btn-secondary" href="games.html">← Kembali ke Games</a>
+  </div>
+
+</div>
+
+<script type="module">
+  import { auth, db } from './firebase-config.js';
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const WA_ADMIN = '62895343001886';
+
+  const TIER_LABELS = {
+    monthly:  '🏆 1 Bulan Aktif',
+    weekly2:  '🔥 2 Minggu Aktif',
+    weekly1:  '🚀 1 Minggu Aktif',
+    icecream: '🍦 Es Krim Aktif',
+  };
+
+  const PAID_TIERS = ['monthly', 'weekly1', 'weekly2', 'icecream'];
+
+  function showState(name) {
+    ['checking', 'active', 'pending'].forEach(s => {
+      document.getElementById('state-' + s).style.display = s === name ? 'block' : 'none';
+    });
+  }
+
+  function buildWAMsg(email) {
+    return encodeURIComponent(
+      `Halo MyKey! 👋 Saya sudah bayar paket.\n\n` +
+      `📧 Email akun: ${email}\n` +
+      `📦 Paket: (sebutkan paket yang kamu beli)\n\n` +
+      `Mohon aktivasi akun saya. Terima kasih! 🎹`
+    );
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) {
+      // Belum login — tampilkan pending dengan WA generik
+      showState('pending');
+      const btn = document.getElementById('btn-wa-pending');
+      btn.href = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent('Halo MyKey! Saya sudah bayar paket. Mohon aktivasi akun saya. 🎹')}`;
+      return;
+    }
+
+    // Sudah login — cek tier Firestore
+    // Poll max 3x dengan jeda 3 detik (beri waktu webhook Mayar masuk)
+    let attempts = 0;
+    const maxAttempts = 3;
+
+    async function checkTier() {
+      attempts++;
+      try {
+        const snap = await getDoc(doc(db, 'users', user.uid));
+        if (!snap.exists()) { showState('pending'); return; }
+
+        const data = snap.data();
+        const tier = data.membershipTier || 'free';
+        const exp  = data.membershipExpiry;
+
+        if (PAID_TIERS.includes(tier)) {
+          // ✅ Webhook sudah masuk — akun aktif
+          const label = TIER_LABELS[tier] || '⭐ Membership Aktif';
+          document.getElementById('badge-active').textContent = label;
+
+          if (exp) {
+            const expDate = new Date(exp);
+            const fmt = expDate.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+            document.getElementById('expiry-date').textContent = fmt;
+            document.getElementById('expiry-box').style.display = 'block';
+          }
+
+          showState('active');
+        } else if (attempts < maxAttempts) {
+          // Belum aktif, coba lagi setelah 3 detik
+          setTimeout(checkTier, 3000);
+        } else {
+          // Sudah 3x coba, tetap belum aktif → tampilkan state pending + WA
+          showState('pending');
+          const btn = document.getElementById('btn-wa-pending');
+          btn.href = `https://wa.me/${WA_ADMIN}?text=${buildWAMsg(user.email)}`;
+        }
+      } catch (e) {
+        console.error('[payment-success] Error:', e);
+        showState('pending');
+      }
+    }
+
+    // Tunggu 2 detik dulu baru cek pertama (beri waktu webhook)
+    setTimeout(checkTier, 2000);
+  });
+</script>
+
+</body>
+</html>

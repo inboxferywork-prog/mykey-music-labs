@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - MyKey Music Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow:      #FFD93D;
+      --yellow-dark: #E6B800;
+      --coral:       #FF6B6B;
+      --coral-dark:  #E05555;
+      --purple:      #7F77DD;
+      --purple-dark: #534AB7;
+      --mint:        #6BCB77;
+
+      --bg-page:    #FFFBF0;
+      --bg-card:    #FFFDF8;
+
+      --border:      #EDE8FF;
+      --border-warm: #5438a8;
+      --text:        #2d2b4e;
+      --text-muted:  #8E8CA0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-page);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #5438a822 0%, transparent 75%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+    /* ─── Header ─── */
+    .header {
+      background: var(--bg-card);
+      padding: 20px 28px;
+      border-radius: 24px;
+      border: 2px solid var(--border-warm);
+      box-shadow: 0 4px 0 #5438a8;
+      margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 14px; }
+
+    .logo-bubble {
+      width: 52px; height: 52px;
+      background: var(--yellow);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      box-shadow: 0 4px 0 var(--yellow-dark);
+    }
+
+    .logo-text { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--text); line-height: 1.2; }
+    .logo-sub  { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: #EDE8FF;
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      padding: 8px 16px;
+      font-weight: 700; font-size: 14px; color: var(--text);
+    }
+
+    .user-avatar {
+      width: 28px; height: 28px;
+      background: var(--purple);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: white; font-weight: 800;
+    }
+
+    .btn-logout {
+      background: #FFE8E8; color: var(--coral-dark);
+      border: 2px solid #FFCACA;
+      box-shadow: 0 3px 0 #FFCACA;
+      padding: 10px 20px; border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-logout:hover { background: #FFD0D0; }
+
+    /* ─── Welcome Card ─── */
+    .welcome-card {
+      background: linear-gradient(135deg, #534AB7 0%, #7F77DD 50%, #AFA9EC 100%);
+      border-radius: 24px; padding: 28px 32px;
+      margin-bottom: 20px; color: white;
+      border: 2px solid #3C3489;
+      box-shadow: 0 6px 0 #3C3489;
+      position: relative; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+
+    .welcome-card::after {
+      content: '🎵';
+      position: absolute; right: 32px; top: 50%;
+      transform: translateY(-50%) rotate(15deg);
+      font-size: 80px; opacity: 0.12; pointer-events: none;
+    }
+
+    .welcome-text h2 {
+      font-family: 'Fredoka One', cursive; font-size: 24px; margin-bottom: 4px;
+    }
+    .welcome-text p { font-size: 15px; opacity: 0.85; font-weight: 600; }
+
+    .welcome-streak {
+      background: rgba(255,255,255,0.15);
+      border: 2px solid rgba(255,255,255,0.3);
+      border-radius: 16px; padding: 12px 20px;
+      text-align: center; flex-shrink: 0;
+    }
+    .streak-number { font-family: 'Fredoka One', cursive; font-size: 28px; line-height: 1; }
+    .streak-label  { font-size: 12px; font-weight: 700; opacity: 0.8; margin-top: 2px; }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--bg-card);
+      padding: 24px; border-radius: 20px;
+      border: 2px solid var(--border-warm);
+      box-shadow: 0 4px 0 #5438a8;
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      font-family: 'Fredoka One', cursive;
+      font-size: 20px; margin-bottom: 14px; color: var(--text);
+    }
+
+    /* ─── Membership Card ─── */
+    .card-membership {
+      background: linear-gradient(135deg, #2d1b69 0%, #3d2485 100%);
+      border-color: #5438a8;
+      box-shadow: 0 4px 0 #1a0e4a;
+      color: #f0eeff;
+    }
+
+    .card-membership h2 { color: #f0eeff; }
+
+    .membership-row {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap; gap: 12px;
+    }
+
+    /* tier badge dinamis */
+    .tier-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      border-radius: 50px; padding: 5px 16px;
+      font-size: 14px; font-weight: 800;
+    }
+    .tier-badge.free    { background: rgba(255,255,255,0.1); color: #d0c8ff; border: 2px solid rgba(255,255,255,0.15); }
+    .tier-badge.premium { background: rgba(255,217,61,0.15); color: var(--yellow); border: 2px solid rgba(255,217,61,0.3); }
+    .tier-badge.paket   { background: rgba(107,203,119,0.12); color: var(--mint); border: 2px solid rgba(107,203,119,0.25); }
+
+    .membership-desc {
+      font-size: 13px; font-weight: 600;
+      color: rgba(255,255,255,0.55);
+      margin-top: 6px; line-height: 1.5;
+    }
+
+    /* Expiry info */
+    .expiry-info {
+      font-size: 12px; font-weight: 700;
+      color: rgba(255,255,255,0.45); margin-top: 4px;
+    }
+    .expiry-info.soon { color: #FF9F43; }
+
+    .btn-upgrade {
+      background: var(--yellow); color: #5C4400;
+      border: 2px solid var(--yellow-dark);
+      box-shadow: 0 3px 0 var(--yellow-dark);
+      padding: 10px 22px; border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800;
+      cursor: pointer; transition: background 0.15s;
+      white-space: nowrap;
+    }
+    .btn-upgrade:hover { background: #FFE55A; }
+
+    /* ─── Menu Grid ─── */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-btn {
+      padding: 20px 12px;
+      border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px; font-weight: 800;
+      cursor: pointer; border: 2px solid;
+      transition: transform 0.1s, box-shadow 0.1s;
+      text-align: center; line-height: 1.4;
+    }
+    .menu-btn:active { transform: translateY(3px); box-shadow: none !important; }
+
+    .btn-piano    { background: #EDE8FF; color: var(--purple-dark); border-color: #D4CCFF; box-shadow: 0 4px 0 #D4CCFF; }
+    .btn-game     { background: #FFF8DC; color: #7A5C00;            border-color: #FFE8A0; box-shadow: 0 4px 0 #FFD766; }
+    .btn-lagu     { background: #E8F9EC; color: #2d6b40;            border-color: #C0EDCA; box-shadow: 0 4px 0 #8ADDA0; }
+    .btn-progress { background: #E8F4FF; color: #1A5FA0;            border-color: #C0DEFF; box-shadow: 0 4px 0 #8AC4FF; }
+
+    .btn-piano:hover    { background: #E0D8FF; }
+    .btn-game:hover     { background: #FFF0BB; }
+    .btn-lagu:hover     { background: #D4F5DA; }
+    .btn-progress:hover { background: #D4ECFF; }
+
+    .menu-btn-emoji { font-size: 26px; display: block; margin-bottom: 6px; }
+
+    /* ─── Upgrade Offer Card ─── */
+    .card-upgrade-offer { background:linear-gradient(135deg,#FFF8E8 0%,#FFF3D6 100%); border-color:#FFE8A0; box-shadow:0 4px 0 #FFD766; position:relative; overflow:hidden; }
+    .card-upgrade-offer::after { content:'⬆️'; position:absolute; right:20px; top:50%; transform:translateY(-50%); font-size:52px; opacity:0.12; pointer-events:none; }
+    .upgrade-offer-row { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+    .upgrade-offer-text h3 { font-family:'Fredoka One',cursive; font-size:17px; color:#7A5C00; margin-bottom:4px; }
+    .upgrade-offer-text p  { font-size:13px; font-weight:600; color:#9A7A00; line-height:1.5; }
+    .upgrade-offer-actions { display:flex; flex-direction:column; gap:8px; flex-shrink:0; }
+    .btn-offer-primary { padding:10px 20px; border-radius:50px; white-space:nowrap; background:#FFD93D; border:2px solid #E6B800; box-shadow:0 3px 0 #E6B800; color:#5C4400; font-family:'Nunito',sans-serif; font-size:13px; font-weight:900; cursor:pointer; transition:background 0.15s; }
+    .btn-offer-primary:hover { background:#FFE55A; }
+    .btn-offer-dismiss { font-size:11px; font-weight:700; color:#B8A060; text-align:center; background:none; border:none; cursor:pointer; }
+    .btn-offer-dismiss:hover { color:#7A5C00; }
+
+    /* ─── Share Game ─── */
+    .share-section { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:14px; padding-top:14px; border-top:2px dashed #EDE8FF; }
+    .share-label { font-size:13px; font-weight:700; color:var(--text-muted); flex-shrink:0; }
+    .share-btns  { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn-share { display:flex; align-items:center; gap:6px; padding:8px 14px; border-radius:50px; font-family:'Nunito',sans-serif; font-size:12px; font-weight:800; cursor:pointer; border:2px solid; transition:all 0.15s; }
+    .btn-share-wa   { background:#E8FBF0; color:#1a7a30; border-color:#C0EDCA; }
+    .btn-share-wa:hover   { background:#D4F5DA; }
+    .btn-share-link { background:#EDE8FF; color:var(--purple-dark); border-color:#D4CCFF; }
+    .btn-share-link:hover { background:#E0D8FF; }
+
+    /* ─── Guru Card ─── */
+    .card-guru {
+      background: var(--bg-card);
+      border-color: var(--border-warm);
+    }
+
+    .teacher-row { display: flex; align-items: center; gap: 12px; }
+
+    .teacher-avatar {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, #534AB7, #7F77DD);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+
+    .teacher-detail { font-size: 14px; font-weight: 700; color: var(--text); }
+    .teacher-detail span { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+
+    .no-teacher {
+      font-size: 14px; font-weight: 600; color: var(--text-muted);
+      display: flex; align-items: center; gap: 10px;
+    }
+
+    /* ─── Toast ─── */
+    #toast {
+      position: fixed; bottom: 24px; left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: #2d2b4e; color: white;
+      font-size: 14px; font-weight: 700;
+      padding: 11px 22px; border-radius: 50px;
+      opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 600px) {
+      .header { flex-wrap: wrap; gap: 12px; }
+      .welcome-card { flex-direction: column; align-items: flex-start; }
+      .welcome-card::after { display: none; }
+      .welcome-streak { align-self: flex-start; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-area">
+      <div class="logo-bubble">🎹</div>
+      <div>
+        <div class="logo-text">MyKey Music Labs</div>
+        <div class="logo-sub">Dashboard User</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="user-pill">
+        <div class="user-avatar" id="user-initial">—</div>
+        <span id="user-name">Memuat...</span>
+      </div>
+      <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+  </div>
+
+  <!-- WELCOME -->
+  <div class="welcome-card">
+    <div class="welcome-text">
+      <h2 id="welcome-greeting">Halo! 🎶</h2>
+      <p>Semangat latihan piano hari ini ya!</p>
+    </div>
+    <div class="welcome-streak">
+      <div class="streak-number">🔥 0</div>
+      <div class="streak-label">Hari Latihan</div>
+    </div>
+  </div>
+
+  <!-- MEMBERSHIP -->
+  <div class="card card-membership">
+    <h2>Status Membership</h2>
+    <div class="membership-row">
+      <div>
+        <p style="font-size:13px; font-weight:700; color:rgba(255,255,255,0.6); margin-bottom:8px;">Tier Saat Ini</p>
+        <span class="tier-badge free" id="tier-badge">🎫 Free</span>
+        <p class="membership-desc" id="membership-desc">
+          Upgrade ke Premium untuk membuka semua lagu dan fitur game.
+        </p>
+        <p class="expiry-info" id="expiry-info" style="display:none"></p>
+      </div>
+      <button class="btn-upgrade" id="btn-upgrade" onclick="window.location.href='paket.html'">⭐ Lihat Paket</button>
+    </div>
+  </div>
+
+  <!-- MENU -->
+  <div class="card">
+    <h2>Menu Latihan</h2>
+    <div class="menu-grid">
+      <button class="menu-btn btn-piano" onclick="window.location.href='games.html'">
+        <span class="menu-btn-emoji">🎹</span>Latihan Piano
+      </button>
+      <button class="menu-btn btn-game" onclick="window.location.href='games.html'">
+        <span class="menu-btn-emoji">🎮</span>Main Game Musik
+      </button>
+      <button class="menu-btn btn-lagu" onclick="showToast('📚 Fitur Daftar Lagu segera hadir!')">
+        <span class="menu-btn-emoji">📚</span>Daftar Lagu
+      </button>
+      <button class="menu-btn btn-progress" onclick="showToast('📊 Fitur Progress segera hadir!')">
+        <span class="menu-btn-emoji">📊</span>Progress Saya
+      </button>
+    </div>
+  </div>
+
+  <!-- UPGRADE OFFER — ditampilkan untuk student free yang belum pernah dismiss -->
+  <div class="card card-upgrade-offer" id="card-upgrade-offer" style="display:none">
+    <div class="upgrade-offer-row">
+      <div class="upgrade-offer-text">
+        <h3>Pantau Progress Latihan Piano 📊</h3>
+        <p>Kamu Guru atau Orang Tua? Aktifkan fitur pemantauan untuk lihat perkembangan belajar secara real-time.</p>
+      </div>
+      <div class="upgrade-offer-actions">
+        <button class="btn-offer-primary" onclick="window.location.href='upgrade-guru.html'">
+          Pelajari Lebih Lanjut →
+        </button>
+        <button class="btn-offer-dismiss" onclick="dismissOffer()">
+          Tidak, terima kasih
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GURU -->
+  <div class="card card-guru">
+    <h2>Referensi Guru / Pengajar</h2>
+    <div id="teacher-info">
+      <div class="no-teacher">
+        <span style="font-size:24px">👨‍🏫</span>
+        Belum ada guru yang ditautkan.
+      </div>
+    </div>
+  </div>
+
+  <!-- SHARE GAMES -->
+  <div class="card" id="card-share" style="display:none">
+    <h2>Bagikan Game ke Teman 🎮</h2>
+    <p style="font-size:13px;font-weight:600;color:var(--text-muted);margin-bottom:8px;line-height:1.6">
+      Suka latihan di MyKey? Ajak teman untuk main bareng!
+    </p>
+    <div class="share-section">
+      <span class="share-label">Share via:</span>
+      <div class="share-btns">
+        <button class="btn-share btn-share-wa" onclick="shareViaWA()">
+          💬 WhatsApp
+        </button>
+        <button class="btn-share btn-share-link" onclick="copyShareLink()">
+          🔗 Salin Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+  import { auth, db } from './firebase-config.js';
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ─── Toast helper ────────────────────────────────────────────────
+  let toastTimer;
+  window.showToast = function(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  };
+
+  // ─── Update membership UI ────────────────────────────────────────
+  function renderMembership(userData) {
+    const tier       = userData.membershipTier || 'free';
+    const badgeEl    = document.getElementById('tier-badge');
+    const descEl     = document.getElementById('membership-desc');
+    const expiryEl   = document.getElementById('expiry-info');
+    const upgradeBtn = document.getElementById('btn-upgrade');
+
+    // Badge
+    badgeEl.className = 'tier-badge';
+    if (tier === 'monthly') {
+      badgeEl.classList.add('premium');
+      badgeEl.textContent = '🏆 1 Bulan';
+      descEl.textContent  = 'Kamu sudah unlock semua game dan lagu. Selamat berlatih!';
+      upgradeBtn.style.display = 'none';
+    } else if (tier === 'weekly2') {
+      badgeEl.classList.add('paket');
+      badgeEl.textContent = '🔥 2 Minggu';
+      descEl.textContent  = 'Kamu bisa main semua game selama 2 minggu. Mau lebih lama? Upgrade ke 1 Bulan!';
+    } else if (tier === 'weekly1') {
+      badgeEl.classList.add('paket');
+      badgeEl.textContent = '🚀 1 Minggu';
+      descEl.textContent  = 'Kamu bisa main semua game selama 1 minggu. Yuk upgrade untuk lebih lama!';
+    } else if (tier === 'icecream') {
+      badgeEl.classList.add('paket');
+      badgeEl.textContent = '🍦 Es Krim';
+      descEl.textContent  = 'Kamu bisa main 1 game pilihan. Yuk upgrade untuk lebih banyak game!';
+    } else {
+      badgeEl.classList.add('free');
+      badgeEl.textContent = '🆓 Free';
+      descEl.textContent  = 'Upgrade untuk membuka semua game dan fitur latihan.';
+    }
+
+    // Expiry
+    if (userData.membershipExpiry && tier !== 'free') {
+      const expDate = new Date(userData.membershipExpiry);
+      const now     = new Date();
+      const daysLeft = Math.ceil((expDate - now) / (1000 * 60 * 60 * 24));
+      expiryEl.style.display = 'block';
+      if (daysLeft <= 7 && daysLeft > 0) {
+        expiryEl.classList.add('soon');
+        expiryEl.textContent = `⚠️ Membership berakhir ${daysLeft} hari lagi (${expDate.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })})`;
+      } else if (daysLeft <= 0) {
+        expiryEl.classList.add('soon');
+        expiryEl.textContent = '⚠️ Membership sudah berakhir. Perpanjang sekarang!';
+        upgradeBtn.style.display = 'block';
+        upgradeBtn.textContent   = '🔄 Perpanjang';
+      } else {
+        expiryEl.textContent = `Aktif hingga ${expDate.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })}`;
+      }
+    }
+  }
+
+  // ─── Update teacher info ──────────────────────────────────────────
+  async function renderTeacher(teacherId) {
+    const el = document.getElementById('teacher-info');
+    if (!teacherId) return; // biarkan default "belum ada guru"
+    try {
+      const snap = await getDoc(doc(db, 'users', teacherId));
+      if (!snap.exists()) return;
+      const t = snap.data();
+      el.innerHTML = `
+        <div class="teacher-row">
+          <div class="teacher-avatar">👨‍🏫</div>
+          <div class="teacher-detail">
+            ${t.name || 'Guru'}
+            <span>${t.email || ''}</span>
+          </div>
+        </div>`;
+    } catch(e) { console.error(e); }
+  }
+
+  // ─── Auth ─────────────────────────────────────────────────────────
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = 'index.html'; return; }
+
+    const snap = await getDoc(doc(db, 'users', user.uid));
+    if (!snap.exists()) { await signOut(auth); window.location.href = 'index.html'; return; }
+
+    const userData = snap.data();
+
+    // Route guard
+    if (userData.role === 'admin')   { window.location.href = 'admin.html';   return; }
+    if (userData.role === 'teacher') { window.location.href = 'teacher.html'; return; }
+
+    // Inject nama
+    const name = userData.name || user.displayName || 'User';
+    document.getElementById('user-name').textContent    = name;
+    document.getElementById('user-initial').textContent = name[0].toUpperCase();
+    document.getElementById('welcome-greeting').textContent = `Halo, ${name.split(' ')[0]}! 🎶`;
+
+    // Membership
+    renderMembership(userData);
+
+    // Guru
+    if (userData.teacherId) await renderTeacher(userData.teacherId);
+
+    // ─── Upgrade offer: tampilkan ke student yang belum dismiss ────
+    const dismissed = localStorage.getItem('upgradeOfferDismissed');
+    const hasPending = userData.upgradeRequestPending === true;
+    const isTeacher  = userData.role === 'teacher';
+    if (!dismissed && !hasPending && !isTeacher) {
+      document.getElementById('card-upgrade-offer').style.display = 'block';
+    }
+
+    // ─── Share games: tampilkan ke semua student ───────────────────
+    document.getElementById('card-share').style.display = 'block';
+
+    // Set share link dengan referral user jika ada
+    window.__shareData = {
+      uid:  user.uid,
+      name: name,
+      referralCode: userData.referralCode || null,
+    };
+  });
+
+  // ─── Upgrade offer dismiss ────────────────────────────────────────
+  window.dismissOffer = function() {
+    localStorage.setItem('upgradeOfferDismissed', '1');
+    document.getElementById('card-upgrade-offer').style.display = 'none';
+  };
+
+  // ─── Share game ───────────────────────────────────────────────────
+  function buildShareLink(game) {
+    const base = window.location.origin;
+    const sd   = window.__shareData || {};
+    // Sisipkan referral code jika ada (guru yang share)
+    const ref  = sd.referralCode ? `&ref=${sd.referralCode}` : '';
+    const g    = game ? `&game=${encodeURIComponent(game)}` : '';
+    return `${base}/register.html?from=share${ref}${g}`;
+  }
+
+  window.shareViaWA = function(game) {
+    const link = buildShareLink(game || '');
+    const sd   = window.__shareData || {};
+    const nama = sd.name ? sd.name.split(' ')[0] : 'Temanku';
+    const pesan = encodeURIComponent(
+      `Hei! Aku lagi seru-seruan latihan piano di MyKey Music Labs 🎹
+
+` +
+      (game ? `Coba game "${game}" — seru banget!
+
+` : `Game-nya seru banget!
+
+`) +
+      `Daftar gratis di sini:
+${link}`
+    );
+    window.open(`https://wa.me/?text=${pesan}`, '_blank');
+  };
+
+  window.copyShareLink = function(game) {
+    const link = buildShareLink(game || '');
+    navigator.clipboard.writeText(link).then(() => {
+      showToast('✅ Link berhasil disalin!');
+    });
+  };
+
+  // Logout
+  window.logout = async function() {
+    await signOut(auth);
+    window.location.href = 'index.html';
+  };
+</script>
+</body>
+</html>

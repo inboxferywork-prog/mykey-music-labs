@@ -1,0 +1,9 @@
+{
+  "projects": {
+    "default": "mykey-music-labs",
+    "live": "mykey-music-labs",
+    "staging": "mykey-staging"
+  },
+  "targets": {},
+  "etags": {}
+}

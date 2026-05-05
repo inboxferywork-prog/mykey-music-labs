@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konfirmasi Pembayaran — MyKey Music Labs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    :root{
+      --bg:#0a0a0f;--yellow:#FFD93D;--yellow-dk:#C9A800;
+      --purple:#7F77DD;--mint:#6BCB77;--coral:#FF6B6B;--orange:#FF9F43;
+    }
+    body{font-family:'Nunito',sans-serif;background:var(--bg);color:#fff;min-height:100vh;overflow-x:hidden}
+
+    /* ── NAVBAR ── */
+    .nav{
+      position:fixed;top:0;left:0;right:0;z-index:900;height:60px;
+      display:flex;align-items:center;justify-content:space-between;padding:0 5%;
+      background:rgba(10,10,15,0.95);border-bottom:1px solid rgba(255,255,255,0.07);
+      backdrop-filter:blur(12px);
+    }
+    .nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;color:#fff}
+    .nav-logo-icon{width:32px;height:32px;background:var(--yellow);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px}
+    .nav-logo-text{font-family:'Fredoka One',cursive;font-size:18px}
+    .nav-back{font-size:13px;font-weight:800;color:rgba(255,255,255,0.55);cursor:pointer;background:none;border:none;transition:color 0.2s;text-decoration:none}
+    .nav-back:hover{color:#fff}
+
+    /* ── PAGE ── */
+    .page{padding-top:80px;padding-bottom:80px;max-width:540px;margin:0 auto;padding-left:20px;padding-right:20px}
+
+    /* ── HERO ── */
+    .page-hero{text-align:center;margin-bottom:32px}
+    .page-hero-emoji{font-size:48px;margin-bottom:12px;display:block}
+    .page-title{font-family:'Fredoka One',cursive;font-size:clamp(26px,4vw,36px);margin-bottom:8px}
+    .page-title em{color:var(--yellow);font-style:normal}
+    .page-desc{font-size:14px;font-weight:600;color:rgba(255,255,255,0.55);line-height:1.7}
+
+    /* ── PLAN CARD ── */
+    .plan-card{
+      background:linear-gradient(135deg,rgba(127,119,221,0.12) 0%,rgba(127,119,221,0.04) 100%);
+      border:1.5px solid rgba(127,119,221,0.35);border-radius:20px;
+      padding:24px;margin-bottom:24px;display:flex;align-items:center;gap:18px;
+    }
+    .plan-card-emoji{font-size:40px;flex-shrink:0}
+    .plan-card-info{flex:1}
+    .plan-card-label{font-family:'Fredoka One',cursive;font-size:20px;margin-bottom:4px;color:#fff}
+    .plan-card-desc{font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);margin-bottom:10px}
+    .plan-card-price{
+      display:inline-block;background:rgba(255,217,61,0.12);border:1px solid rgba(255,217,61,0.3);
+      border-radius:10px;padding:6px 14px;font-size:18px;font-weight:900;color:var(--yellow);
+    }
+
+    /* ── METODE SECTION ── */
+    .metode-label{font-size:11px;font-weight:800;color:rgba(255,255,255,0.35);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:12px}
+    .metode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+    .metode-btn{
+      padding:16px 12px;border-radius:14px;border:1.5px solid rgba(255,255,255,0.1);
+      background:rgba(255,255,255,0.03);cursor:pointer;text-align:center;
+      transition:border-color 0.2s,background 0.2s;
+    }
+    .metode-btn:hover{border-color:rgba(127,119,221,0.4);background:rgba(127,119,221,0.07)}
+    .metode-btn.active{border:2px solid var(--purple);background:rgba(127,119,221,0.12)}
+    .metode-btn-icon{font-size:24px;margin-bottom:6px}
+    .metode-btn-title{font-size:13px;font-weight:900;color:#fff}
+    .metode-btn-sub{font-size:11px;font-weight:700;color:rgba(255,255,255,0.45);margin-top:2px}
+    .metode-btn.active .metode-btn-title{color:var(--purple)}
+    .metode-btn.active .metode-btn-sub{color:rgba(127,119,221,0.7)}
+
+    /* ── QRIS SECTION ── */
+    .qris-section{
+      background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px;padding:24px;margin-bottom:24px;text-align:center;
+    }
+    .section-label{font-size:11px;font-weight:800;color:rgba(255,255,255,0.35);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:16px}
+    .qris-hint{font-size:13px;font-weight:700;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:18px}
+    .qris-hint strong{color:rgba(255,255,255,0.8)}
+
+    /* ── DOWNLOAD QRIS BUTTON ── */
+    .qris-dl-btn{
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;
+      background:linear-gradient(135deg,rgba(255,217,61,0.18),rgba(255,217,61,0.08));
+      border:1.5px solid rgba(255,217,61,0.45);border-radius:14px;
+      padding:14px 28px;font-family:'Nunito',sans-serif;
+      font-size:15px;font-weight:900;color:var(--yellow);
+      cursor:pointer;text-decoration:none;transition:all 0.2s;width:100%;
+    }
+    .qris-dl-btn:hover{background:linear-gradient(135deg,rgba(255,217,61,0.26),rgba(255,217,61,0.14));transform:translateY(-1px)}
+    .qris-dl-btn:active{transform:translateY(0)}
+    .qris-dl-btn-icon{font-size:20px}
+    .qris-dl-note{font-size:12px;font-weight:700;color:rgba(255,255,255,0.35);margin-top:12px;line-height:1.5}
+    .qris-merchant-warning{
+      margin-top:14px;padding:12px 16px;
+      background:rgba(255,159,67,0.1);border:1px solid rgba(255,159,67,0.35);
+      border-radius:12px;font-size:13px;font-weight:700;
+      color:rgba(255,159,67,0.9);line-height:1.6;
+    }
+    .qris-merchant-warning strong{color:#FF9F43;font-weight:900}
+
+    /* ── REKENING SECTION ── */
+    .rekening-section{
+      background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);
+      border-radius:20px;padding:24px;margin-bottom:24px;
+    }
+    .rekening-loading{font-size:13px;font-weight:700;color:rgba(255,255,255,0.35);text-align:center;padding:16px 0}
+    .rekening-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+    .rekening-divider{height:1px;background:rgba(255,255,255,0.07)}
+    .rekening-key{font-size:13px;font-weight:700;color:rgba(255,255,255,0.5)}
+    .rekening-val{font-size:14px;font-weight:800;color:#fff}
+    .rekening-norek{font-size:16px;font-weight:900;color:#fff;letter-spacing:0.05em}
+    .salin-btn{
+      font-size:11px;font-weight:800;padding:4px 10px;border-radius:8px;cursor:pointer;
+      border:1px solid rgba(255,255,255,0.2);background:rgba(255,255,255,0.05);
+      color:rgba(255,255,255,0.6);transition:all 0.2s;margin-left:8px;
+    }
+    .salin-btn:hover{background:rgba(255,255,255,0.1);color:#fff}
+
+    /* ── INFO STEPS ── */
+    .info-box{
+      background:rgba(127,119,221,0.07);border:1px solid rgba(127,119,221,0.2);
+      border-radius:16px;padding:18px 20px;margin-bottom:24px;
+    }
+    .info-box-title{font-size:12px;font-weight:800;color:var(--purple);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .info-steps{display:flex;flex-direction:column;gap:10px}
+    .info-step{display:flex;align-items:flex-start;gap:10px;font-size:13px;font-weight:700;color:rgba(255,255,255,0.75);line-height:1.5}
+    .info-step-num{
+      width:22px;height:22px;min-width:22px;background:rgba(127,119,221,0.2);border:1px solid rgba(127,119,221,0.35);
+      border-radius:50%;display:flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:900;color:var(--purple);margin-top:1px;
+    }
+
+    /* ── WA BUTTON ── */
+    .wa-btn{
+      display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+      background:linear-gradient(135deg,#25D366,#128C7E);
+      border:none;border-radius:14px;padding:16px 24px;
+      font-family:'Nunito',sans-serif;font-size:16px;font-weight:900;color:#fff;
+      cursor:pointer;text-decoration:none;transition:opacity 0.2s,transform 0.15s;
+      margin-bottom:12px;
+    }
+    .wa-btn:hover{opacity:0.9;transform:translateY(-1px)}
+    .wa-btn:active{transform:translateY(0)}
+    .wa-btn-icon{width:24px;height:24px;flex-shrink:0}
+
+    /* ── BACK LINK ── */
+    .back-link{
+      display:block;text-align:center;font-size:13px;font-weight:800;
+      color:rgba(255,255,255,0.35);text-decoration:none;transition:color 0.2s;
+      margin-top:8px;
+    }
+    .back-link:hover{color:rgba(255,255,255,0.7)}
+
+    /* ── LOADING / ERROR ── */
+    .loading-state{text-align:center;padding:80px 20px;color:rgba(255,255,255,0.4);font-size:14px;font-weight:700}
+    .error-state{
+      background:rgba(255,107,107,0.08);border:1px solid rgba(255,107,107,0.25);
+      border-radius:16px;padding:24px;text-align:center;
+    }
+    .error-state p{font-size:14px;font-weight:700;color:rgba(255,107,107,0.9);margin-bottom:16px}
+    .error-state a{font-size:13px;font-weight:800;color:var(--purple);text-decoration:none}
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:400px){
+      .plan-card{flex-direction:column;text-align:center}
+      .qris-img,.qris-placeholder{width:180px;height:180px}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="nav">
+    <a href="games.html" class="nav-logo">
+      <div class="nav-logo-icon">🎹</div>
+      <span class="nav-logo-text">MyKey</span>
+    </a>
+    <a href="paket.html" class="nav-back">← Ganti paket</a>
+  </nav>
+
+  <!-- MAIN PAGE -->
+  <main class="page">
+
+    <!-- Loading state -->
+    <div id="loading-state" class="loading-state">Memuat info paket…</div>
+
+    <!-- Content (hidden until loaded) -->
+    <div id="page-content" style="display:none">
+
+      <!-- Hero -->
+      <div class="page-hero">
+        <span class="page-hero-emoji">🎉</span>
+        <h1 class="page-title">Konfirmasi <em>Pembayaran</em></h1>
+        <p class="page-desc">Transfer ke rekening BCA, lalu kirim bukti via WhatsApp. Akun diupgrade dalam 1×24 jam.</p>
+      </div>
+
+      <!-- Plan Card -->
+      <div class="plan-card">
+        <div class="plan-card-emoji" id="plan-emoji">🎵</div>
+        <div class="plan-card-info">
+          <div class="plan-card-label" id="plan-label">Paket</div>
+          <div class="plan-card-desc" id="plan-desc">–</div>
+          <div class="plan-card-price" id="plan-price">–</div>
+        </div>
+      </div>
+
+      <!-- Rekening BCA Section -->
+      <div class="rekening-section" id="section-bca">
+        <div class="section-label">Transfer ke Rekening BCA</div>
+        <div id="rekening-content" class="rekening-loading">Memuat info rekening…</div>
+      </div>
+
+      <!-- Info Steps -->
+      <div class="info-box">
+        <div class="info-box-title">📋 Cara Berlangganan</div>
+        <div class="info-steps">
+          <div class="info-step"><div class="info-step-num">1</div><span>Transfer ke rekening BCA di atas sesuai nominal paket</span></div>
+          <div class="info-step"><div class="info-step-num">2</div><span>Klik tombol WhatsApp di bawah — pesan sudah terisi otomatis</span></div>
+          <div class="info-step"><div class="info-step-num">3</div><span>Lampirkan foto bukti transfer</span></div>
+          <div class="info-step"><div class="info-step-num">4</div><span>Admin akan upgrade akun kamu dalam <strong style="color:#fff">1×24 jam</strong> 🚀</span></div>
+        </div>
+      </div>
+
+      <!-- WA Button -->
+      <a id="wa-btn" href="#" class="wa-btn" target="_blank" rel="noopener">
+        <svg class="wa-btn-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+        </svg>
+        Kirim Bukti via WhatsApp
+      </a>
+
+      <a href="paket.html" class="back-link">← Batal, pilih paket lain</a>
+
+    </div><!-- /page-content -->
+
+    <!-- Error state -->
+    <div id="error-state" class="error-state" style="display:none">
+      <p id="error-msg">Paket tidak ditemukan.</p>
+      <a href="paket.html">← Kembali ke halaman paket</a>
+    </div>
+
+  </main>
+
+  <script type="module">
+    import { auth, db } from './firebase-config.js';
+    import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+    // ── Konstanta ─────────────────────────────────────────────────────────────
+    const WA_ADMIN = '6289686302757';
+
+    const PLAN_INFO = {
+      weekly1:  { emoji:'🚀', label:'Note Reading Starter', desc:'Akses semua game • 7 hari',    price:'Rp 25.000' },
+      monthly:  { emoji:'🏆', label:'Note Reading Prime',   desc:'Akses semua game • 30 hari',   price:'Rp 59.000' },
+    };
+
+    // ── State ─────────────────────────────────────────────────────────────────
+    let currentEmail = '';
+    let currentPlan  = null;
+
+    // ── Baca URL param ────────────────────────────────────────────────────────
+    const params  = new URLSearchParams(window.location.search);
+    const planKey = params.get('plan') || '';
+    currentPlan   = PLAN_INFO[planKey];
+
+    // ── Helper: tampilkan error ───────────────────────────────────────────────
+    function showError(msg) {
+      document.getElementById('loading-state').style.display = 'none';
+      document.getElementById('page-content').style.display  = 'none';
+      document.getElementById('error-state').style.display   = 'block';
+      document.getElementById('error-msg').textContent       = msg;
+    }
+
+    // ── Helper: update WA link ────────────────────────────────────────────────
+    function updateWALink() {
+      if (!currentPlan || !currentEmail) return;
+      const waMsg = [
+        `Halo MyKey! 👋`,
+        ``,
+        `Saya mau berlangganan:`,
+        `📦 Paket: ${currentPlan.emoji} ${currentPlan.label} — ${currentPlan.price}`,
+        `📧 Email akun: ${currentEmail}`,
+        `💳 Metode: Transfer BCA`,
+        ``,
+        `Bukti transfer terlampir. Mohon konfirmasi upgrade akun. Terima kasih! 🎹`,
+      ].join('\n');
+      document.getElementById('wa-btn').href = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(waMsg)}`;
+    }
+
+    // ── Fetch rekening.txt ────────────────────────────────────────────────────
+    async function loadRekening() {
+      try {
+        const res  = await fetch('rekening.txt');
+        if (!res.ok) throw new Error('not found');
+        const text = await res.text();
+        const lines = text.trim().split('\n');
+        const data  = {};
+        lines.forEach(line => {
+          const [key, ...rest] = line.split(':');
+          if (key && rest.length) data[key.trim()] = rest.join(':').trim();
+        });
+
+        const norek = data['Nomor Rekening'] || '-';
+        document.getElementById('rekening-content').innerHTML = `
+          <div class="rekening-row">
+            <span class="rekening-key">Bank</span>
+            <span class="rekening-val">${data['Bank'] || '-'}</span>
+          </div>
+          <div class="rekening-divider"></div>
+          <div class="rekening-row">
+            <span class="rekening-key">Atas Nama</span>
+            <span class="rekening-val">${data['Atas Nama'] || '-'}</span>
+          </div>
+          <div class="rekening-divider"></div>
+          <div class="rekening-row">
+            <span class="rekening-key">Nomor Rekening</span>
+            <div style="display:flex;align-items:center;">
+              <span class="rekening-norek">${norek}</span>
+              <button class="salin-btn" onclick="salinRekening('${norek}', this)">Salin</button>
+            </div>
+          </div>
+        `;
+      } catch(e) {
+        document.getElementById('rekening-content').innerHTML =
+          '<div class="rekening-loading">Hubungi admin via WhatsApp untuk info rekening.</div>';
+      }
+    }
+
+    // ── Salin nomor rekening ──────────────────────────────────────────────────
+    window.salinRekening = function(norek, btn) {
+      navigator.clipboard.writeText(norek).then(() => {
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = 'Salin', 1500);
+      });
+    };
+
+    // ── Validasi plan ─────────────────────────────────────────────────────────
+    if (!currentPlan) {
+      showError('Paket tidak ditemukan. Pastikan kamu memilih paket dari halaman paket.');
+    } else {
+      // ── Auth check ───────────────────────────────────────────────────────────
+      onAuthStateChanged(auth, (user) => {
+        if (!user) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        currentEmail = user.email || '';
+
+        // Isi konten plan
+        document.getElementById('plan-emoji').textContent   = currentPlan.emoji;
+        document.getElementById('plan-label').textContent   = currentPlan.label;
+        document.getElementById('plan-desc').textContent    = currentPlan.desc;
+        document.getElementById('plan-price').textContent   = currentPlan.price;
+
+        // Set WA link awal
+        updateWALink();
+
+        // Load rekening
+        loadRekening();
+
+        // Tampilkan halaman
+        document.getElementById('loading-state').style.display = 'none';
+        document.getElementById('page-content').style.display  = 'block';
+      });
+    }
+  </script>
+</body>
+</html>

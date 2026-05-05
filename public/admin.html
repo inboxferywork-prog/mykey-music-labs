@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — MyKey Music Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #0e0c1a;
+      --surface: #17132b;
+      --surface2: #1f1a35;
+      --border: #2d2650;
+      --accent: #7F77DD;
+      --accent2: #AFA9EC;
+      --accent-glow: rgba(127,119,221,0.15);
+      --text: #e8e5ff;
+      --text-muted: #7b758f;
+      --green: #4ade80;
+      --green-bg: rgba(74,222,128,0.1);
+      --yellow: #fbbf24;
+      --yellow-bg: rgba(251,191,36,0.1);
+      --red: #f87171;
+      --red-bg: rgba(248,113,113,0.1);
+      --mono: 'DM Mono', monospace;
+      --display: 'Syne', sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body { font-family: var(--display); background: var(--bg); color: var(--text); min-height: 100vh; display: flex; }
+
+    /* ─── Sidebar ─── */
+    .sidebar {
+      width: 240px; min-height: 100vh;
+      background: var(--surface); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+    }
+
+    .sidebar-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); }
+    .logo-badge { display: flex; align-items: center; gap: 10px; }
+    .logo-icon { width: 36px; height: 36px; background: var(--accent-glow); border: 1px solid var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+    .logo-text { font-size: 13px; font-weight: 700; color: var(--accent2); letter-spacing: 0.05em; line-height: 1.3; }
+    .logo-sub  { font-size: 10px; color: var(--text-muted); font-family: var(--mono); margin-top: 2px; }
+    .admin-tag { margin: 16px 24px 0; font-family: var(--mono); font-size: 10px; color: var(--red); background: var(--red-bg); border: 1px solid rgba(248,113,113,0.2); border-radius: 6px; padding: 4px 10px; display: inline-block; letter-spacing: 0.1em; }
+
+    .nav { padding: 20px 12px; flex: 1; }
+    .nav-label { font-family: var(--mono); font-size: 10px; color: var(--text-muted); letter-spacing: 0.15em; padding: 0 12px; margin-bottom: 8px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.15s; border: 1px solid transparent; margin-bottom: 2px; text-decoration: none; }
+    .nav-item:hover { background: var(--accent-glow); color: var(--text); }
+    .nav-item.active { background: var(--accent-glow); color: var(--accent2); border-color: var(--border); }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+    .nav-badge { margin-left: auto; font-family: var(--mono); font-size: 11px; background: var(--red); color: #0e0c1a; border-radius: 20px; padding: 1px 7px; font-weight: 500; }
+
+    .sidebar-footer { padding: 16px 12px; border-top: 1px solid var(--border); }
+    .admin-user { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface2); }
+    .admin-avatar { width: 32px; height: 32px; border-radius: 8px; background: var(--accent-glow); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .admin-info { flex: 1; min-width: 0; }
+    .admin-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .admin-role { font-size: 10px; color: var(--text-muted); font-family: var(--mono); }
+    .logout-icon { color: var(--text-muted); cursor: pointer; font-size: 16px; transition: color 0.15s; }
+    .logout-icon:hover { color: var(--red); }
+
+    /* ─── Main ─── */
+    .main { margin-left: 240px; flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+
+    .topbar { padding: 20px 32px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; background: var(--bg); position: sticky; top: 0; z-index: 50; }
+    .page-title { font-size: 22px; font-weight: 800; }
+    .page-title span { color: var(--accent); }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .refresh-btn { padding: 8px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; color: var(--text-muted); font-size: 13px; font-family: var(--display); font-weight: 600; cursor: pointer; transition: all 0.15s; }
+    .refresh-btn:hover { border-color: var(--accent); color: var(--accent2); }
+
+    .content { padding: 28px 32px; flex: 1; }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* ─── Stats ─── */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; position: relative; overflow: hidden; }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: var(--accent); opacity: 0.5; }
+    .stat-card.green::before { background: var(--green); }
+    .stat-card.yellow::before { background: var(--yellow); }
+    .stat-card.red::before { background: var(--red); }
+    .stat-label { font-family: var(--mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 10px; }
+    .stat-value { font-size: 36px; font-weight: 800; line-height: 1; }
+    .stat-value.green { color: var(--green); }
+    .stat-value.yellow { color: var(--yellow); }
+    .stat-value.red { color: var(--red); }
+    .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; font-family: var(--mono); }
+
+    /* ─── Table Card ─── */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; margin-bottom: 24px; }
+    .table-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .table-title { font-size: 15px; font-weight: 700; }
+    .table-count { font-family: var(--mono); font-size: 12px; color: var(--text-muted); }
+
+    table { width: 100%; border-collapse: collapse; }
+    thead th { font-family: var(--mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; padding: 12px 24px; text-align: left; border-bottom: 1px solid var(--border); background: var(--surface2); }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--accent-glow); }
+    td { padding: 14px 24px; font-size: 14px; vertical-align: middle; }
+
+    .user-cell { display: flex; align-items: center; gap: 10px; }
+    .user-avatar { width: 34px; height: 34px; border-radius: 9px; background: var(--accent-glow); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+    .user-name  { font-weight: 600; font-size: 14px; }
+    .user-email { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+
+    .badge { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; font-family: var(--mono); }
+    .badge-pending  { background: var(--yellow-bg); color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+    .badge-approved { background: var(--green-bg);  color: var(--green);  border: 1px solid rgba(74,222,128,0.2); }
+    .badge-rejected { background: var(--red-bg);    color: var(--red);    border: 1px solid rgba(248,113,113,0.2); }
+    .badge-student  { background: rgba(127,119,221,0.1); color: var(--accent2); border: 1px solid rgba(127,119,221,0.2); }
+    .badge-free     { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge-premium  { background: rgba(251,191,36,0.1); color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+
+    .code-text { font-family: var(--mono); font-size: 13px; color: var(--accent2); background: var(--accent-glow); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border); }
+
+    .action-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-family: var(--display); font-weight: 700; cursor: pointer; border: 1px solid; transition: all 0.15s; margin-right: 6px; }
+    .btn-approve { background: var(--green-bg); color: var(--green); border-color: rgba(74,222,128,0.3); }
+    .btn-approve:hover { background: rgba(74,222,128,0.2); }
+    .btn-reject  { background: var(--red-bg);   color: var(--red);   border-color: rgba(248,113,113,0.3); }
+    .btn-reject:hover { background: rgba(248,113,113,0.2); }
+
+    /* ─── Broadcast Section ─── */
+    .broadcast-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+
+    .broadcast-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px;
+    }
+
+    .broadcast-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+    .broadcast-card p  { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.5; }
+
+    .form-field { margin-bottom: 14px; }
+    .form-field label { display: block; font-family: var(--mono); font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 6px; }
+
+    .form-input {
+      width: 100%; padding: 10px 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; color: var(--text);
+      font-family: var(--display); font-size: 14px;
+      outline: none; transition: border-color 0.15s;
+    }
+    .form-input:focus { border-color: var(--accent); }
+    .form-input::placeholder { color: var(--text-muted); }
+
+    textarea.form-input { resize: vertical; min-height: 80px; line-height: 1.5; }
+
+    .btn-broadcast {
+      width: 100%; padding: 12px;
+      border-radius: 10px; font-family: var(--display);
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; border: 1px solid;
+      transition: all 0.15s; margin-top: 4px;
+    }
+
+    .btn-email {
+      background: var(--accent-glow); color: var(--accent2);
+      border-color: rgba(127,119,221,0.3);
+    }
+    .btn-email:hover { background: rgba(127,119,221,0.25); }
+    .btn-email:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-wa {
+      background: rgba(74,222,128,0.1); color: var(--green);
+      border-color: rgba(74,222,128,0.3);
+    }
+    .btn-wa:hover { background: rgba(74,222,128,0.2); }
+
+    .broadcast-progress {
+      margin-top: 14px; padding: 12px 14px;
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; font-family: var(--mono);
+      font-size: 12px; color: var(--text-muted);
+      display: none; line-height: 1.6;
+    }
+    .broadcast-progress.show { display: block; }
+
+    .progress-item { padding: 2px 0; }
+    .progress-item.ok   { color: var(--green); }
+    .progress-item.fail { color: var(--red); }
+    .progress-item.info { color: var(--accent2); }
+
+    /* ─── Empty & Loading ─── */
+    .empty-state { text-align: center; padding: 48px 24px; }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+    .empty-text { color: var(--text-muted); font-size: 14px; }
+    .loading { text-align: center; padding: 40px; color: var(--text-muted); font-family: var(--mono); font-size: 13px; }
+    .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 8px; vertical-align: middle; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── Toast ─── */
+    #toast { position: fixed; bottom: 24px; right: 24px; background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 14px 20px; font-size: 14px; font-weight: 600; box-shadow: 0 8px 32px rgba(0,0,0,0.4); transform: translateY(80px); opacity: 0; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); z-index: 9999; display: flex; align-items: center; gap: 10px; }
+    #toast.show { transform: translateY(0); opacity: 1; }
+    #toast.success { border-color: rgba(74,222,128,0.3); color: var(--green); }
+    #toast.error   { border-color: rgba(248,113,113,0.3); color: var(--red); }
+
+    /* ─── Modal ─── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; width: 400px; max-width: 90vw; }
+    .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+    .modal p  { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal-btn { padding: 10px 20px; border-radius: 10px; font-size: 14px; font-family: var(--display); font-weight: 700; cursor: pointer; border: 1px solid var(--border); transition: all 0.15s; }
+    .modal-cancel  { background: var(--surface2); color: var(--text-muted); }
+    .modal-cancel:hover { color: var(--text); }
+    .modal-confirm { background: var(--accent); color: white; border-color: var(--accent); }
+    .modal-confirm:hover { background: #534AB7; }
+    .modal-confirm.danger { background: var(--red-bg); color: var(--red); border-color: rgba(248,113,113,0.3); }
+
+    select { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--display); font-size: 14px; padding: 8px 12px; cursor: pointer; outline: none; }
+    select:focus { border-color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .broadcast-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-badge">
+      <div class="logo-icon">
+        <svg width="20" height="20" viewBox="0 0 32 32" fill="none">
+          <rect x="4" y="20" width="4" height="8" rx="1" fill="#7F77DD"/>
+          <rect x="10" y="14" width="4" height="14" rx="1" fill="#AFA9EC"/>
+          <rect x="16" y="8" width="4" height="20" rx="1" fill="#7F77DD"/>
+          <rect x="22" y="16" width="4" height="12" rx="1" fill="#AFA9EC"/>
+          <circle cx="24" cy="8" r="3" fill="#534AB7"/>
+          <path d="M22 8 L16 6" stroke="#534AB7" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo-text">MyKey Music</div>
+        <div class="logo-sub">music labs</div>
+      </div>
+    </div>
+    <div class="admin-tag">⬡ ADMIN PANEL</div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-label">MENU</div>
+    <div class="nav-item active" onclick="showSection('overview', this)"><span class="icon">◈</span> Overview</div>
+    <div class="nav-item" onclick="showSection('teachers', this)"><span class="icon">👨‍🏫</span> Guru <span class="nav-badge" id="pending-badge" style="display:none">0</span></div>
+    <div class="nav-item" onclick="showSection('students', this)"><span class="icon">🎹</span> Murid</div>
+    <div class="nav-item" onclick="showSection('membership', this)"><span class="icon">⭐</span> Membership</div>
+    <div class="nav-item" onclick="showSection('broadcast', this)"><span class="icon">📢</span> Broadcast</div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="admin-user">
+      <div class="admin-avatar">🔐</div>
+      <div class="admin-info">
+        <div class="admin-name" id="admin-name">Admin</div>
+        <div class="admin-role">superadmin</div>
+      </div>
+      <span class="logout-icon" onclick="logout()" title="Logout">⏻</span>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="page-title">Overview <span>Dashboard</span></div>
+    <div class="topbar-right">
+      <button class="refresh-btn" onclick="loadCurrentSection()">↺ Refresh</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div id="section-overview" class="section active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">TOTAL USERS</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">terdaftar</div></div>
+        <div class="stat-card yellow"><div class="stat-label">GURU PENDING</div><div class="stat-value yellow" id="stat-pending">—</div><div class="stat-sub">menunggu approval</div></div>
+        <div class="stat-card green"><div class="stat-label">GURU AKTIF</div><div class="stat-value green" id="stat-teachers">—</div><div class="stat-sub">sudah diapprove</div></div>
+        <div class="stat-card"><div class="stat-label">MURID</div><div class="stat-value" id="stat-students">—</div><div class="stat-sub">terdaftar</div></div>
+      </div>
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">⏳ Guru Menunggu Approval</div><div class="table-count" id="pending-count-label">memuat...</div></div>
+        <div id="pending-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- TEACHERS -->
+    <div id="section-teachers" class="section">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">👨‍🏫 Semua Guru</div><div class="table-count" id="teachers-count">memuat...</div></div>
+        <div id="teachers-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="section-students" class="section">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">🎹 Semua Murid</div><div class="table-count" id="students-count">memuat...</div></div>
+        <div id="students-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- MEMBERSHIP -->
+    <div id="section-membership" class="section">
+      <div class="table-card">
+        <div class="table-header"><div class="table-title">⭐ Kelola Membership</div><div class="table-count" id="membership-count">memuat...</div></div>
+        <div id="membership-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
+      </div>
+    </div>
+
+    <!-- BROADCAST -->
+    <div id="section-broadcast" class="section">
+      <div class="broadcast-grid">
+
+        <!-- Email Broadcast -->
+        <div class="broadcast-card">
+          <h3>📧 Broadcast Email</h3>
+          <p>Kirim notifikasi game baru ke semua user via email. Maks 200 email/bulan (gratis).</p>
+
+          <div class="form-field">
+            <label>NAMA GAME BARU</label>
+            <input class="form-input" type="text" id="email-game-name" placeholder="contoh: Line & Space Sharp" />
+          </div>
+          <div class="form-field">
+            <label>DESKRIPSI SINGKAT</label>
+            <textarea class="form-input" id="email-game-desc" placeholder="contoh: Kenalan dengan tanda kres (#). Bikin lagumu makin seru!"></textarea>
+          </div>
+          <div class="form-field">
+            <label>KIRIM KE</label>
+            <select class="form-input" id="email-target">
+              <option value="all">Semua User</option>
+              <option value="student">Murid saja</option>
+              <option value="teacher">Guru saja</option>
+              <option value="premium">Member Premium saja</option>
+            </select>
+          </div>
+
+          <button class="btn-broadcast btn-email" id="btn-send-email" onclick="sendEmailBroadcast()">
+            📧 Kirim Email Sekarang
+          </button>
+
+          <div class="broadcast-progress" id="email-progress"></div>
+        </div>
+
+        <!-- WhatsApp Broadcast -->
+        <div class="broadcast-card">
+          <h3>💬 Broadcast WhatsApp</h3>
+          <p>Generate pesan WhatsApp siap kirim. Kamu tinggal salin & paste ke grup atau kontak murid.</p>
+
+          <div class="form-field">
+            <label>NAMA GAME BARU</label>
+            <input class="form-input" type="text" id="wa-game-name" placeholder="contoh: Line & Space Sharp" />
+          </div>
+          <div class="form-field">
+            <label>DESKRIPSI SINGKAT</label>
+            <textarea class="form-input" id="wa-game-desc" placeholder="contoh: Kenalan dengan tanda kres (#). Bikin lagumu makin seru!"></textarea>
+          </div>
+          <div class="form-field">
+            <label>PESAN PREVIEW</label>
+            <textarea class="form-input" id="wa-preview" readonly style="min-height:120px; color: var(--accent2); font-family: var(--mono); font-size:12px;"
+              placeholder="Isi nama game & deskripsi dulu untuk lihat preview pesan..."></textarea>
+          </div>
+
+          <button class="btn-broadcast btn-wa" onclick="generateWAMessage()">
+            👁 Generate Preview
+          </button>
+          <button class="btn-broadcast btn-wa" onclick="copyWAMessage()" style="margin-top:8px">
+            📋 Salin Pesan WA
+          </button>
+          <button class="btn-broadcast btn-wa" onclick="openWA()" style="margin-top:8px">
+            💬 Buka WhatsApp
+          </button>
+        </div>
+
+      </div>
+
+      <!-- Log riwayat broadcast -->
+      <div class="table-card">
+        <div class="table-header">
+          <div class="table-title">📋 Panduan Broadcast</div>
+        </div>
+        <div style="padding: 20px 24px; font-size: 13px; color: var(--text-muted); line-height: 2;">
+          <p>📧 <strong style="color:var(--accent2)">Email:</strong> Dikirim otomatis ke semua email user di Firestore. Gratis 200 email/bulan via EmailJS.</p>
+          <p>💬 <strong style="color:var(--green)">WhatsApp:</strong> Generate pesan → salin → paste ke grup WhatsApp murid/guru secara manual.</p>
+          <p>⚠️ <strong style="color:var(--yellow)">Tips:</strong> Kirim broadcast saat jam aktif (09.00–20.00) untuk open rate lebih tinggi.</p>
+          <p>📊 <strong style="color:var(--accent2)">Sisa kuota email bulan ini:</strong> Cek di dashboard EmailJS (<a href="https://emailjs.com" target="_blank" style="color:var(--accent)">emailjs.com</a>)</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div id="toast"></div>
+
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal">
+    <h3 id="modal-title">Konfirmasi</h3>
+    <p id="modal-desc">Yakin ingin melanjutkan?</p>
+    <div class="modal-actions">
+      <button class="modal-btn modal-cancel" onclick="closeModal()">Batal</button>
+      <button class="modal-btn modal-confirm" id="modal-confirm-btn" onclick="confirmAction()">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { auth, db } from './firebase-config.js';
+  import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { collection, getDocs, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ─── EmailJS Init ───
+  emailjs.init('aVdI_0jFeIXyBYct-');
+
+  const EMAILJS_SERVICE  = 'service_uwppo8j';
+  const EMAILJS_TEMPLATE = 'template_7w8yfub';
+  const APP_URL = 'https://mykey-music-labs.web.app';
+
+  // ─── State ───
+  let allUsers = [];
+  let pendingAction = null;
+  let currentSection = 'overview';
+  let waMessageText = '';
+
+  // ─── Auth ───
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) { window.location.href = 'index.html'; return; }
+    const userSnap = await getDoc(doc(db, 'users', user.uid));
+    if (!userSnap.exists()) { await signOut(auth); window.location.href = 'index.html'; return; }
+    const userData = userSnap.data();
+    if (userData.role !== 'admin') {
+      window.location.href = userData.role === 'teacher' ? 'teacher.html' : 'dashboard.html';
+      return;
+    }
+    document.getElementById('admin-name').textContent = userData.name || user.displayName || 'Admin';
+    loadAllData();
+  });
+
+  async function loadAllData() {
+    try {
+      const snap = await getDocs(collection(db, 'users'));
+      allUsers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderCurrentSection();
+      updatePendingBadge();
+    } catch (e) {
+      showToast('Gagal memuat data: ' + e.message, 'error');
+    }
+  }
+
+  window.loadCurrentSection = loadAllData;
+
+  function updatePendingBadge() {
+    const pending = allUsers.filter(u => u.role === 'teacher' && !u.isApproved && u.isApproved !== 'rejected').length;
+    const badge = document.getElementById('pending-badge');
+    badge.textContent = pending;
+    badge.style.display = pending > 0 ? 'inline-block' : 'none';
+  }
+
+  // ─── Navigation ───
+  window.showSection = function(name, el) {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+    const titles = { overview: 'Overview <span>Dashboard</span>', teachers: 'Manajemen <span>Guru</span>', students: 'Manajemen <span>Murid</span>', membership: 'Kelola <span>Membership</span>', broadcast: 'Broadcast <span>Notifikasi</span>' };
+    document.getElementById('page-title').innerHTML = titles[name];
+    currentSection = name;
+    renderCurrentSection();
+  };
+
+  function renderCurrentSection() {
+    if (currentSection === 'overview')   renderOverview();
+    if (currentSection === 'teachers')   renderTeachers();
+    if (currentSection === 'students')   renderStudents();
+    if (currentSection === 'membership') renderMembership();
+  }
+
+  // ─── OVERVIEW ───
+  function renderOverview() {
+    const teachers = allUsers.filter(u => u.role === 'teacher');
+    const students = allUsers.filter(u => u.role === 'student');
+    const pending  = teachers.filter(u => !u.isApproved && u.isApproved !== 'rejected');
+    const approved = teachers.filter(u => u.isApproved === true);
+    document.getElementById('stat-total').textContent    = allUsers.length;
+    document.getElementById('stat-pending').textContent  = pending.length;
+    document.getElementById('stat-teachers').textContent = approved.length;
+    document.getElementById('stat-students').textContent = students.length;
+    document.getElementById('pending-count-label').textContent = pending.length + ' guru pending';
+    const el = document.getElementById('pending-list');
+    if (pending.length === 0) { el.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">Tidak ada guru yang menunggu approval</div></div>`; return; }
+    el.innerHTML = buildTeacherTable(pending);
+  }
+
+  // ─── TEACHERS ───
+  function renderTeachers() {
+    const teachers = allUsers.filter(u => u.role === 'teacher');
+    document.getElementById('teachers-count').textContent = teachers.length + ' guru';
+    document.getElementById('teachers-list').innerHTML = teachers.length ? buildTeacherTable(teachers) : `<div class="empty-state"><div class="empty-icon">👨‍🏫</div><div class="empty-text">Belum ada guru terdaftar</div></div>`;
+  }
+
+  function buildTeacherTable(list) {
+    return `<table><thead><tr><th>GURU</th><th>REFERRAL CODE</th><th>WHATSAPP</th><th>MURID</th><th>STATUS</th><th>AKSI</th></tr></thead><tbody>
+      ${list.map(u => `<tr>
+        <td><div class="user-cell"><div class="user-avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div class="user-name">${esc(u.name||'-')}</div><div class="user-email">${esc(u.email||'-')}</div></div></div></td>
+        <td>${u.referralCode ? `<span class="code-text">${esc(u.referralCode)}</span>` : '<span style="color:var(--text-muted)">—</span>'}</td>
+        <td>${u.whatsapp ? `<a href="https://wa.me/${u.whatsapp}" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:rgba(74,222,128,0.1);color:#4ade80;border:1px solid rgba(74,222,128,0.3);border-radius:8px;padding:4px 10px;font-family:var(--mono);font-size:12px;text-decoration:none">WA ${u.whatsapp}</a>` : `<span style="color:var(--text-muted);font-size:12px">-</span>`}</td>
+        <td style="font-family:var(--mono)">${(u.students||[]).length}</td>
+        <td>${statusBadge(u)}</td>
+        <td>${teacherActions(u)}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  function teacherActions(u) {
+    if (u.isApproved === true)       return `<button class="action-btn btn-reject"  onclick="confirmReject('${u.id}','${esc(u.name||'Guru')}')">Revoke</button>`;
+    if (u.isApproved === 'rejected') return `<button class="action-btn btn-approve" onclick="confirmApprove('${u.id}','${esc(u.name||'Guru')}')">Approve</button>`;
+    return `<button class="action-btn btn-approve" onclick="confirmApprove('${u.id}','${esc(u.name||'Guru')}')">Approve</button><button class="action-btn btn-reject" onclick="confirmReject('${u.id}','${esc(u.name||'Guru')}')">Reject</button>`;
+  }
+
+  // ─── STUDENTS ───
+  function renderStudents() {
+    const students = allUsers.filter(u => u.role === 'student');
+    document.getElementById('students-count').textContent = students.length + ' murid';
+    if (!students.length) { document.getElementById('students-list').innerHTML = `<div class="empty-state"><div class="empty-icon">🎹</div><div class="empty-text">Belum ada murid terdaftar</div></div>`; return; }
+    const teacherMap = {};
+    allUsers.filter(u => u.role === 'teacher').forEach(t => teacherMap[t.id] = t.name);
+    document.getElementById('students-list').innerHTML = `<table><thead><tr><th>MURID</th><th>GURU</th><th>MEMBERSHIP</th><th>BERGABUNG</th></tr></thead><tbody>
+      ${students.map(u => `<tr>
+        <td><div class="user-cell"><div class="user-avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div class="user-name">${esc(u.name||'-')}</div><div class="user-email">${esc(u.email||'-')}</div></div></div></td>
+        <td style="color:var(--text-muted);font-size:13px">${u.teacherId ? (teacherMap[u.teacherId]||'Guru Tidak Ditemukan') : '—'}</td>
+        <td>${membershipBadge(u.membershipTier)}</td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${formatDate(u.createdAt)}</td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  // ─── MEMBERSHIP ───
+  function renderMembership() {
+    const users = allUsers.filter(u => u.role !== 'admin');
+    document.getElementById('membership-count').textContent = users.length + ' user';
+    if (!users.length) { document.getElementById('membership-list').innerHTML = `<div class="empty-state"><div class="empty-icon">⭐</div><div class="empty-text">Belum ada user</div></div>`; return; }
+    document.getElementById('membership-list').innerHTML = `<table><thead><tr><th>USER</th><th>ROLE</th><th>TIER SAAT INI</th><th>UBAH TIER</th></tr></thead><tbody>
+      ${users.map(u => `<tr>
+        <td><div class="user-cell"><div class="user-avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div class="user-name">${esc(u.name||'-')}</div><div class="user-email">${esc(u.email||'-')}</div></div></div></td>
+        <td><span class="badge ${u.role==='teacher'?'badge-approved':'badge-student'}">${u.role}</span></td>
+        <td>${membershipBadge(u.membershipTier)}</td>
+        <td><select onchange="changeTier('${u.id}',this.value)"><option value="free" ${u.membershipTier==='free'?'selected':''}>🆓 Free</option><option value="icecream" ${u.membershipTier==='icecream'?'selected':''}>🍦 Es Krim</option><option value="weekly1" ${u.membershipTier==='weekly1'?'selected':''}>🚀 1 Minggu</option><option value="weekly2" ${u.membershipTier==='weekly2'?'selected':''}>🔥 2 Minggu</option><option value="monthly" ${u.membershipTier==='monthly'?'selected':''}>🏆 1 Bulan</option></select></td>
+      </tr>`).join('')}
+    </tbody></table>`;
+  }
+
+  // ─── BROADCAST EMAIL ───
+  window.sendEmailBroadcast = async function() {
+    const gameName = document.getElementById('email-game-name').value.trim();
+    const gameDesc = document.getElementById('email-game-desc').value.trim();
+    const target   = document.getElementById('email-target').value;
+
+    if (!gameName) { showToast('Nama game tidak boleh kosong!', 'error'); return; }
+    if (!gameDesc) { showToast('Deskripsi tidak boleh kosong!', 'error'); return; }
+
+    // Filter user sesuai target
+    let targets = allUsers.filter(u => u.role !== 'admin' && u.email);
+    if (target === 'student') targets = targets.filter(u => u.role === 'student');
+    if (target === 'teacher') targets = targets.filter(u => u.role === 'teacher');
+    if (target === 'premium') targets = targets.filter(u => u.membershipTier === 'monthly' || u.membershipTier === 'weekly2' || u.membershipTier === 'weekly1' || u.membershipTier === 'icecream');
+
+    if (targets.length === 0) { showToast('Tidak ada user yang sesuai filter!', 'error'); return; }
+
+    const btn = document.getElementById('btn-send-email');
+    btn.disabled = true;
+    btn.textContent = '⏳ Mengirim...';
+
+    const progress = document.getElementById('email-progress');
+    progress.classList.add('show');
+    progress.innerHTML = `<div class="progress-item info">📧 Mulai kirim ke ${targets.length} user...</div>`;
+
+    let sukses = 0, gagal = 0;
+
+    for (const user of targets) {
+      try {
+        await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE, {
+          to_email:  user.email,
+          user_name: user.name || 'Pengguna',
+          game_name: gameName,
+          game_desc: gameDesc,
+          app_url:   APP_URL,
+        });
+        sukses++;
+        progress.innerHTML += `<div class="progress-item ok">✅ ${esc(user.email)}</div>`;
+      } catch (e) {
+        gagal++;
+        progress.innerHTML += `<div class="progress-item fail">❌ ${esc(user.email)} — ${e.text || 'gagal'}</div>`;
+      }
+      // Delay 300ms antar email agar tidak rate limit
+      await new Promise(r => setTimeout(r, 300));
+    }
+
+    progress.innerHTML += `<div class="progress-item info" style="margin-top:8px; border-top:1px solid var(--border); padding-top:8px">📊 Selesai: ${sukses} berhasil, ${gagal} gagal</div>`;
+
+    btn.disabled = false;
+    btn.textContent = '📧 Kirim Email Sekarang';
+    showToast(`✅ ${sukses} email terkirim!`, 'success');
+  };
+
+  // ─── BROADCAST WHATSAPP ───
+  window.generateWAMessage = function() {
+    const gameName = document.getElementById('wa-game-name').value.trim();
+    const gameDesc = document.getElementById('wa-game-desc').value.trim();
+    if (!gameName) { showToast('Nama game tidak boleh kosong!', 'error'); return; }
+
+    waMessageText =
+      `🎹 *Game Baru di MyKey Music Labs!*\n\n` +
+      `Halo! Ada game baru yang bisa kamu coba sekarang:\n\n` +
+      `🎮 *${gameName}*\n` +
+      `📝 ${gameDesc || '-'}\n\n` +
+      `Langsung coba di sini:\n${APP_URL}\n\n` +
+      `Salam,\nTim MyKey Music Labs 🎹`;
+
+    document.getElementById('wa-preview').value = waMessageText;
+    showToast('✅ Preview pesan siap!', 'success');
+  };
+
+  window.copyWAMessage = function() {
+    if (!waMessageText) { showToast('Generate preview dulu ya!', 'error'); return; }
+    navigator.clipboard.writeText(waMessageText).then(() => showToast('✅ Pesan WA disalin!', 'success'));
+  };
+
+  window.openWA = function() {
+    if (!waMessageText) { showToast('Generate preview dulu ya!', 'error'); return; }
+    const encoded = encodeURIComponent(waMessageText);
+    window.open(`https://wa.me/?text=${encoded}`, '_blank');
+  };
+
+  // ─── Actions ───
+  window.confirmApprove = function(uid, name) {
+    pendingAction = { type: 'approve', uid, name };
+    document.getElementById('modal-title').textContent = 'Approve Guru';
+    document.getElementById('modal-desc').textContent  = `Setujui akun guru "${name}"?`;
+    document.getElementById('modal-confirm-btn').className = 'modal-btn modal-confirm';
+    document.getElementById('modal-confirm-btn').textContent = 'Ya, Approve';
+    document.getElementById('confirm-modal').classList.add('open');
+  };
+
+  window.confirmReject = function(uid, name) {
+    pendingAction = { type: 'reject', uid, name };
+    document.getElementById('modal-title').textContent = 'Reject / Revoke Guru';
+    document.getElementById('modal-desc').textContent  = `Tolak akses guru "${name}"?`;
+    document.getElementById('modal-confirm-btn').className = 'modal-btn modal-confirm danger';
+    document.getElementById('modal-confirm-btn').textContent = 'Ya, Reject';
+    document.getElementById('confirm-modal').classList.add('open');
+  };
+
+  window.closeModal = function() { document.getElementById('confirm-modal').classList.remove('open'); pendingAction = null; };
+
+  window.confirmAction = async function() {
+    if (!pendingAction) return;
+    const { type, uid, name } = pendingAction;
+    closeModal();
+    try {
+      if (type === 'approve') {
+        await updateDoc(doc(db, 'users', uid), { isApproved: true });
+        showToast(`✅ ${name} berhasil diapprove`, 'success');
+      } else {
+        await updateDoc(doc(db, 'users', uid), { isApproved: 'rejected' });
+        showToast(`🚫 ${name} ditolak/dicabut aksesnya`, 'error');
+      }
+      const idx = allUsers.findIndex(u => u.id === uid);
+      if (idx > -1) allUsers[idx].isApproved = type === 'approve' ? true : 'rejected';
+      renderCurrentSection();
+      updatePendingBadge();
+    } catch (e) { showToast('Gagal: ' + e.message, 'error'); }
+  };
+
+  window.changeTier = async function(uid, tier) {
+    try {
+      await updateDoc(doc(db, 'users', uid), { membershipTier: tier });
+      const idx = allUsers.findIndex(u => u.id === uid);
+      if (idx > -1) allUsers[idx].membershipTier = tier;
+      showToast(`⭐ Membership diubah ke ${tier}`, 'success');
+    } catch (e) { showToast('Gagal ubah tier: ' + e.message, 'error'); }
+  };
+
+  window.logout = async function() { await signOut(auth); window.location.href = 'index.html'; };
+
+  // ─── Helpers ───
+  function statusBadge(u) {
+    if (u.isApproved === true)       return `<span class="badge badge-approved">✓ Approved</span>`;
+    if (u.isApproved === 'rejected') return `<span class="badge badge-rejected">✗ Rejected</span>`;
+    return `<span class="badge badge-pending">⏳ Pending</span>`;
+  }
+
+  function membershipBadge(tier) {
+    if (tier === 'monthly')  return `<span class="badge badge-premium">🏆 1 Bulan</span>`;
+    if (tier === 'weekly2')  return `<span class="badge badge-premium">🔥 2 Minggu</span>`;
+    if (tier === 'weekly1')  return `<span class="badge" style="background:rgba(77,150,255,0.1);color:#60a5fa;border:1px solid rgba(77,150,255,0.2)">🚀 1 Minggu</span>`;
+    if (tier === 'icecream') return `<span class="badge" style="background:rgba(77,150,255,0.1);color:#60a5fa;border:1px solid rgba(77,150,255,0.2)">🍦 Es Krim</span>`;
+    return `<span class="badge badge-free">🆓 Free</span>`;
+  }
+
+  function formatDate(iso) { if (!iso) return '—'; return new Date(iso).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }); }
+  function esc(str) { return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+  let toastTimer;
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.className = `show ${type}`;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.className = ''; }, 3000);
+  }
+</script>
+</body>
+</html>

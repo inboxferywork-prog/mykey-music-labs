@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Teacher/Parents - MyKey Music Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow: #FFD93D;
+      --yellow-dark: #E6B800;
+      --coral: #FF6B6B;
+      --coral-dark: #E05555;
+      --mint: #6BCB77;
+      --mint-dark: #4CAF59;
+      --purple: #7F77DD;
+      --purple-dark: #534AB7;
+      --bg-page:    #FFFBF0;
+      --bg-card:    #FFFDF8;
+      --bg-section: #F5F3FF;
+      --border:     #EDE8FF;
+      --border-warm:#F0E8D0;
+      --text:       #2d2b4e;
+      --text-muted: #8E8CA0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg-page);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: '';
+      position: fixed; top: -100px; right: -100px;
+      width: 400px; height: 400px;
+      background: radial-gradient(circle, #FFD93D44, transparent 70%);
+      pointer-events: none; z-index: 0;
+    }
+
+    .container { max-width: 1000px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+
+    /* ─── Header ─── */
+    .header {
+      background: var(--bg-card);
+      padding: 20px 28px; border-radius: 24px;
+      border: 2px solid var(--border-warm);
+      box-shadow: 0 4px 0 #F0E8D0;
+      margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .logo-area { display: flex; align-items: center; gap: 14px; transition: opacity 0.15s; }
+    .logo-area:hover { opacity: 0.75; }
+
+    .logo-bubble {
+      width: 52px; height: 52px; background: var(--yellow);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; box-shadow: 0 4px 0 var(--yellow-dark);
+    }
+
+    .logo-text { font-family: 'Fredoka One', cursive; font-size: 20px; color: var(--text); line-height: 1.2; }
+    .logo-sub  { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .header-right { display: flex; align-items: center; gap: 10px; }
+
+    .user-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--bg-section); border: 2px solid var(--border);
+      border-radius: 50px; padding: 8px 16px;
+      font-weight: 700; font-size: 14px;
+    }
+
+    .user-avatar {
+      width: 28px; height: 28px; background: var(--purple);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: white; font-weight: 800;
+    }
+
+    .btn-home {
+      background: #EDE8FF; color: var(--purple-dark);
+      border: 2px solid #D4CCFF; box-shadow: 0 3px 0 #D4CCFF;
+      padding: 10px 20px; border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-home:hover { background: #E0D8FF; }
+
+    .btn-logout {
+      background: #FFE8E8; color: var(--coral-dark);
+      border: 2px solid #FFCACA; box-shadow: 0 3px 0 #FFCACA;
+      padding: 10px 20px; border-radius: 50px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .btn-logout:hover { background: #FFD0D0; }
+
+    /* ─── Welcome ─── */
+    .welcome-card {
+      background: linear-gradient(135deg, #534AB7 0%, #7F77DD 50%, #AFA9EC 100%);
+      border-radius: 24px; padding: 32px; margin-bottom: 20px; color: white;
+      border: 2px solid #3C3489; box-shadow: 0 6px 0 #3C3489;
+      position: relative; overflow: hidden;
+    }
+    .welcome-card::before {
+      content: '👨‍🏫'; position: absolute; right: 32px; top: 50%;
+      transform: translateY(-50%); font-size: 72px; opacity: 0.2;
+    }
+    .welcome-card h2 { font-family: 'Fredoka One', cursive; font-size: 26px; margin-bottom: 6px; }
+    .welcome-card p  { font-size: 15px; opacity: 0.9; font-weight: 600; }
+
+    /* ─── Stats Row ─── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-warm);
+      border-radius: 16px; padding: 16px 18px;
+      box-shadow: 0 3px 0 #F0E8D0;
+    }
+
+    .stat-label { font-size: 12px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; }
+    .stat-value { font-family: 'Fredoka One', cursive; font-size: 28px; color: var(--purple-dark); line-height: 1; }
+    .stat-sub   { font-size: 11px; color: var(--text-muted); font-weight: 700; margin-top: 4px; }
+
+    /* ─── Cards ─── */
+    .card {
+      background: var(--bg-card); padding: 24px; border-radius: 20px;
+      border: 2px solid var(--border-warm); box-shadow: 0 4px 0 #F0E8D0;
+      margin-bottom: 20px;
+    }
+    .card-section { background: var(--bg-section); border-color: var(--border); box-shadow: 0 4px 0 #E0DAFF; }
+
+    .card h2 { font-family: 'Fredoka One', cursive; font-size: 20px; margin-bottom: 14px; }
+
+    .card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 16px; flex-wrap: wrap; gap: 10px;
+    }
+
+    .card-header h2 { margin-bottom: 0; }
+
+    .student-count {
+      font-size: 13px; font-weight: 800; color: var(--text-muted);
+      background: var(--bg-section); border: 2px solid var(--border);
+      border-radius: 50px; padding: 4px 14px;
+    }
+
+    /* ─── Status Badges ─── */
+    .status-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+
+    .badge-pending {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px; background: #FFF8DC; color: #7A5C00;
+      border: 2px solid #FFE8A0; border-radius: 50px;
+      font-size: 14px; font-weight: 800; box-shadow: 0 2px 0 #FFD766;
+    }
+
+    .badge-active {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 16px; background: #EDFBF0; color: #1A7A30;
+      border: 2px solid #C0EDCA; border-radius: 50px;
+      font-size: 14px; font-weight: 800; box-shadow: 0 2px 0 #8ADDA0;
+    }
+
+    .status-desc { font-size: 13px; color: var(--text-muted); font-weight: 600; line-height: 1.5; margin-bottom: 16px; }
+
+    /* ─── Referral Box ─── */
+    .referral-box {
+      background: var(--bg-card); border: 2px solid var(--border-warm);
+      border-radius: 14px; padding: 16px 18px;
+    }
+
+    .referral-top {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 14px;
+    }
+
+    .referral-label { font-size: 13px; font-weight: 800; color: var(--text-muted); margin-bottom: 2px; }
+    .referral-code  { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--purple-dark); letter-spacing: 1px; }
+
+    .btn-copy {
+      background: var(--bg-section); color: var(--purple-dark);
+      border: 2px solid var(--border); box-shadow: 0 2px 0 #E0DAFF;
+      padding: 8px 16px; border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: transform 0.1s;
+    }
+    .btn-copy:hover { background: #EDE8FF; }
+    .btn-copy:active { transform: translateY(2px); box-shadow: none; }
+
+    .referral-link-row {
+      background: var(--bg-section); border: 2px solid var(--border);
+      border-radius: 10px; padding: 10px 14px;
+      font-size: 12px; font-weight: 700; color: var(--text-muted);
+      word-break: break-all; margin-bottom: 12px; line-height: 1.6;
+    }
+    .referral-link-row span { color: var(--purple-dark); font-weight: 800; }
+
+    .share-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn-share-link {
+      flex: 1; background: var(--bg-section); color: var(--purple-dark);
+      border: 2px solid var(--border); box-shadow: 0 3px 0 #E0DAFF;
+      padding: 11px 16px; border-radius: 12px;
+      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: transform 0.1s; text-align: center;
+    }
+    .btn-share-link:hover { background: #EDE8FF; }
+    .btn-share-link:active { transform: translateY(2px); box-shadow: none; }
+
+    .btn-share-wa {
+      flex: 1; background: #25D366; color: white;
+      border: 2px solid #1DAF55; box-shadow: 0 3px 0 #1DAF55;
+      padding: 11px 16px; border-radius: 12px;
+      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: transform 0.1s; text-align: center;
+    }
+    .btn-share-wa:hover { background: #20C45A; }
+    .btn-share-wa:active { transform: translateY(2px); box-shadow: none; }
+
+    /* ─── Student Table ─── */
+    .student-table { width: 100%; border-collapse: collapse; }
+
+    .student-table th {
+      font-size: 11px; font-weight: 800; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.08em;
+      padding: 10px 14px; text-align: left;
+      border-bottom: 2px solid var(--border-warm);
+      background: var(--bg-section);
+    }
+
+    .student-table th:first-child { border-radius: 10px 0 0 0; }
+    .student-table th:last-child  { border-radius: 0 10px 0 0; }
+
+    .student-table td {
+      padding: 13px 14px; font-size: 14px;
+      border-bottom: 1px solid var(--border-warm);
+      vertical-align: middle;
+    }
+
+    .student-table tr:last-child td { border-bottom: none; }
+    .student-table tr:hover td { background: var(--bg-section); }
+
+    .student-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--purple); color: white;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 800; margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .student-name  { font-weight: 800; font-size: 14px; }
+    .student-email { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    .name-cell { display: flex; align-items: center; }
+
+    /* Membership badges */
+    .tier-free    { background: var(--bg-section); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .tier-monthly  { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1.5px solid rgba(251,191,36,0.3); }
+    .tier-weekly2  { background: rgba(251,146,60,0.12);  color: #fb923c; border: 1.5px solid rgba(251,146,60,0.3); }
+    .tier-weekly1  { background: rgba(99,179,237,0.12);  color: #63b3ed; border: 1.5px solid rgba(99,179,237,0.3); }
+    .tier-icecream { background: rgba(236,72,153,0.12);  color: #f472b6; border: 1.5px solid rgba(236,72,153,0.3); }
+
+    .tier-badge {
+      display: inline-block; padding: 3px 10px;
+      border-radius: 50px; font-size: 11px; font-weight: 800;
+    }
+
+    /* Expired badges */
+    .exp-active  { color: #1A7A30; font-weight: 800; font-size: 12px; }
+    .exp-expired { color: var(--coral-dark); font-weight: 800; font-size: 12px; }
+    .exp-none    { color: var(--text-muted); font-weight: 600; font-size: 12px; }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center; padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
+    .empty-text { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
+    .empty-sub  { font-size: 13px; font-weight: 600; }
+
+    /* Loading */
+    .loading-state { text-align: center; padding: 32px; color: var(--text-muted); font-weight: 700; font-size: 14px; }
+
+    /* ─── Menu Grid ─── */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .menu-btn {
+      padding: 16px 12px; border-radius: 16px;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px; font-weight: 800;
+      cursor: pointer; border: 2px solid;
+      transition: transform 0.1s; text-align: center;
+    }
+    .menu-btn:active { transform: translateY(2px); }
+
+    .btn-murid  { background: #EDE8FF; color: var(--purple-dark); border-color: var(--border);  box-shadow: 0 4px 0 #D4CCFF; }
+    .btn-jadwal { background: #FFF8DC; color: #7A5C00;            border-color: #FFE8A0;         box-shadow: 0 4px 0 #FFD766; }
+    .btn-reward { background: #EDFBF0; color: #1A7A30;            border-color: #C0EDCA;         box-shadow: 0 4px 0 #8ADDA0; }
+
+    .btn-murid:hover  { background: #E0D8FF; }
+    .btn-jadwal:hover { background: #FFF0BB; }
+    .btn-reward:hover { background: #D8F5DE; }
+
+    /* ─── Toast ─── */
+    #toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: var(--text); color: white;
+      border-radius: 14px; padding: 14px 20px;
+      font-size: 14px; font-weight: 700;
+      transform: translateY(80px); opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+    }
+    #toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 600px) {
+      .header { flex-wrap: wrap; gap: 12px; }
+      .welcome-card h2 { font-size: 20px; }
+      .student-table th:nth-child(3),
+      .student-table td:nth-child(3),
+      .student-table th:nth-child(5),
+      .student-table td:nth-child(5) { display: none; }
+    }
+
+    /* Share Game Section */
+    .share-game-box { background: var(--bg-card); border: 2px solid var(--border-warm); border-radius: 14px; padding: 16px 18px; margin-top: 16px; }
+    .share-game-box h3 { font-size: 14px; font-weight: 800; color: var(--purple-dark); margin-bottom: 4px; }
+    .share-game-box p  { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 12px; }
+    .share-select { width: 100%; padding: 10px 12px; background: #fff; border: 2px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: var(--purple-dark); cursor: pointer; margin-bottom: 10px; outline: none; }
+    .share-select:focus { border-color: var(--purple-main); }
+    .share-link-preview { background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; word-break: break-all; min-height: 34px; display: flex; align-items: center; }
+    .share-btn-row { display: flex; gap: 8px; }
+    .btn-copy-game { flex: 1; padding: 10px; border-radius: 10px; background: var(--bg-section); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; color: var(--purple-dark); cursor: pointer; }
+    .btn-share-wa  { flex: 1; padding: 10px; border-radius: 10px; background: #25D366; border: 2px solid #1ebe5d; box-shadow: 0 3px 0 #1ebe5d; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; color: #fff; cursor: pointer; }
+
+    /* Progress Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .progress-modal { background: #fff; border-radius: 24px; padding: 28px; max-width: 460px; width: 100%; max-height: 80vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    .progress-modal h3 { font-size: 18px; font-weight: 900; color: var(--purple-dark); margin-bottom: 4px; }
+    .progress-modal .modal-sub { font-size: 13px; color: var(--text-muted); font-weight: 600; margin-bottom: 20px; }
+    .progress-game-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--bg-section); border: 2px solid var(--border); margin-bottom: 8px; }
+    .pgr-name  { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
+    .pgr-meta  { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+    .pgr-stars { font-size: 16px; }
+    .modal-close-btn { width: 100%; padding: 12px; border-radius: 12px; background: var(--bg-section); border: 2px solid var(--border); font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: var(--purple-dark); cursor: pointer; margin-top: 16px; }
+    .student-name-btn { background: none; border: none; padding: 0; cursor: pointer; font-family: 'Nunito', sans-serif; text-align: left; }
+    .student-name-btn .student-name { color: var(--purple-dark); text-decoration: underline dotted; }
+    .last-active { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Header -->
+    <div class="header">
+      <a href="games.html" class="logo-area" style="text-decoration:none; color:inherit; cursor:pointer;" title="Kembali ke Explore Game">
+        <div class="logo-bubble">🎹</div>
+        <div>
+          <div class="logo-text">MyKey Music Labs</div>
+          <div class="logo-sub">Dashboard Teacher/Parents</div>
+        </div>
+      </a>
+      <div class="header-right">
+        <button class="btn-home" onclick="window.location.href='games.html'">🎮 Explore Game</button>
+        <div class="user-pill">
+          <div class="user-avatar" id="user-initial">G</div>
+          <span id="user-name">Teacher/Parents</span>
+        </div>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+      </div>
+    </div>
+
+    <!-- Welcome -->
+    <div class="welcome-card">
+      <h2>Halo, Teacher/Parents! 👋</h2>
+      <p>Selamat datang di dashboard Teacher/Parents MyKey Music Labs</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">TOTAL MURID</div>
+        <div class="stat-value" id="stat-total">—</div>
+        <div class="stat-sub">terdaftar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">MEMBER AKTIF</div>
+        <div class="stat-value" id="stat-aktif" style="color:#1A7A30">—</div>
+        <div class="stat-sub">berlangganan</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">AKAN EXPIRED</div>
+        <div class="stat-value" id="stat-expired" style="color:#E05555">—</div>
+        <div class="stat-sub">dalam 7 hari</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">FREE MEMBER</div>
+        <div class="stat-value" id="stat-free" style="color:var(--text-muted)">—</div>
+        <div class="stat-sub">belum berlangganan</div>
+      </div>
+    </div>
+
+    <!-- Status Akun & Referral -->
+    <div class="card card-section">
+      <h2>Status Akun</h2>
+      <div class="status-row">
+        <span id="approval-status"><span class="badge-pending">⏳ Memeriksa...</span></span>
+      </div>
+      <p class="status-desc" id="status-desc">Akun Teacher/Parents kamu sedang dalam proses persetujuan oleh admin.</p>
+
+      <div class="referral-box">
+        <div class="referral-top">
+          <div>
+            <div class="referral-label">Kode Referral Kamu</div>
+            <div class="referral-code" id="referral-code">—</div>
+          </div>
+          <button class="btn-copy" onclick="copyCode()">📋 Salin Kode</button>
+        </div>
+        <div class="referral-link-row">
+          🔗 Link undangan murid:<br>
+          <span id="referral-link-text">—</span>
+        </div>
+        <div class="share-buttons">
+          <button class="btn-share-link" onclick="copyLink()">🔗 Salin Link</button>
+          <button class="btn-share-wa"   onclick="shareWA()">💬 Share ke WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Share Game -->
+    <div class="card card-section">
+      <h2>📤 Rekomendasikan Game ke Murid</h2>
+      <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:16px;">
+        Pilih game yang cocok, lalu share link langsung ke muridmu via WhatsApp.
+      </p>
+      <div class="share-game-box">
+        <h3>🎮 Pilih Game</h3>
+        <p>Murid yang klik link ini akan otomatis tercatat sebagai muridmu.</p>
+        <select class="share-select" id="share-game-select" onchange="updateShareLink()">
+          <option value="">— Pilih game dulu —</option>
+        </select>
+        <div class="share-link-preview" id="share-link-preview">
+          Pilih game untuk melihat link-nya
+        </div>
+        <div class="share-btn-row">
+          <button class="btn-copy-game" onclick="copyGameLink()">📋 Salin Link</button>
+          <button class="btn-share-wa"  onclick="shareGameWA()">💚 Share WA</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Daftar Murid -->
+    <div class="card">
+      <div class="card-header">
+        <h2>👩‍🎓 Daftar Murid</h2>
+        <span class="student-count" id="student-count">Memuat...</span>
+      </div>
+      <div id="student-list">
+        <div class="loading-state">⏳ Memuat data murid...</div>
+      </div>
+    </div>
+
+    <!-- Menu Teacher/Parents -->
+    <div class="card">
+      <h2>Menu Teacher/Parents</h2>
+      <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:16px;">
+        Fitur lengkap akan aktif setelah akun kamu disetujui oleh admin. 🎉
+      </p>
+      <div class="menu-grid">
+        <button class="menu-btn btn-jadwal" onclick="alert('Fitur Jadwal akan datang')">📅 Jadwal Mengajar</button>
+        <button class="menu-btn btn-reward" onclick="alert('Fitur Reward akan datang')">🎁 Reward & Referral</button>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Progress Modal -->
+  <div class="modal-overlay" id="progress-modal-overlay">
+    <div class="progress-modal">
+      <h3 id="progress-modal-name">Progress Murid</h3>
+      <div class="modal-sub" id="progress-modal-sub">Memuat...</div>
+      <div id="progress-modal-list"></div>
+      <button class="modal-close-btn" onclick="closeProgressModal()">Tutup</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module">
+    import { auth, db } from './firebase-config.js';
+    import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { doc, getDoc, collection, query, where, getDocs, collectionGroup, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    let referralCode = '';
+    let referralLink = '';
+    let _unsubStudents = null; // untuk cleanup listener
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { window.location.href = 'index.html'; return; }
+
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (!snap.exists()) { await signOut(auth); window.location.href = 'index.html'; return; }
+
+      const userData = snap.data();
+      if (userData.role === 'admin')   { window.location.href = 'admin.html';     return; }
+      if (userData.role === 'student') { window.location.href = 'dashboard.html'; return; }
+      if (userData.isApproved === 'rejected') { await signOut(auth); window.location.href = 'index.html?msg=rejected'; return; }
+
+      const name = userData.name || user.displayName || 'Teacher/Parents';
+      document.getElementById('user-name').textContent    = name;
+      document.getElementById('user-initial').textContent = name[0].toUpperCase();
+
+      // Referral
+      referralCode = userData.referralCode || '';
+      referralLink = referralCode ? `${window.location.origin}/games.html?ref=${referralCode}` : '';
+      document.getElementById('referral-code').textContent     = referralCode || '—';
+      document.getElementById('referral-link-text').textContent = referralLink || '—';
+
+      // Approval status
+      const statusEl = document.getElementById('approval-status');
+      const descEl   = document.getElementById('status-desc');
+      if (userData.isApproved === true) {
+        statusEl.innerHTML = '<span class="badge-active">✓ Akun Aktif</span>';
+        descEl.textContent = 'Akun Teacher/Parents kamu sudah aktif. Bagikan link referral ke muridmu! 🎉';
+      } else {
+        statusEl.innerHTML = '<span class="badge-pending">⏳ Menunggu Persetujuan</span>';
+        descEl.textContent = 'Akun Teacher/Parents kamu sedang dalam proses persetujuan oleh admin. Biasanya selesai dalam 1x24 jam ya!';
+      }
+
+      // Load murid
+      subscribeStudents(user.uid);
+      await loadGamesForShare();
+    });
+
+    function subscribeStudents(teacherId) {
+      // Cleanup listener lama kalau ada
+      if (_unsubStudents) _unsubStudents();
+
+      const q = query(collection(db, 'users'), where('teacherId', '==', teacherId));
+
+      _unsubStudents = onSnapshot(q, (snap) => {
+        const students = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderStudents(students);
+      }, (err) => {
+        console.error('[teacher] onSnapshot error:', err);
+        document.getElementById('student-list').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">⚠️</div>
+            <div class="empty-text">Gagal memuat data murid</div>
+            <div class="empty-sub">Coba refresh halaman ya.</div>
+          </div>`;
+      });
+    }
+
+    function renderStudents(students) {
+      try {
+
+        // Stats
+        const now     = new Date();
+        const in7days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+        let aktif = 0, expiredSoon = 0, free = 0;
+
+        students.forEach(s => {
+          const tier = s.membershipTier || 'free';
+          if (tier === 'free') {
+            free++;
+          } else if (s.membershipExpiry) {
+            const expDate = new Date(s.membershipExpiry);
+            if (expDate > now) {
+              aktif++;
+              if (expDate <= in7days) expiredSoon++;
+            }
+          } else {
+            aktif++;
+          }
+        });
+
+        document.getElementById('stat-total').textContent   = students.length;
+        document.getElementById('stat-aktif').textContent   = aktif;
+        document.getElementById('stat-expired').textContent = expiredSoon;
+        document.getElementById('stat-free').textContent    = free;
+        document.getElementById('student-count').textContent = students.length + ' murid';
+
+        // Render table
+        if (students.length === 0) {
+          document.getElementById('student-list').innerHTML = `
+            <div class="empty-state">
+              <div class="empty-icon">👩‍🎓</div>
+              <div class="empty-text">Belum ada murid nih!</div>
+              <div class="empty-sub">Bagikan link referral kamu ke murid-muridmu ya.</div>
+            </div>`;
+          return;
+        }
+
+        document.getElementById('student-list').innerHTML = `
+          <table class="student-table">
+            <thead>
+              <tr>
+                <th>Murid</th>
+                <th>Membership</th>
+                <th>Expired</th>
+                <th>Game Terakhir</th>
+                <th>Terakhir Aktif</th>
+                <th>Bergabung</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${students.map(s => {
+                const tier    = s.membershipTier || 'free';
+                const TIER_LABEL = { free:'🆓 Free', icecream:'🍦 Es Krim', weekly1:'🚀 1 Minggu', weekly2:'🔥 2 Minggu', monthly:'🏆 1 Bulan' };
+                const TIER_CLASS = { free:'tier-free', icecream:'tier-icecream', weekly1:'tier-weekly1', weekly2:'tier-weekly2', monthly:'tier-monthly' };
+                const tierLabel = TIER_LABEL[tier] || '🎫 ' + tier;
+                const tierClass = TIER_CLASS[tier] || 'tier-free';
+
+                let expHtml = '<span class="exp-none">—</span>';
+                if (s.membershipExpiry) {
+                  const expDate = new Date(s.membershipExpiry);
+                  const isExp   = expDate < new Date();
+                  expHtml = `<span class="${isExp ? 'exp-expired' : 'exp-active'}">
+                    ${isExp ? '⚠️ ' : '✅ '}${expDate.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}
+                  </span>`;
+                }
+
+                const joinDate  = s.createdAt ? new Date(s.createdAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) : '—';
+                const lastGame  = s.lastGame || '—';
+                const initials  = (s.name || '?')[0].toUpperCase();
+
+                const lastActiveStr = s.lastActive
+                  ? timeAgo(s.lastActive)
+                  : '—';
+
+                return `<tr>
+                  <td>
+                    <div class="name-cell">
+                      <div class="student-avatar">${initials}</div>
+                      <div>
+                        <button class="student-name-btn" onclick="openProgressModal('${s.id}', '${esc(s.name || '?')}')">
+                          <div class="student-name">${esc(s.name || '—')}</div>
+                        </button>
+                        <div class="student-email">${esc(s.email || '—')}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="tier-badge ${tierClass}">${tierLabel}</span></td>
+                  <td>${expHtml}</td>
+                  <td style="font-size:13px; color:var(--text-muted); font-weight:600">${esc(lastGame)}</td>
+                  <td class="last-active">${lastActiveStr}</td>
+                  <td style="font-size:12px; color:var(--text-muted); font-weight:700">${joinDate}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+
+      } catch (e) {
+        console.error(e);
+        document.getElementById('student-list').innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">⚠️</div>
+            <div class="empty-text">Gagal memuat data murid</div>
+            <div class="empty-sub">Coba refresh halaman ya.</div>
+          </div>`;
+      }
+    }
+
+    // Cleanup listener saat user meninggalkan halaman
+    window.addEventListener('beforeunload', () => {
+      if (_unsubStudents) _unsubStudents();
+    });
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function timeAgo(isoStr) {
+      const diff = Date.now() - new Date(isoStr).getTime();
+      const m = Math.floor(diff / 60000);
+      if (m < 1)   return 'Baru saja';
+      if (m < 60)  return m + ' menit lalu';
+      const h = Math.floor(m / 60);
+      if (h < 24)  return h + ' jam lalu';
+      const d = Math.floor(h / 24);
+      if (d < 30)  return d + ' hari lalu';
+      return new Date(isoStr).toLocaleDateString('id-ID', { day:'numeric', month:'short' });
+    }
+
+    window.copyCode = function() {
+      if (!referralCode) return;
+      navigator.clipboard.writeText(referralCode).then(() => showToast('✅ Kode disalin: ' + referralCode));
+    };
+
+    window.copyLink = function() {
+      if (!referralLink) return;
+      navigator.clipboard.writeText(referralLink).then(() => showToast('✅ Link undangan disalin!'));
+    };
+
+    window.shareWA = function() {
+      if (!referralLink) return;
+      const pesan = encodeURIComponent(
+        `Halo! Aku mengundang kamu untuk bergabung di MyKey Music Labs 🎹\n\n` +
+        `Latihan piano jadi lebih seru lewat game interaktif!\n\n` +
+        `Daftar gratis lewat link ini:\n${referralLink}`
+      );
+      window.open(`https://wa.me/?text=${pesan}`, '_blank');
+    };
+
+
+    // ── Load games.json untuk dropdown share ─────────────────────
+    let allGamesFlat = [];
+    let shareGameLink = '';
+
+    async function loadGamesForShare() {
+      try {
+        const res  = await fetch('games.json');
+        const data = await res.json();
+        const cats = Array.isArray(data._categories) ? data._categories : [];
+        cats.forEach(cat => {
+          const games = Array.isArray(data[cat.key]) ? data[cat.key] : [];
+          if (games.length === 0) return;
+          games.forEach(g => {
+            if (g.type === 'engine') allGamesFlat.push({ ...g, catLabel: cat.label });
+          });
+        });
+        buildGameDropdown();
+      } catch (e) {
+        console.warn('[share] Gagal load games.json', e);
+      }
+    }
+
+    function buildGameDropdown() {
+      const sel = document.getElementById('share-game-select');
+      if (!sel) return;
+
+      // Group by kategori
+      const groups = {};
+      allGamesFlat.forEach(g => {
+        const key = g.catLabel || 'Lainnya';
+        if (!groups[key]) groups[key] = [];
+        groups[key].push(g);
+      });
+
+      let html = '<option value="">— Pilih game dulu —</option>';
+      Object.entries(groups).forEach(([label, games]) => {
+        html += `<optgroup label="${label}">`;
+        games.forEach(g => {
+          html += `<option value="${g.id}">${g.name || g.id}</option>`;
+        });
+        html += '</optgroup>';
+      });
+
+      sel.innerHTML = html;
+    }
+
+    window.updateShareLink = function() {
+      const gameId = document.getElementById('share-game-select').value;
+      const preview = document.getElementById('share-link-preview');
+      if (!gameId) {
+        preview.textContent = 'Pilih game untuk melihat link-nya';
+        shareGameLink = '';
+        return;
+      }
+      const base = window.location.origin;
+      const ref  = referralCode ? `&ref=${referralCode}` : '';
+      shareGameLink = `${base}/games/play.html?game=${gameId}${ref}`;
+      preview.textContent = shareGameLink;
+    };
+
+    window.copyGameLink = function() {
+      if (!shareGameLink) { showToast('Pilih game dulu ya!'); return; }
+      navigator.clipboard.writeText(shareGameLink).then(() => showToast('✅ Link game disalin!'));
+    };
+
+    window.shareGameWA = function() {
+      if (!shareGameLink) { showToast('Pilih game dulu ya!'); return; }
+      const gameId = document.getElementById('share-game-select').value;
+      const game   = allGamesFlat.find(g => g.id === gameId);
+      const name   = game ? game.name : gameId;
+      const pesan  = encodeURIComponent(
+        `Hei! Aku rekomendasikan game piano ini buat kamu berlatih 🎹
+
+` +
+        `🎮 *${name}*
+
+` +
+        `Langsung buka di sini:
+${shareGameLink}
+
+` +
+        `(Login dulu ya kalau belum punya akun)`
+      );
+      window.open(`https://wa.me/?text=${pesan}`, '_blank');
+    };
+
+    // ── Progress Modal ────────────────────────────────────────────
+    window.openProgressModal = async function(uid, name) {
+      document.getElementById('progress-modal-name').textContent = '📊 ' + name;
+      document.getElementById('progress-modal-sub').textContent  = 'Memuat progress...';
+      document.getElementById('progress-modal-list').innerHTML   = '';
+      document.getElementById('progress-modal-overlay').classList.add('open');
+
+      try {
+        const snap = await getDocs(collection(db, 'progress', uid, 'games'));
+        if (snap.empty) {
+          document.getElementById('progress-modal-sub').textContent  = 'Belum ada game yang dimainkan.';
+          return;
+        }
+
+        const games = snap.docs.map(d => d.data());
+        games.sort((a, b) => (b.lastPlayed || '').localeCompare(a.lastPlayed || ''));
+
+        document.getElementById('progress-modal-sub').textContent =
+          `${games.length} game dimainkan`;
+
+        const GAME_NAMES = {};
+        allGamesFlat.forEach(g => { GAME_NAMES[g.id] = g.name || g.id; });
+
+        document.getElementById('progress-modal-list').innerHTML = games.map(g => {
+          const stars    = '⭐'.repeat(g.bestStars || 0) + '☆'.repeat(3 - (g.bestStars || 0));
+          const sessions = g.totalSessions || 1;
+          const lastPlay = g.lastPlayed
+            ? new Date(g.lastPlayed).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })
+            : '—';
+          const gameName = GAME_NAMES[g.gameId] || g.gameId;
+          return `
+            <div class="progress-game-row">
+              <div>
+                <div class="pgr-name">${esc(gameName)}</div>
+                <div class="pgr-meta">${sessions}x sesi &nbsp;·&nbsp; Terakhir: ${lastPlay}</div>
+              </div>
+              <div class="pgr-stars">${stars}</div>
+            </div>`;
+        }).join('');
+      } catch (e) {
+        document.getElementById('progress-modal-sub').textContent = 'Gagal memuat progress.';
+        console.error(e);
+      }
+    };
+
+    window.closeProgressModal = function() {
+      document.getElementById('progress-modal-overlay').classList.remove('open');
+    };
+
+    // Klik di luar modal = tutup
+    document.getElementById('progress-modal-overlay').addEventListener('click', function(e) {
+      if (e.target === this) closeProgressModal();
+    });
+
+    window.logout = async function() {
+      await signOut(auth); window.location.href = 'index.html';
+    };
+
+    let toastTimer;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+  </script>
+
+  <script type="module" src="auth-check.js"></script>
+</body>
+</html>

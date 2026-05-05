@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ─── Helper Functions ──────────────────────────────────────────────
+
+    function isLoggedIn() {
+      return request.auth != null;
+    }
+
+    function getMyData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin()   { return isLoggedIn() && getMyData().role == 'admin'; }
+    function isTeacher() { return isLoggedIn() && getMyData().role == 'teacher'; }
+    function isStudent() { return isLoggedIn() && getMyData().role == 'student'; }
+
+    function isApprovedTeacher() {
+      return isTeacher() && getMyData().isApproved == true;
+    }
+
+    function isOwner(uid) {
+      return isLoggedIn() && request.auth.uid == uid;
+    }
+
+    function fieldChanged(field) {
+      return field in request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ─── Collection: users ────────────────────────────────────────────
+    match /users/{uid} {
+
+      // READ
+      allow read: if isOwner(uid)
+                  || isAdmin()
+                  || (isApprovedTeacher() && resource.data.teacherId == request.auth.uid);
+
+      // CREATE
+      allow create: if isOwner(uid)
+                    && request.resource.data.role in ['student', 'teacher']
+                    && request.resource.data.role != 'admin'
+                    && request.resource.data.membershipTier == 'free'
+                    && (
+                         (request.resource.data.role == 'student' && request.resource.data.isApproved == true)
+                      || (request.resource.data.role == 'teacher' && request.resource.data.isApproved == false)
+                    );
+
+      // UPDATE oleh user sendiri
+      // - Boleh update field profil: name, whatsapp, photoURL, language, lastGame, lastActive
+      // - Boleh update field pending payment: pendingPlanType, pendingGames,
+      //   pendingOrderId, membershipRequestedAt, membershipPendingConfirm (hanya boleh set true)
+      // - TIDAK boleh ubah: role, isApproved, uid, email, membershipTier,
+      //   membershipExpiry, unlockedGames, referralCode
+      allow update: if isOwner(uid)
+                    && !fieldChanged('role')
+                    && !fieldChanged('isApproved')
+                    && !fieldChanged('uid')
+                    && !fieldChanged('email')
+                    && !fieldChanged('membershipTier')
+                    && !fieldChanged('membershipExpiry')
+                    && !fieldChanged('unlockedGames')
+                    && !fieldChanged('referralCode')
+                    && !(
+                         fieldChanged('membershipPendingConfirm')
+                         && request.resource.data.membershipPendingConfirm == false
+                       );
+
+      // UPDATE oleh admin: bebas
+      allow update: if isAdmin();
+
+      allow delete: if false;
+    }
+
+    // ─── Collection: songs ────────────────────────────────────────────
+    match /songs/{songId} {
+      allow read: if isLoggedIn();
+      allow write: if isAdmin();
+    }
+
+    // ─── Collection: progress (subcollection) ───────────────────────
+    // Struktur: /progress/{uid}/games/{gameId}
+    match /progress/{uid} {
+      // Dokumen root (jarang dipakai, tapi izinkan owner baca)
+      allow read: if isOwner(uid) || isAdmin();
+
+      // Subcollection games
+      match /games/{gameId} {
+        // Owner bisa baca & tulis progress sendiri
+        allow read, write: if isOwner(uid);
+
+        // Admin bisa baca semua
+        allow read: if isAdmin();
+
+        // Guru approved bisa baca progress murid yang teacherId-nya = uid guru
+        allow read: if isApprovedTeacher()
+                    && get(/databases/$(database)/documents/users/$(uid)).data.teacherId == request.auth.uid;
+      }
+    }
+
+    // ─── Collection: gameStats ────────────────────────────────────────
+    match /gameStats/{statId} {
+      allow read:   if isLoggedIn();
+      allow create: if isLoggedIn()
+                    && request.resource.data.userId == request.auth.uid;
+      allow update: if isLoggedIn()
+                    && resource.data.userId == request.auth.uid
+                    && request.resource.data.userId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    // ─── Blokir semua collection lain ────────────────────────────────
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

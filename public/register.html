@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daftar — MyKey Music Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --yellow:#FFD93D; --yellow-dark:#E6B800;
+      --mint:#6BCB77; --mint-dark:#4CAF59;
+      --purple:#7F77DD; --purple-dark:#534AB7;
+      --bg-page:#2d1b69; --bg-card:#3d2485;
+      --bg-section:#4a2d85; --bg-input:#3d2485;
+      --border:#5438a8; --text:#f0eeff; --text-muted:#a89fd4;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:'Nunito',sans-serif; background:var(--bg-page);
+      min-height:100vh; display:flex; align-items:center; justify-content:center;
+      padding:1.5rem; position:relative; overflow:hidden;
+    }
+    body::before { content:''; position:fixed; top:-120px; right:-120px; width:400px; height:400px; background:radial-gradient(circle,#5438a8 0%,#4a2d8533 50%,transparent 75%); pointer-events:none; }
+    body::after  { content:''; position:fixed; bottom:-120px; left:-120px; width:350px; height:350px; background:radial-gradient(circle,#3d2485 0%,#5438a822 60%,transparent 80%); pointer-events:none; }
+
+    .deco { position:fixed; font-size:28px; opacity:0.1; pointer-events:none; animation:float 6s ease-in-out infinite; }
+    .deco:nth-child(1){top:10%;left:8%;animation-delay:0s}
+    .deco:nth-child(2){top:20%;right:6%;animation-delay:1s}
+    .deco:nth-child(3){bottom:25%;left:5%;animation-delay:2s}
+    .deco:nth-child(4){bottom:15%;right:8%;animation-delay:.5s}
+    @keyframes float{0%,100%{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-14px) rotate(5deg)}}
+
+    .card { background:var(--bg-card); border-radius:28px; border:2px solid var(--border); box-shadow:0 8px 0 #1a0e4a; padding:2rem; width:100%; max-width:420px; position:relative; z-index:1; }
+
+    /* Logo */
+    .logo-area { text-align:center; margin-bottom:1.5rem; }
+    .logo-bubble { width:64px; height:64px; background:var(--yellow); border-radius:20px; display:flex; align-items:center; justify-content:center; margin:0 auto 12px; box-shadow:0 5px 0 var(--yellow-dark); }
+    .logo-title { font-family:'Fredoka One',cursive; font-size:22px; color:var(--text); margin-bottom:4px; }
+    .logo-sub   { font-size:13px; color:var(--text-muted); font-weight:700; }
+
+    /* Progress dots */
+    .progress-dots { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:20px; }
+    .dot { width:8px; height:8px; border-radius:50%; background:#5438a8; transition:all 0.3s; }
+    .dot.active { background:var(--purple); transform:scale(1.3); }
+    .dot.done   { background:var(--mint); }
+
+    /* Banners */
+    .banner { border-radius:14px; padding:12px 16px; margin-bottom:1.25rem; display:none; }
+    .banner.show { display:block; animation:fadeIn 0.3s ease; }
+    .banner-referral { background:#1a3d2b; border:2px solid #2d6b4a; }
+    .banner-coba     { background:#3d2485; border:2px solid #5438a8; }
+    .banner-title { font-size:13px; font-weight:800; margin-bottom:3px; }
+    .banner-referral .banner-title { color:#6BCB77; }
+    .banner-coba    .banner-title  { font-family:'Fredoka One',cursive; font-size:16px; color:#C77DFF; }
+    .banner-desc { font-size:12px; font-weight:700; line-height:1.5; }
+    .banner-referral .banner-desc { color:#4CAF59; }
+    .banner-coba    .banner-desc  { color:var(--text-muted); }
+
+    /* Steps */
+    .step { display:none; }
+    .step.active { display:block; animation:fadeIn 0.3s ease; }
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Error */
+    .error-msg { font-size:13px; font-weight:700; color:#ff9a9a; background:#4a1515; border:2px solid #7a2020; border-radius:12px; padding:10px 14px; margin-bottom:1rem; display:none; }
+    .error-msg.show { display:block; }
+
+    /* Google btn */
+    .google-btn { width:100%; padding:12px; border:2px solid var(--border); border-radius:14px; background:var(--bg-card); color:var(--text); font-family:'Nunito',sans-serif; font-size:14px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:1rem; box-shadow:0 3px 0 #1a0e4a; transition:all 0.15s; }
+    .google-btn:hover { background:var(--bg-page); }
+    .google-btn:active { transform:translateY(2px); box-shadow:none; }
+    .google-btn:disabled { opacity:0.6; cursor:not-allowed; }
+
+    /* Divider */
+    .divider { display:flex; align-items:center; gap:12px; margin-bottom:1rem; }
+    .divider-line { flex:1; height:1.5px; background:#5438a8; }
+    .divider-text { font-size:12px; color:var(--text-muted); font-weight:700; white-space:nowrap; }
+
+    /* Fields */
+    .field { margin-bottom:0.85rem; }
+    .field label { display:block; font-size:13px; font-weight:800; color:var(--text); margin-bottom:5px; }
+    .field label span { color:var(--text-muted); font-weight:600; }
+    .field input { width:100%; padding:11px 14px; border:2px solid var(--border); border-radius:12px; font-family:'Nunito',sans-serif; font-size:14px; font-weight:600; color:var(--text); background:var(--bg-input); outline:none; transition:border-color 0.15s,box-shadow 0.15s; }
+    .field input:focus { border-color:var(--purple); box-shadow:0 0 0 3px rgba(127,119,221,0.2); }
+    .field input::placeholder { color:var(--text-muted); }
+    .field input.prefilled { border-color:#2d6b4a; background:#1a3d2b; color:#6BCB77; font-weight:800; }
+
+    .field-hint { display:flex; align-items:flex-start; gap:8px; background:#1a3d2b; border:2px solid #2d6b4a; border-radius:12px; padding:10px 14px; margin-top:6px; font-size:12px; font-weight:700; color:#6BCB77; line-height:1.5; }
+    .referral-field { display:none; }
+
+    /* Buttons */
+    .submit-btn { width:100%; padding:13px; border-radius:14px; border:2px solid var(--purple-dark); background:var(--purple); color:white; font-family:'Nunito',sans-serif; font-size:15px; font-weight:900; cursor:pointer; margin-top:0.25rem; box-shadow:0 4px 0 var(--purple-dark); transition:transform 0.1s,box-shadow 0.1s; display:flex; align-items:center; justify-content:center; gap:8px; }
+    .submit-btn:hover { background:#6E66CC; }
+    .submit-btn:active { transform:translateY(3px); box-shadow:0 1px 0 var(--purple-dark); }
+    .submit-btn:disabled { opacity:0.6; cursor:not-allowed; transform:none; }
+
+    .spinner { width:16px; height:16px; border:2px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.7s linear infinite; display:none; }
+    @keyframes spin{to{transform:rotate(360deg)}}
+
+    .footer-note { font-size:13px; font-weight:700; color:var(--text-muted); text-align:center; margin-top:1.25rem; }
+    .footer-note a { color:var(--purple); text-decoration:none; font-weight:800; }
+
+    /* Step 2: WA */
+    .wa-box { background:rgba(107,203,119,0.08); border:2px solid #2d6b4a; border-radius:14px; padding:14px 16px; margin-bottom:14px; }
+    .wa-box-title { font-size:13px; font-weight:800; color:#6BCB77; margin-bottom:4px; }
+    .wa-box-desc  { font-size:12px; font-weight:600; color:#4CAF59; line-height:1.5; }
+  </style>
+</head>
+<body>
+<span class="deco">🎵</span><span class="deco">🎹</span><span class="deco">🎶</span><span class="deco">🎼</span>
+
+<div class="card">
+  <div class="logo-area">
+    <div class="logo-bubble">
+      <svg width="34" height="34" viewBox="0 0 32 32" fill="none">
+        <rect x="4" y="20" width="4" height="8" rx="1" fill="#534AB7"/>
+        <rect x="10" y="14" width="4" height="14" rx="1" fill="#534AB7"/>
+        <rect x="16" y="8" width="4" height="20" rx="1" fill="#534AB7"/>
+        <rect x="22" y="16" width="4" height="12" rx="1" fill="#534AB7"/>
+        <circle cx="24" cy="8" r="3" fill="#2d2b4e"/>
+        <path d="M22 8 L16 6" stroke="#2d2b4e" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="logo-title">MyKey Music Labs</div>
+    <div class="logo-sub" id="logo-sub">Buat akun gratis sekarang! 🎉</div>
+  </div>
+
+  <div class="progress-dots">
+    <div class="dot active" id="dot-1"></div>
+    <div class="dot" id="dot-2"></div>
+  </div>
+
+  <!-- STEP 1: Form Daftar -->
+  <div class="step active" id="step1">
+
+    <div class="banner banner-referral" id="banner-referral">
+      <div class="banner-title">🎹 Kamu diundang!</div>
+      <div class="banner-desc" id="banner-referral-desc">Daftar sekarang untuk mulai bermain.</div>
+    </div>
+
+    <div class="banner banner-coba" id="banner-coba">
+      <div class="banner-title">🎮 Hampir bisa main!</div>
+      <div class="banner-desc">Daftar gratis — cuma 30 detik. Progress kamu tersimpan dan bisa lanjut kapan saja.</div>
+    </div>
+
+    <div class="error-msg" id="error-msg"></div>
+
+    <button class="google-btn" id="btn-google" onclick="registerGoogle()">
+      <svg width="18" height="18" viewBox="0 0 18 18">
+        <path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/>
+        <path d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/>
+        <path d="M3.964 10.707c-.18-.54-.282-1.117-.282-1.707s.102-1.167.282-1.707V4.961H.957C.347 6.175 0 7.55 0 9s.348 2.825.957 4.039l3.007-2.332z" fill="#FBBC05"/>
+        <path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z" fill="#EA4335"/>
+      </svg>
+      Daftar pakai Google
+    </button>
+
+    <div class="divider"><div class="divider-line"></div><div class="divider-text">atau pakai email</div><div class="divider-line"></div></div>
+
+    <div class="field"><label>Nama lengkap</label><input type="text" id="name" placeholder="Nama lengkap kamu" autocomplete="name"/></div>
+    <div class="field"><label>Email</label><input type="email" id="email" placeholder="nama@email.com" autocomplete="email"/></div>
+    <div class="field"><label>Password</label><input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password"/></div>
+
+    <div class="field">
+      <label>Nomor WhatsApp <span>(opsional)</span></label>
+      <input type="tel" id="whatsapp" placeholder="contoh: 08123456789" autocomplete="tel"/>
+      <div class="field-hint"><span style="font-size:16px;flex-shrink:0">💬</span><span>Isi nomor WA kamu kalau mau dapat info game baru. Nomormu aman!</span></div>
+    </div>
+
+    <div class="field referral-field" id="referral-field">
+      <label>Kode Undangan <span>(opsional)</span></label>
+      <input type="text" id="referral" placeholder="Contoh: MYKEY-ABC123" oninput="this.value=this.value.toUpperCase()" autocomplete="off"/>
+    </div>
+
+    <button class="submit-btn" id="btn-email" onclick="registerEmail()">
+      <div class="spinner" id="spinner-email"></div>
+      🎉 Buat Akun Gratis
+    </button>
+
+    <div class="footer-note">Sudah punya akun? <a href="index.html">Masuk di sini</a></div>
+  </div>
+
+  <!-- STEP 2: Sukses + WA opsional -->
+  <div class="step" id="step2">
+    <div style="text-align:center; margin-bottom:20px;">
+      <div style="font-size:56px; margin-bottom:12px;">🎉</div>
+      <div style="font-family:'Fredoka One',cursive; font-size:22px; color:var(--text); margin-bottom:6px;">Akun berhasil dibuat!</div>
+      <div style="font-size:14px; font-weight:600; color:var(--text-muted); line-height:1.6;">Selamat datang di MyKey Music Labs.<br>Ayo mulai latihan piano pertamamu!</div>
+    </div>
+
+    <div class="wa-box" id="wa-box-step2">
+      <div class="wa-box-title">💬 Mau dapat info game baru via WhatsApp?</div>
+      <div class="wa-box-desc">Isi nomor WA kamu — opsional ya! Nomormu aman dan tidak dibagikan ke siapapun.</div>
+    </div>
+
+    <div class="field" id="wa-field-step2">
+      <label>Nomor WhatsApp <span>(opsional)</span></label>
+      <input type="tel" id="whatsapp-step2" placeholder="contoh: 08123456789" autocomplete="tel"/>
+    </div>
+
+    <div class="error-msg" id="error-msg-step2"></div>
+
+    <button class="submit-btn" id="btn-finish" onclick="finishRegistration()">
+      <div class="spinner" id="spinner-finish"></div>
+      <span id="btn-finish-label">Mulai Main Piano! 🎹</span>
+    </button>
+  </div>
+</div>
+
+<script type="module">
+  import { auth, db } from './firebase-config.js';
+  import {
+    signInWithPopup, GoogleAuthProvider,
+    createUserWithEmailAndPassword, updateProfile,
+    onAuthStateChanged, signOut
+  } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ─── State ────────────────────────────────────────────────────────
+  let tempUser = null;
+
+  // ─── URL Params ───────────────────────────────────────────────────
+  const urlParams  = new URLSearchParams(window.location.search);
+  const refFromURL = urlParams.get('ref') || sessionStorage.getItem('mykey_ref') || '';
+  const gameFromURL= urlParams.get('game') || '';
+  const fromCoba   = urlParams.get('from') === 'coba';
+
+  // Referral dari URL
+  if (refFromURL) {
+    document.getElementById('referral-field').style.display = 'block';
+    const refInput = document.getElementById('referral');
+    refInput.value    = refFromURL.toUpperCase();
+    refInput.readOnly = true;
+    refInput.classList.add('prefilled');
+    document.getElementById('banner-referral').classList.add('show');
+    document.getElementById('banner-referral-desc').textContent =
+      gameFromURL
+        ? `Kamu diundang untuk main game "${gameFromURL}". Daftar gratis dan langsung main!`
+        : `Kode undangan (${refFromURL.toUpperCase()}) sudah otomatis terisi!`;
+    document.getElementById('logo-sub').textContent = '🎹 Kamu diundang!';
+  }
+
+  if (fromCoba) {
+    document.getElementById('banner-coba').classList.add('show');
+    document.getElementById('logo-sub').textContent = 'Hampir bisa main! 🎮';
+  }
+
+  // Auto redirect kalau sudah login
+  onAuthStateChanged(auth, async (user) => {
+    if (!user) return;
+    try {
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (!snap.exists()) return;
+      const data = snap.data();
+      redirectByRole(data.role);
+    } catch(e) { /* proses daftar, abaikan */ }
+  });
+
+  function redirectByRole(role) {
+    // Bersihkan referral dari sessionStorage setelah register berhasil
+    sessionStorage.removeItem('mykey_ref');
+    // ✅ Aturan baru: SEMUA role (admin/teacher/student) setelah daftar/login
+    //    diarahkan ke games.html. Akses dashboard masing-masing dilakukan
+    //    via avatar dropdown di navbar games.html.
+    //    Jika user daftar dari share game (?game=xxx), bawa parameter highlight.
+    const dest = gameFromURL
+      ? `games.html?highlight=${encodeURIComponent(gameFromURL)}`
+      : 'games.html';
+    window.location.href = dest;
+  }
+
+  // ─── Helpers ─────────────────────────────────────────────────────
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg; el.classList.add('show');
+  }
+  function clearError(id) {
+    const el = document.getElementById(id);
+    el.textContent = ''; el.classList.remove('show');
+  }
+  function setLoading(btnId, spinnerId, loading) {
+    document.getElementById(btnId).disabled = loading;
+    document.getElementById(spinnerId).style.display = loading ? 'block' : 'none';
+  }
+  function setStep(n) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + n).classList.add('active');
+    for (let i = 1; i <= 2; i++) {
+      const dot = document.getElementById('dot-' + i);
+      dot.className = 'dot' + (i < n ? ' done' : i === n ? ' active' : '');
+    }
+  }
+  function cleanWA(num) {
+    if (!num) return '';
+    let c = num.replace(/[\s\-\+()]/g, '');
+    if (c.startsWith('0')) c = '62' + c.slice(1);
+    return c;
+  }
+  function validateStep1(name, email, pass) {
+    if (!name.trim() || name.trim().length < 2) return 'Nama minimal 2 karakter ya!';
+    if (!email.trim() || !/\S+@\S+\.\S+/.test(email)) return 'Format email tidak valid.';
+    if (pass.length < 6) return 'Password minimal 6 karakter ya!';
+    return null;
+  }
+
+  // ─── Resolve referral code → teacherId ───────────────────────────
+  async function resolveTeacherId(refCode) {
+    if (!refCode) return null;
+    try {
+      const snap = await getDoc(doc(db, 'referralCodes', refCode.toUpperCase()));
+      if (snap.exists()) return snap.data().teacherId || null;
+    } catch(e) { console.warn('Gagal resolve referral:', e); }
+    return null;
+  }
+
+  // ─── Build user doc (semua user = student) ────────────────────────
+  async function buildUserDoc(uid, name, email, photoURL, waNum) {
+    const teacherId = await resolveTeacherId(refFromURL);
+    return {
+      uid,
+      name,
+      email,
+      photoURL:         photoURL || '',
+      role:             'student',       // ✅ selalu student saat daftar
+      teacherId:        teacherId,       // ✅ terisi jika daftar via referral guru
+      referredBy:       refFromURL || null,  // simpan kode undangan (backup)
+      referredGame:     gameFromURL || null, // game yang dishare
+      whatsapp:         cleanWA(waNum),
+      membershipTier:   'free',
+      membershipExpiry: null,
+      unlockedGames:    [],
+      language:         'id',
+      createdAt:        new Date().toISOString(),
+      isApproved:       true,            // student langsung approved
+    };
+  }
+
+  // ─── Register Google ──────────────────────────────────────────────
+  window.registerGoogle = async function() {
+    clearError('error-msg');
+    setLoading('btn-google', 'spinner-email', true);
+    const waNum = document.getElementById('whatsapp').value.trim();
+    try {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const result = await signInWithPopup(auth, provider);
+      const user   = result.user;
+
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (snap.exists()) {
+        redirectByRole(snap.data().role); return;
+      }
+
+      // Akun baru Google — langsung simpan, skip step 2 WA
+      const userData = await buildUserDoc(user.uid, user.displayName || user.email?.split('@')[0] || 'User', user.email, user.photoURL, waNum);
+      await setDoc(doc(db, 'users', user.uid), userData);
+      redirectByRole('student');
+
+    } catch(e) {
+      const msg = e.code === 'auth/popup-closed-by-user' ? 'Login dibatalkan.' : 'Daftar Google gagal: ' + (e.code || e.message);
+      showError('error-msg', msg);
+    } finally {
+      document.getElementById('btn-google').disabled = false;
+    }
+  };
+
+  // ─── Register Email ───────────────────────────────────────────────
+  window.registerEmail = async function() {
+    clearError('error-msg');
+    const name  = document.getElementById('name').value;
+    const email = document.getElementById('email').value;
+    const pass  = document.getElementById('password').value;
+    const waNum = document.getElementById('whatsapp').value.trim();
+
+    const err = validateStep1(name, email, pass);
+    if (err) { showError('error-msg', err); return; }
+
+    setLoading('btn-email', 'spinner-email', true);
+    try {
+      const result = await createUserWithEmailAndPassword(auth, email, pass);
+      await updateProfile(result.user, { displayName: name.trim() });
+
+      tempUser = {
+        uid:      result.user.uid,
+        name:     name.trim(),
+        email:    result.user.email,
+        photoURL: '',
+        waNum,
+      };
+      // Prefill WA di step 2 jika sudah diisi
+      if (waNum) document.getElementById('whatsapp-step2').value = waNum;
+      setStep(2);
+
+    } catch(e) {
+      let msg = 'Pendaftaran gagal. Coba lagi ya!';
+      if (e.code === 'auth/email-already-in-use') msg = 'Email ini sudah terdaftar. Langsung masuk aja!';
+      else if (e.code === 'auth/invalid-email')   msg = 'Format email tidak valid.';
+      else if (e.code === 'auth/weak-password')   msg = 'Password terlalu lemah. Minimal 6 karakter!';
+      showError('error-msg', msg);
+      setLoading('btn-email', 'spinner-email', false);
+    }
+  };
+
+  // ─── Finish Registration ──────────────────────────────────────────
+  window.finishRegistration = async function() {
+    if (!tempUser) return;
+    clearError('error-msg-step2');
+    setLoading('btn-finish', 'spinner-finish', true);
+
+    try {
+      const waNum    = document.getElementById('whatsapp-step2').value.trim() || tempUser.waNum || '';
+      const userData = await buildUserDoc(tempUser.uid, tempUser.name, tempUser.email, tempUser.photoURL, waNum);
+      await setDoc(doc(db, 'users', tempUser.uid), userData);
+      redirectByRole('student');
+    } catch(e) {
+      console.error(e);
+      showError('error-msg-step2', 'Gagal menyimpan data. Coba lagi ya!');
+      setLoading('btn-finish', 'spinner-finish', false);
+    }
+  };
+</script>
+</body>
+</html>
