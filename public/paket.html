@@ -186,6 +186,60 @@
     .btn-monthly:hover{transform:translateY(-2px);box-shadow:0 6px 0 #d49f00}
     .plan-btn.active-plan{background:rgba(107,203,119,0.12);color:var(--mint);border:1.5px solid rgba(107,203,119,0.3);cursor:default;pointer-events:none;box-shadow:none}
 
+    /* ── COMPANION CARD ── */
+    .companion-section { margin-top: 48px; }
+    .companion-card {
+      background: linear-gradient(135deg, rgba(107,203,119,0.08) 0%, rgba(107,203,119,0.03) 100%);
+      border: 1.5px solid rgba(107,203,119,0.3); border-radius: 20px;
+      padding: 28px 28px 24px; position: relative; overflow: hidden;
+    }
+    .companion-card::before {
+      content: '🎓'; position: absolute; right: -10px; top: -10px;
+      font-size: 90px; opacity: 0.07; pointer-events: none;
+    }
+    .companion-card.is-current { border-color: var(--mint); }
+    .cp-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+    .cp-emoji { font-size: 40px; flex-shrink: 0; margin-top: 2px; }
+    .cp-name { font-family: 'Fredoka One', cursive; font-size: 22px; color: var(--mint); margin-bottom: 4px; }
+    .cp-desc { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.65); line-height: 1.6; }
+    .cp-price {
+      display: inline-flex; align-items: baseline; gap: 4px;
+      background: rgba(107,203,119,0.12); border: 1px solid rgba(107,203,119,0.3);
+      border-radius: 50px; padding: 6px 18px; margin-bottom: 6px;
+    }
+    .cp-price-amount { font-family: 'Fredoka One', cursive; font-size: 24px; color: var(--mint); }
+    .cp-price-period { font-size: 12px; font-weight: 800; color: rgba(107,203,119,0.7); }
+    .cp-price-original {
+      font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.3);
+      text-decoration: line-through; margin-left: 8px;
+    }
+    .cp-saving {
+      display: inline-block; background: rgba(107,203,119,0.12); border: 1px solid rgba(107,203,119,0.25);
+      border-radius: 50px; padding: 2px 10px; font-size: 11px; font-weight: 800; color: var(--mint);
+      margin-bottom: 16px; display: block;
+    }
+    .cp-benefits { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .cp-benefit {
+      display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;
+      color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08); border-radius: 50px; padding: 6px 14px;
+    }
+    .cp-btn {
+      width: 100%; padding: 14px; border-radius: 12px; border: none;
+      font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 900;
+      cursor: pointer; background: var(--mint); color: #062010;
+      transition: all 0.2s; box-shadow: 0 4px 0 var(--mint-dark);
+      text-decoration: none; display: block; text-align: center;
+    }
+    .cp-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--mint-dark); }
+    .cp-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--mint-dark); }
+    .cp-btn.active-plan { background: rgba(107,203,119,0.12); color: var(--mint); border: 1.5px solid rgba(107,203,119,0.3); cursor: default; box-shadow: none; transform: none; }
+    .cp-info-link {
+      text-align: center; margin-top: 10px;
+      font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.35);
+    }
+    .cp-info-link a { color: rgba(107,203,119,0.7); text-decoration: underline; cursor: pointer; }
+
     /* ── KONFIRMASI NOTE ── */
     .confirm-note{
       text-align:center;margin-top:32px;padding:18px 20px;
@@ -362,6 +416,38 @@
     </a>
   </div>
 
+  <!-- ══ OPSI 3: Paket Pendamping ══ -->
+  <div class="companion-section" id="companion-section" style="display:none;">
+    <div class="section-label">🎓 Untuk Guru & Orang Tua</div>
+    <div class="companion-card" id="card-companion">
+      <div class="cp-head">
+        <span class="cp-emoji">🎓</span>
+        <div>
+          <div class="cp-name">Paket Pendamping</div>
+          <div class="cp-desc">Akses semua game + dashboard pantau murid. Khusus guru dan orang tua.</div>
+        </div>
+      </div>
+      <div class="cp-price">
+        <span class="cp-price-amount">Rp 47.000</span>
+        <span class="cp-price-period">/ 30 hari</span>
+        <span class="cp-price-original">Rp 59.000</span>
+      </div>
+      <div class="cp-saving">✨ Hemat Rp 12.000 dari harga normal</div>
+      <div class="cp-benefits">
+        <span class="cp-benefit">♾️ Akses semua game</span>
+        <span class="cp-benefit">📊 Dashboard murid</span>
+        <span class="cp-benefit">🔗 Share game via WA</span>
+        <span class="cp-benefit">📅 30 hari akses</span>
+      </div>
+      <a class="cp-btn" id="btn-companion" href="#" onclick="orderViaWA('companion_monthly'); return false;">
+        🛒 Pesan Paket Pendamping →
+      </a>
+      <div class="cp-info-link">
+        <a onclick="window.location.href='companion.html'">Pelajari benefit Pendamping selengkapnya →</a>
+      </div>
+    </div>
+  </div>
+
   <!-- Note konfirmasi WA -->
   <div class="confirm-note">
     <p>
@@ -385,13 +471,12 @@
   const WA_ADMIN = '6289686302757'; // WA Business MyKey
 
   const PLAN_LABELS = {
-    free:     '🎫 Free Member',
-    icecream: '🍦 Es Krim — 5 Game (30 hari)',
-    weekly1:  '🚀 Note Reading Starter — Rp 25.000',
-    weekly2:  '🔥 Membership 2 Minggu',
-    monthly:  '🏆 Note Reading Prime — Rp 59.000',
-    // Legacy
-
+    free:              '🎫 Free Member',
+    icecream:          '🍦 Es Krim — 5 Game (30 hari)',
+    weekly1:           '🚀 Note Reading Starter — Rp 25.000',
+    weekly2:           '🔥 Membership 2 Minggu',
+    monthly:           '🏆 Note Reading Prime — Rp 59.000',
+    companion_monthly: '🎓 Paket Pendamping — Rp 47.000',
   };
 
   let currentUser     = null;
@@ -433,8 +518,18 @@
     currentUser     = user;
     currentUserData = snap.data();
 
-    if (currentUserData.role === 'admin')   { window.location.href = 'admin.html';   return; }
-    if (currentUserData.role === 'teacher') { window.location.href = 'teacher.html'; return; }
+    if (currentUserData.role === 'admin') { window.location.href = 'admin.html'; return; }
+
+    // Teacher: tampilkan hanya kartu Pendamping
+    if (currentUserData.role === 'teacher') {
+      document.querySelector('.section-label').style.display = 'none';
+      document.querySelector('.membership-grid').style.display = 'none';
+      document.getElementById('companion-section').style.display = 'block';
+      currentPlan = currentUserData.membershipTier || 'free';
+      renderCurrentPlanBanner();
+      markCurrentPlanCard();
+      return;
+    }
 
     currentPlan = currentUserData.membershipTier || 'free';
     renderCurrentPlanBanner();
@@ -466,26 +561,19 @@
 
   // ── Mark kartu paket yang aktif ────────────────────────────────────────────
   function markCurrentPlanCard() {
-    const planMap = { icecream:'icecream', weekly1:'weekly1', weekly2:'weekly2', monthly:'monthly' };
+    const planMap = { icecream:'icecream', weekly1:'weekly1', weekly2:'weekly2', monthly:'monthly', companion_monthly:'companion' };
     const activeTier = planMap[currentPlan];
     const isActive   = isMembershipActive(currentPlan, currentUserData.membershipExpiry);
     if (!activeTier || !isActive) return;
 
-    // Mark card
     const cardEl = document.getElementById('card-' + activeTier);
     if (cardEl) cardEl.classList.add('is-current');
 
-    // Disable tombol (ganti jadi <a> non-clickable)
     const btnEl = document.getElementById('btn-' + activeTier);
     if (btnEl) {
       btnEl.textContent = '✓ Paket Aktif';
       btnEl.classList.add('active-plan');
       btnEl.removeAttribute('href');
-    }
-
-    // Ice cream card border
-    if (activeTier === 'icecream') {
-      document.getElementById('icecream-card')?.classList.add('is-current');
     }
   }
 
@@ -496,10 +584,11 @@
 
   // ── Order via WA — dipanggil saat user klik tombol paket ───────────────────
   const PLAN_WA_LABELS = {
-    icecream: '🍦 Traktir Es Krim — Semua Game (3 hari) — Rp 25.000',
-    weekly1:  '🚀 Note Reading Starter — Rp 25.000',
-    weekly2:  '🔥 Membership 2 Minggu — Rp 75.000',
-    monthly:  '🏆 Note Reading Prime — Rp 59.000',
+    icecream:          '🍦 Traktir Es Krim — Semua Game (3 hari) — Rp 25.000',
+    weekly1:           '🚀 Note Reading Starter — Rp 25.000',
+    weekly2:           '🔥 Membership 2 Minggu — Rp 75.000',
+    monthly:           '🏆 Note Reading Prime — Rp 59.000',
+    companion_monthly: '🎓 Paket Pendamping — Rp 47.000',
   };
 
   window.orderViaWA = function(planKey) {

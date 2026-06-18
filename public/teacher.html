@@ -231,69 +231,67 @@
     .btn-share-wa:hover { background: #20C45A; }
     .btn-share-wa:active { transform: translateY(2px); box-shadow: none; }
 
-    /* ─── Student Table ─── */
-    .student-table { width: 100%; border-collapse: collapse; }
-
-    .student-table th {
-      font-size: 11px; font-weight: 800; color: var(--text-muted);
-      text-transform: uppercase; letter-spacing: 0.08em;
-      padding: 10px 14px; text-align: left;
-      border-bottom: 2px solid var(--border-warm);
+    /* ─── Student Cards ─── */
+    .student-card {
       background: var(--bg-section);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
     }
+    .student-card:hover { border-color: var(--purple); box-shadow: 0 4px 16px rgba(127,119,221,0.15); }
+    .student-card:active { transform: translateY(1px); }
 
-    .student-table th:first-child { border-radius: 10px 0 0 0; }
-    .student-table th:last-child  { border-radius: 0 10px 0 0; }
-
-    .student-table td {
-      padding: 13px 14px; font-size: 14px;
-      border-bottom: 1px solid var(--border-warm);
-      vertical-align: middle;
-    }
-
-    .student-table tr:last-child td { border-bottom: none; }
-    .student-table tr:hover td { background: var(--bg-section); }
+    .sc-top { display: flex; align-items: center; gap: 12px; }
 
     .student-avatar {
-      width: 34px; height: 34px; border-radius: 50%;
+      width: 40px; height: 40px; border-radius: 50%;
       background: var(--purple); color: white;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 14px; font-weight: 800; margin-right: 10px;
-      flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; font-weight: 800; flex-shrink: 0;
     }
+    .sc-info { flex: 1; min-width: 0; }
+    .student-name  { font-weight: 800; font-size: 14px; color: var(--text);
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .student-email { font-size: 11px; color: var(--text-muted); font-weight: 600;
+                     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
 
-    .student-name  { font-weight: 800; font-size: 14px; }
-    .student-email { font-size: 12px; color: var(--text-muted); font-weight: 600; }
-
-    .name-cell { display: flex; align-items: center; }
+    .sc-bottom {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+    .sc-meta { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+    .sc-progress-btn {
+      margin-left: auto;
+      background: var(--purple); color: white;
+      border: none; border-radius: 50px;
+      padding: 5px 14px;
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .sc-progress-btn:hover { background: var(--purple-dark); }
 
     /* Membership badges */
-    .tier-free    { background: var(--bg-section); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .tier-free     { background: var(--bg-section); color: var(--text-muted); border: 1.5px solid var(--border); }
     .tier-monthly  { background: rgba(251,191,36,0.12); color: #fbbf24; border: 1.5px solid rgba(251,191,36,0.3); }
     .tier-weekly2  { background: rgba(251,146,60,0.12);  color: #fb923c; border: 1.5px solid rgba(251,146,60,0.3); }
     .tier-weekly1  { background: rgba(99,179,237,0.12);  color: #63b3ed; border: 1.5px solid rgba(99,179,237,0.3); }
     .tier-icecream { background: rgba(236,72,153,0.12);  color: #f472b6; border: 1.5px solid rgba(236,72,153,0.3); }
+    .tier-badge { display: inline-block; padding: 3px 10px; border-radius: 50px; font-size: 11px; font-weight: 800; }
 
-    .tier-badge {
-      display: inline-block; padding: 3px 10px;
-      border-radius: 50px; font-size: 11px; font-weight: 800;
-    }
+    .exp-active  { color: #1A7A30; font-weight: 800; font-size: 11px; }
+    .exp-expired { color: var(--coral-dark); font-weight: 800; font-size: 11px; }
+    .exp-none    { color: var(--text-muted); font-weight: 600; font-size: 11px; }
 
-    /* Expired badges */
-    .exp-active  { color: #1A7A30; font-weight: 800; font-size: 12px; }
-    .exp-expired { color: var(--coral-dark); font-weight: 800; font-size: 12px; }
-    .exp-none    { color: var(--text-muted); font-weight: 600; font-size: 12px; }
-
-    /* Empty state */
-    .empty-state {
-      text-align: center; padding: 40px 20px;
-      color: var(--text-muted);
-    }
+    .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
     .empty-icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
     .empty-text { font-size: 14px; font-weight: 700; margin-bottom: 6px; }
     .empty-sub  { font-size: 13px; font-weight: 600; }
 
-    /* Loading */
     .loading-state { text-align: center; padding: 32px; color: var(--text-muted); font-weight: 700; font-size: 14px; }
 
     /* ─── Menu Grid ─── */
@@ -335,22 +333,127 @@
     @media (max-width: 600px) {
       .header { flex-wrap: wrap; gap: 12px; }
       .welcome-card h2 { font-size: 20px; }
-      .student-table th:nth-child(3),
-      .student-table td:nth-child(3),
-      .student-table th:nth-child(5),
-      .student-table td:nth-child(5) { display: none; }
+
     }
 
-    /* Share Game Section */
-    .share-game-box { background: var(--bg-card); border: 2px solid var(--border-warm); border-radius: 14px; padding: 16px 18px; margin-top: 16px; }
-    .share-game-box h3 { font-size: 14px; font-weight: 800; color: var(--purple-dark); margin-bottom: 4px; }
-    .share-game-box p  { font-size: 12px; color: var(--text-muted); font-weight: 600; margin-bottom: 12px; }
-    .share-select { width: 100%; padding: 10px 12px; background: #fff; border: 2px solid var(--border); border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: var(--purple-dark); cursor: pointer; margin-bottom: 10px; outline: none; }
-    .share-select:focus { border-color: var(--purple-main); }
-    .share-link-preview { background: #fff; border: 2px solid var(--border); border-radius: 10px; padding: 8px 12px; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 10px; word-break: break-all; min-height: 34px; display: flex; align-items: center; }
-    .share-btn-row { display: flex; gap: 8px; }
-    .btn-copy-game { flex: 1; padding: 10px; border-radius: 10px; background: var(--bg-section); border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border); font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; color: var(--purple-dark); cursor: pointer; }
-    .btn-share-wa  { flex: 1; padding: 10px; border-radius: 10px; background: #25D366; border: 2px solid #1ebe5d; box-shadow: 0 3px 0 #1ebe5d; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800; color: #fff; cursor: pointer; }
+    /* ─── Assignment Panel ─── */
+    .assign-game-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px; margin-bottom: 20px;
+    }
+    .assign-game-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border);
+      border-radius: 14px; padding: 12px;
+      cursor: pointer; text-align: center;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+      position: relative;
+    }
+    .assign-game-card:hover {
+      border-color: var(--purple);
+      box-shadow: 0 4px 16px rgba(127,119,221,0.18);
+      transform: translateY(-1px);
+    }
+    .assign-game-card.selected {
+      border-color: var(--purple);
+      background: #EDE8FF;
+      box-shadow: 0 0 0 3px rgba(127,119,221,0.25);
+    }
+    .agc-thumb {
+      width: 100%; aspect-ratio: 16/9;
+      border-radius: 8px; margin-bottom: 8px;
+      background: linear-gradient(135deg, #534AB7, #7F77DD);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; overflow: hidden;
+    }
+    .agc-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .agc-name { font-size: 12px; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+    .agc-cat  { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+    .agc-check {
+      position: absolute; top: 8px; right: 8px;
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--purple); color: white;
+      display: none; align-items: center; justify-content: center;
+      font-size: 11px;
+    }
+    .assign-game-card.selected .agc-check { display: flex; }
+
+    .assign-cat-tabs {
+      display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
+    }
+    .assign-cat-tab {
+      padding: 6px 14px; border-radius: 50px;
+      border: 2px solid var(--border); background: var(--bg-section);
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      color: var(--text-muted); cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .assign-cat-tab.active {
+      background: var(--purple); border-color: var(--purple-dark);
+      color: white;
+    }
+
+    .assign-selected-bar {
+      background: #EDE8FF; border: 2px solid var(--border);
+      border-radius: 12px; padding: 12px 16px;
+      margin-bottom: 12px; display: none;
+      align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap;
+    }
+    .assign-selected-bar.visible { display: flex; }
+    .asb-info { font-size: 13px; font-weight: 800; color: var(--purple-dark); }
+    .asb-info span { color: var(--text-muted); font-weight: 700; font-size: 12px; display: block; }
+    .btn-create-assign {
+      background: var(--purple); color: white;
+      border: 2px solid var(--purple-dark); box-shadow: 0 3px 0 var(--purple-dark);
+      padding: 10px 20px; border-radius: 10px;
+      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+      cursor: pointer; transition: transform 0.1s;
+      white-space: nowrap;
+    }
+    .btn-create-assign:hover { background: var(--purple-dark); }
+    .btn-create-assign:active { transform: translateY(2px); box-shadow: none; }
+    .btn-create-assign:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* List assignment */
+    .assignment-list { display: flex; flex-direction: column; gap: 10px; }
+    .assignment-item {
+      background: var(--bg-section); border: 2px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .ai-thumb {
+      width: 48px; height: 48px; border-radius: 10px;
+      background: linear-gradient(135deg, #534AB7, #7F77DD);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0; overflow: hidden;
+    }
+    .ai-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+    .ai-info { flex: 1; min-width: 0; }
+    .ai-name { font-size: 14px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+    .ai-link { font-size: 11px; font-weight: 700; color: var(--text-muted); word-break: break-all; }
+    .ai-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .btn-ai-copy {
+      padding: 7px 12px; border-radius: 8px;
+      background: var(--bg-card); border: 2px solid var(--border);
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      color: var(--purple-dark); cursor: pointer;
+    }
+    .btn-ai-copy:hover { background: #EDE8FF; }
+    .btn-ai-wa {
+      padding: 7px 12px; border-radius: 8px;
+      background: #25D366; border: 2px solid #1ebe5d;
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      color: white; cursor: pointer;
+    }
+    .btn-ai-delete {
+      padding: 7px 10px; border-radius: 8px;
+      background: #FFE8E8; border: 2px solid #FFCACA;
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      color: var(--coral-dark); cursor: pointer;
+    }
+    .btn-ai-delete:hover { background: #FFD0D0; }
 
     /* Progress Modal */
     .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(4px); }
@@ -363,8 +466,6 @@
     .pgr-meta  { font-size: 11px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
     .pgr-stars { font-size: 16px; }
     .modal-close-btn { width: 100%; padding: 12px; border-radius: 12px; background: var(--bg-section); border: 2px solid var(--border); font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; color: var(--purple-dark); cursor: pointer; margin-top: 16px; }
-    .student-name-btn { background: none; border: none; padding: 0; cursor: pointer; font-family: 'Nunito', sans-serif; text-align: left; }
-    .student-name-btn .student-name { color: var(--purple-dark); text-decoration: underline dotted; }
     .last-active { font-size: 12px; color: var(--text-muted); font-weight: 700; }
   </style>
 </head>
@@ -448,25 +549,40 @@
     </div>
 
 
-    <!-- Share Game -->
-    <div class="card card-section">
-      <h2>📤 Rekomendasikan Game ke Murid</h2>
+    <!-- Assignment Panel -->
+    <div class="card card-section" id="assignment-panel">
+      <div class="card-header">
+        <h2>🎯 Latihan Khusus Murid</h2>
+      </div>
       <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-bottom:16px;">
-        Pilih game yang cocok, lalu share link langsung ke muridmu via WhatsApp.
+        Pilih game, buat link khusus, lalu kirim ke muridmu. Murid mendapat 2 link gratis sebelum perlu berlangganan.
       </p>
-      <div class="share-game-box">
-        <h3>🎮 Pilih Game</h3>
-        <p>Murid yang klik link ini akan otomatis tercatat sebagai muridmu.</p>
-        <select class="share-select" id="share-game-select" onchange="updateShareLink()">
-          <option value="">— Pilih game dulu —</option>
-        </select>
-        <div class="share-link-preview" id="share-link-preview">
-          Pilih game untuk melihat link-nya
+
+      <!-- Tab kategori -->
+      <div class="assign-cat-tabs" id="assign-cat-tabs"></div>
+
+      <!-- Grid game -->
+      <div class="assign-game-grid" id="assign-game-grid">
+        <div class="loading-state">⏳ Memuat daftar game...</div>
+      </div>
+
+      <!-- Bar game terpilih -->
+      <div class="assign-selected-bar" id="assign-selected-bar">
+        <div class="asb-info">
+          <span id="asb-game-name">—</span>
+          Game dipilih
         </div>
-        <div class="share-btn-row">
-          <button class="btn-copy-game" onclick="copyGameLink()">📋 Salin Link</button>
-          <button class="btn-share-wa"  onclick="shareGameWA()">💚 Share WA</button>
+        <button class="btn-create-assign" id="btn-create-assign" onclick="createAssignment()">
+          🔗 Buat Link Latihan
+        </button>
+      </div>
+
+      <!-- List assignment aktif -->
+      <div id="assignment-list-wrap" style="margin-top:8px; display:none;">
+        <div style="font-size:13px; font-weight:800; color:var(--text-muted); margin-bottom:10px; text-transform:uppercase; letter-spacing:0.05em;">
+          Link Latihan Aktif
         </div>
+        <div class="assignment-list" id="assignment-list"></div>
       </div>
     </div>
 
@@ -511,7 +627,7 @@
   <script type="module">
     import { auth, db } from './firebase-config.js';
     import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { doc, getDoc, collection, query, where, getDocs, collectionGroup, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { doc, getDoc, setDoc, addDoc, deleteDoc, collection, query, where, getDocs, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     let referralCode = '';
     let referralLink = '';
@@ -549,9 +665,15 @@
         descEl.textContent = 'Akun Teacher/Parents kamu sedang dalam proses persetujuan oleh admin. Biasanya selesai dalam 1x24 jam ya!';
       }
 
-      // Load murid
+      // Load murid & data game
       subscribeStudents(user.uid);
-      await loadGamesForShare();
+      await loadGamesData();
+      if (userData.isApproved === true) {
+        document.getElementById('assignment-panel').style.display = '';
+        subscribeAssignments(user.uid);
+      } else {
+        document.getElementById('assignment-panel').style.display = 'none';
+      }
     });
 
     function subscribeStudents(teacherId) {
@@ -603,7 +725,7 @@
         document.getElementById('stat-free').textContent    = free;
         document.getElementById('student-count').textContent = students.length + ' murid';
 
-        // Render table
+        // Render cards
         if (students.length === 0) {
           document.getElementById('student-list').innerHTML = `
             <div class="empty-state">
@@ -614,64 +736,52 @@
           return;
         }
 
-        document.getElementById('student-list').innerHTML = `
-          <table class="student-table">
-            <thead>
-              <tr>
-                <th>Murid</th>
-                <th>Membership</th>
-                <th>Expired</th>
-                <th>Game Terakhir</th>
-                <th>Terakhir Aktif</th>
-                <th>Bergabung</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${students.map(s => {
-                const tier    = s.membershipTier || 'free';
-                const TIER_LABEL = { free:'🆓 Free', icecream:'🍦 Es Krim', weekly1:'🚀 1 Minggu', weekly2:'🔥 2 Minggu', monthly:'🏆 1 Bulan' };
-                const TIER_CLASS = { free:'tier-free', icecream:'tier-icecream', weekly1:'tier-weekly1', weekly2:'tier-weekly2', monthly:'tier-monthly' };
-                const tierLabel = TIER_LABEL[tier] || '🎫 ' + tier;
-                const tierClass = TIER_CLASS[tier] || 'tier-free';
+        const TIER_LABEL = { free:'🆓 Free', icecream:'🍦 Es Krim', weekly1:'🚀 1 Minggu', weekly2:'🔥 2 Minggu', monthly:'🏆 1 Bulan' };
+        const TIER_CLASS = { free:'tier-free', icecream:'tier-icecream', weekly1:'tier-weekly1', weekly2:'tier-weekly2', monthly:'tier-monthly' };
 
-                let expHtml = '<span class="exp-none">—</span>';
-                if (s.membershipExpiry) {
-                  const expDate = new Date(s.membershipExpiry);
-                  const isExp   = expDate < new Date();
-                  expHtml = `<span class="${isExp ? 'exp-expired' : 'exp-active'}">
-                    ${isExp ? '⚠️ ' : '✅ '}${expDate.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}
-                  </span>`;
-                }
+        document.getElementById('student-list').innerHTML = students.map(s => {
+          const tier      = s.membershipTier || 'free';
+          const tierLabel = TIER_LABEL[tier] || '🎫 ' + tier;
+          const tierClass = TIER_CLASS[tier] || 'tier-free';
+          const initials  = (s.name || '?')[0].toUpperCase();
+          const lastActiveStr = s.lastActive ? timeAgo(s.lastActive) : '—';
+          const joinDate  = s.createdAt
+            ? new Date(s.createdAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })
+            : '—';
+          const lastGame  = s.lastGame || null;
 
-                const joinDate  = s.createdAt ? new Date(s.createdAt).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' }) : '—';
-                const lastGame  = s.lastGame || '—';
-                const initials  = (s.name || '?')[0].toUpperCase();
+          let expHtml = '';
+          if (s.membershipExpiry) {
+            const expDate = new Date(s.membershipExpiry);
+            const isExp   = expDate < new Date();
+            expHtml = `<span class="${isExp ? 'exp-expired' : 'exp-active'}">
+              ${isExp ? '⚠️ Expired' : '✅ Aktif s/d'} ${expDate.toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })}
+            </span>`;
+          }
 
-                const lastActiveStr = s.lastActive
-                  ? timeAgo(s.lastActive)
-                  : '—';
-
-                return `<tr>
-                  <td>
-                    <div class="name-cell">
-                      <div class="student-avatar">${initials}</div>
-                      <div>
-                        <button class="student-name-btn" onclick="openProgressModal('${s.id}', '${esc(s.name || '?')}')">
-                          <div class="student-name">${esc(s.name || '—')}</div>
-                        </button>
-                        <div class="student-email">${esc(s.email || '—')}</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td><span class="tier-badge ${tierClass}">${tierLabel}</span></td>
-                  <td>${expHtml}</td>
-                  <td style="font-size:13px; color:var(--text-muted); font-weight:600">${esc(lastGame)}</td>
-                  <td class="last-active">${lastActiveStr}</td>
-                  <td style="font-size:12px; color:var(--text-muted); font-weight:700">${joinDate}</td>
-                </tr>`;
-              }).join('')}
-            </tbody>
-          </table>`;
+          return `
+            <div class="student-card" onclick="openProgressModal('${s.id}', '${esc(s.name || '?')}')">
+              <div class="sc-top">
+                <div class="student-avatar">${initials}</div>
+                <div class="sc-info">
+                  <div class="student-name">${esc(s.name || '—')}</div>
+                  <div class="student-email">${esc(s.email || '—')}</div>
+                </div>
+                <div class="sc-right">
+                  <span class="tier-badge ${tierClass}">${tierLabel}</span>
+                  ${expHtml}
+                </div>
+              </div>
+              <div class="sc-bottom">
+                <span class="sc-meta">🕐 ${lastActiveStr}</span>
+                ${lastGame ? `<span class="sc-meta">· 🎮 ${esc(lastGame)}</span>` : ''}
+                <span class="sc-meta">· Bergabung ${joinDate}</span>
+                <button class="sc-progress-btn" onclick="event.stopPropagation();openProgressModal('${s.id}', '${esc(s.name || '?')}')">
+                  📊 Progress
+                </button>
+              </div>
+            </div>`;
+        }).join('');
 
       } catch (e) {
         console.error(e);
@@ -686,7 +796,8 @@
 
     // Cleanup listener saat user meninggalkan halaman
     window.addEventListener('beforeunload', () => {
-      if (_unsubStudents) _unsubStudents();
+      if (_unsubStudents)    _unsubStudents();
+      if (_unsubAssignments) _unsubAssignments();
     });
 
     function esc(str) {
@@ -728,91 +839,203 @@
     };
 
 
-    // ── Load games.json untuk dropdown share ─────────────────────
+    // ── Load games.json ──────────────────────────────────────────
     let allGamesFlat = [];
-    let shareGameLink = '';
+    let selectedGameId = '';
+    let selectedGameData = null;
+    let _unsubAssignments = null;
+    let _currentTeacherId = '';
 
-    async function loadGamesForShare() {
+    async function loadGamesData() {
       try {
         const res  = await fetch('games.json');
         const data = await res.json();
-        const cats = Array.isArray(data._categories) ? data._categories : [];
-        cats.forEach(cat => {
-          const games = Array.isArray(data[cat.key]) ? data[cat.key] : [];
-          if (games.length === 0) return;
+        const cats = Array.isArray(data._categories) ? data._categories.map(c => c.key) : [];
+        const allKeys = [...cats, 'unlisted'];
+        allKeys.forEach(key => {
+          const catMeta = Array.isArray(data._categories)
+            ? data._categories.find(c => c.key === key)
+            : null;
+          const catLabel = catMeta ? catMeta.label : (key === 'unlisted' ? '🔒 Latihan Khusus' : key);
+          const games = Array.isArray(data[key]) ? data[key] : [];
           games.forEach(g => {
-            if (g.type === 'engine') allGamesFlat.push({ ...g, catLabel: cat.label });
+            if (g.type === 'engine' || g.type === 'app') allGamesFlat.push({ ...g, catKey: key, catLabel });
           });
         });
-        buildGameDropdown();
+        buildAssignGrid('all');
       } catch (e) {
-        console.warn('[share] Gagal load games.json', e);
+        console.warn('[teacher] Gagal load games.json', e);
       }
     }
 
-    function buildGameDropdown() {
-      const sel = document.getElementById('share-game-select');
-      if (!sel) return;
-
-      // Group by kategori
-      const groups = {};
+    function buildAssignGrid(activeCat) {
+      const catMap = {};
       allGamesFlat.forEach(g => {
-        const key = g.catLabel || 'Lainnya';
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(g);
+        if (!catMap[g.catKey]) catMap[g.catKey] = g.catLabel;
       });
 
-      let html = '<option value="">— Pilih game dulu —</option>';
-      Object.entries(groups).forEach(([label, games]) => {
-        html += `<optgroup label="${label}">`;
-        games.forEach(g => {
-          html += `<option value="${g.id}">${g.name || g.id}</option>`;
+      const tabsEl = document.getElementById('assign-cat-tabs');
+      if (tabsEl) {
+        let tabHtml = `<button class="assign-cat-tab ${activeCat === 'all' ? 'active' : ''}" onclick="buildAssignGrid('all')">Semua</button>`;
+        Object.entries(catMap).forEach(([key, label]) => {
+          const parts = label.split('—');
+          const shortLabel = (parts[0] || label).trim().split(' ').slice(0, 3).join(' ');
+          tabHtml += `<button class="assign-cat-tab ${activeCat === key ? 'active' : ''}" onclick="buildAssignGrid('${key}')">${shortLabel}</button>`;
         });
-        html += '</optgroup>';
-      });
+        tabsEl.innerHTML = tabHtml;
+      }
 
-      sel.innerHTML = html;
-    }
+      const filtered = activeCat === 'all'
+        ? allGamesFlat
+        : allGamesFlat.filter(g => g.catKey === activeCat);
 
-    window.updateShareLink = function() {
-      const gameId = document.getElementById('share-game-select').value;
-      const preview = document.getElementById('share-link-preview');
-      if (!gameId) {
-        preview.textContent = 'Pilih game untuk melihat link-nya';
-        shareGameLink = '';
+      const gridEl = document.getElementById('assign-game-grid');
+      if (!gridEl) return;
+
+      if (filtered.length === 0) {
+        gridEl.innerHTML = '<div class="empty-state"><div class="empty-icon">🎮</div><div class="empty-text">Belum ada game di kategori ini.</div></div>';
         return;
       }
+
+      gridEl.innerHTML = filtered.map(g => {
+        const thumbHtml = g.image
+          ? `<img src="${g.image}" alt="${esc(g.name || g.id)}" onerror="this.parentElement.textContent='🎵'">`
+          : '🎵';
+        const isSelected = g.id === selectedGameId;
+        const typeLabel = g.type === 'app' ? 'App' : 'Game';
+        return `<div class="assign-game-card ${isSelected ? 'selected' : ''}" onclick="selectAssignGame('${g.id}', this)">
+          <div class="agc-check">✓</div>
+          <div class="agc-thumb">${thumbHtml}</div>
+          <div class="agc-name">${esc(g.name || g.id)} <span style="font-size:10px;color:var(--text-muted);font-weight:800;">${typeLabel}</span></div>
+        </div>`;
+      }).join('');
+    }
+
+    window.buildAssignGrid = buildAssignGrid;
+
+    window.selectAssignGame = function(gameId, el) {
+      selectedGameId = gameId;
+      selectedGameData = allGamesFlat.find(g => g.id === gameId) || null;
+      document.querySelectorAll('.assign-game-card').forEach(c => {
+        c.classList.remove('selected');
+        c.querySelector('.agc-check').style.display = 'none';
+      });
+      el.classList.add('selected');
+      el.querySelector('.agc-check').style.display = 'flex';
+      document.getElementById('asb-game-name').textContent = selectedGameData?.name || gameId;
+      document.getElementById('assign-selected-bar').classList.add('visible');
+    };
+
+    window.createAssignment = async function() {
+      if (!selectedGameId || !_currentTeacherId) return;
+      const btn = document.getElementById('btn-create-assign');
+      btn.disabled = true;
+      btn.textContent = '⏳ Membuat...';
+      try {
+        const selected = selectedGameData || allGamesFlat.find(g => g.id === selectedGameId) || {};
+        await addDoc(collection(db, 'assignedGames'), {
+          gameId:    selectedGameId,
+          gameType:  selected.type || 'engine',
+          appUrl:    selected.type === 'app' ? (selected.url || '') : '',
+          teacherId: _currentTeacherId,
+          createdAt: serverTimestamp(),
+        });
+        showToast('✅ Link latihan berhasil dibuat!');
+        selectedGameId = '';
+        selectedGameData = null;
+        document.getElementById('assign-selected-bar').classList.remove('visible');
+        document.querySelectorAll('.assign-game-card').forEach(c => c.classList.remove('selected'));
+      } catch (e) {
+        console.error('[assign] Gagal buat assignment:', e);
+        showToast('❌ Gagal membuat link. Coba lagi ya.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔗 Buat Link Latihan';
+      }
+    };
+
+    function subscribeAssignments(teacherId) {
+      _currentTeacherId = teacherId;
+      if (_unsubAssignments) _unsubAssignments();
+      const q = query(collection(db, 'assignedGames'), where('teacherId', '==', teacherId));
+      _unsubAssignments = onSnapshot(q, (snap) => {
+        renderAssignments(snap.docs.map(d => ({ id: d.id, ...d.data() })));
+      }, (err) => {
+        console.error('[assign] onSnapshot error:', err);
+      });
+    }
+
+    function appendRefToUrl(url, refId) {
+      if (!url) return '';
+      const joiner = url.includes('?') ? '&' : '?';
+      return `${url}${joiner}ref=${encodeURIComponent(refId)}`;
+    }
+
+    function assignmentLinkFor(a, game) {
+      const type = game.type || a.gameType || 'engine';
+      if (type === 'app') {
+        const appUrl = game.url || a.appUrl || '';
+        return appUrl ? appendRefToUrl(appUrl, a.id) : `games.html?game=${encodeURIComponent(a.gameId)}&ref=${encodeURIComponent(a.id)}`;
+      }
+      return `games/play.html?game=${encodeURIComponent(a.gameId)}&ref=${encodeURIComponent(a.id)}`;
+    }
+
+    function renderAssignments(assignments) {
+      const wrap = document.getElementById('assignment-list-wrap');
+      const list = document.getElementById('assignment-list');
+      if (!wrap || !list) return;
+      if (assignments.length === 0) { wrap.style.display = 'none'; return; }
+      wrap.style.display = '';
       const base = window.location.origin;
-      const ref  = referralCode ? `&ref=${referralCode}` : '';
-      shareGameLink = `${base}/games/play.html?game=${gameId}${ref}`;
-      preview.textContent = shareGameLink;
+      list.innerHTML = assignments.map(a => {
+        const game = allGamesFlat.find(g => g.id === a.gameId) || {};
+        const name = game.name || a.gameId;
+        const link = new URL(assignmentLinkFor(a, game), base + '/').href;
+        const thumbHtml = game.image
+          ? `<img src="${game.image}" alt="${esc(name)}" onerror="this.parentElement.textContent='🎵'">`
+          : '🎵';
+        return `<div class="assignment-item">
+          <div class="ai-thumb">${thumbHtml}</div>
+          <div class="ai-info">
+            <div class="ai-name">${esc(name)}</div>
+            <div class="ai-link">${link}</div>
+          </div>
+          <div class="ai-actions">
+            <button class="btn-ai-copy" onclick="copyAssignLink('${link.replace(/'/g,"\'")}')">📋</button>
+            <button class="btn-ai-wa"   onclick="shareAssignWA('${link.replace(/'/g,"\'")}', '${esc(name)}')">💬</button>
+            <button class="btn-ai-delete" onclick="deleteAssignment('${a.id}')">🗑️</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.copyAssignLink = function(link) {
+      navigator.clipboard.writeText(link).then(() => showToast('✅ Link latihan disalin!'));
     };
 
-    window.copyGameLink = function() {
-      if (!shareGameLink) { showToast('Pilih game dulu ya!'); return; }
-      navigator.clipboard.writeText(shareGameLink).then(() => showToast('✅ Link game disalin!'));
-    };
-
-    window.shareGameWA = function() {
-      if (!shareGameLink) { showToast('Pilih game dulu ya!'); return; }
-      const gameId = document.getElementById('share-game-select').value;
-      const game   = allGamesFlat.find(g => g.id === gameId);
-      const name   = game ? game.name : gameId;
-      const pesan  = encodeURIComponent(
-        `Hei! Aku rekomendasikan game piano ini buat kamu berlatih 🎹
-
-` +
-        `🎮 *${name}*
-
-` +
-        `Langsung buka di sini:
-${shareGameLink}
-
-` +
-        `(Login dulu ya kalau belum punya akun)`
+    window.shareAssignWA = function(link, gameName) {
+      const pesan = encodeURIComponent(
+        'Halo! Ini link latihan piano khusus untukmu dari gurumu di MyKey 🎹\n\n' +
+        '🎮 *' + gameName + '*\n\n' +
+        'Buka link ini untuk mulai latihan:\n' + link + '\n\n' +
+        '(Login dulu ya kalau belum punya akun)'
       );
-      window.open(`https://wa.me/?text=${pesan}`, '_blank');
+      window.open('https://wa.me/?text=' + pesan, '_blank');
     };
+
+    window.deleteAssignment = async function(assignId) {
+      if (!confirm('Hapus link latihan ini? Murid tidak bisa lagi mengaksesnya.')) return;
+      try {
+        await deleteDoc(doc(db, 'assignedGames', assignId));
+        showToast('🗑️ Link latihan dihapus.');
+      } catch (e) {
+        console.error('[assign] Gagal hapus:', e);
+        showToast('❌ Gagal menghapus. Coba lagi ya.');
+      }
+    };
+
+
+
 
     // ── Progress Modal ────────────────────────────────────────────
     window.openProgressModal = async function(uid, name) {
@@ -824,7 +1047,7 @@ ${shareGameLink}
       try {
         const snap = await getDocs(collection(db, 'progress', uid, 'games'));
         if (snap.empty) {
-          document.getElementById('progress-modal-sub').textContent  = 'Belum ada game yang dimainkan.';
+          document.getElementById('progress-modal-sub').textContent = 'Belum ada game yang dimainkan.';
           return;
         }
 
@@ -844,15 +1067,47 @@ ${shareGameLink}
             ? new Date(g.lastPlayed).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })
             : '—';
           const gameName = GAME_NAMES[g.gameId] || g.gameId;
+
+          // Weakness bars — top 5 note, untuk view guru lebih detail
+          const weakness = g.noteWeakness || {};
+          const topNotes = Object.entries(weakness)
+            .filter(([,v]) => v > 0)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5);
+          const maxCount = topNotes.length > 0 ? topNotes[0][1] : 1;
+
+          const weaknessHTML = topNotes.length > 0
+            ? `<div style="margin-top:10px; padding-top:10px; border-top:1px dashed #e5e7eb;">
+                <div style="font-size:11px;font-weight:800;color:#8E8CA0;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">🔄 Note yang perlu latihan:</div>
+                ${topNotes.map(([key, count]) => {
+                  const [note, clef] = key.split('_');
+                  const label = note.charAt(0).toUpperCase() + note.slice(1);
+                  const clefLabel = clef === 'F' ? 'Kunci F' : 'Kunci G';
+                  const barColor  = clef === 'F' ? '#B45309' : '#534AB7';
+                  const pct = Math.round(count / maxCount * 100);
+                  return `<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;">
+                    <span style="font-size:12px;font-weight:800;color:#2d2b4e;min-width:36px;">${esc(label)}</span>
+                    <span style="font-size:10px;color:#8E8CA0;min-width:46px;">${clefLabel}</span>
+                    <div style="flex:1;background:#e5e7eb;border-radius:4px;height:10px;">
+                      <div style="background:${barColor};width:${pct}%;height:100%;border-radius:4px;"></div>
+                    </div>
+                    <span style="font-size:12px;font-weight:800;color:${barColor};min-width:28px;text-align:right;">${count}x</span>
+                  </div>`;
+                }).join('')}
+              </div>`
+            : `<div style="margin-top:8px;font-size:12px;font-weight:700;color:#16a34a;">✨ Tidak ada note yang perlu latihan ekstra!</div>`;
+
           return `
             <div class="progress-game-row">
-              <div>
+              <div style="flex:1;min-width:0;">
                 <div class="pgr-name">${esc(gameName)}</div>
                 <div class="pgr-meta">${sessions}x sesi &nbsp;·&nbsp; Terakhir: ${lastPlay}</div>
+                ${weaknessHTML}
               </div>
-              <div class="pgr-stars">${stars}</div>
+              <div class="pgr-stars" style="flex-shrink:0;margin-left:12px;">${stars}</div>
             </div>`;
         }).join('');
+
       } catch (e) {
         document.getElementById('progress-modal-sub').textContent = 'Gagal memuat progress.';
         console.error(e);
@@ -869,7 +1124,7 @@ ${shareGameLink}
     });
 
     window.logout = async function() {
-      await signOut(auth); window.location.href = 'index.html';
+      await signOut(auth); window.location.href = 'games.html';
     };
 
     let toastTimer;

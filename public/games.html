@@ -122,7 +122,7 @@
         radial-gradient(ellipse 50% 80% at 20% 80%,#1a0e4a 0%,transparent 60%),
         linear-gradient(160deg,#0d0b22 0%,#1a1060 40%,#0a0a0f 100%);
     }
-    .hero-piano { position:absolute; left:5%; top:82px; transform:scaleX(-1); display:flex; gap:3px; align-items:flex-start; opacity:0.51; pointer-events:none; }
+    .hero-piano { position:absolute; right:5%; top:50%; transform:translateY(-50%); display:flex; gap:3px; align-items:flex-start; opacity:0.18; pointer-events:none; }
     .key-w { width:52px; height:220px; border-radius:0 0 8px 8px; background:linear-gradient(to bottom,#e8e0ff,#c0b8f0); position:relative; }
     .key-b { width:34px; height:140px; border-radius:0 0 6px 6px; background:linear-gradient(to bottom,#1a1030,#0d0820); position:absolute; z-index:2; top:0; }
     .key-b.b1{left:34px} .key-b.b2{left:89px} .key-b.b3{left:199px} .key-b.b4{left:254px} .key-b.b5{left:309px}
@@ -194,6 +194,7 @@
     .thumb-repertoire   { background:linear-gradient(135deg,#1a0030 0%,#3a0e5e 40%,#6b1b8a 70%,#a035c0 100%); }
     .thumb-musicianship { background:linear-gradient(135deg,#001a30 0%,#0e3a5e 40%,#1b6b8a 70%,#35a0c0 100%); }
     .thumb-free-games   { background:linear-gradient(135deg,#0d2010 0%,#1a4a20 40%,#2d8a45 70%,#3dbb5a 100%); }
+    .thumb-mini-games   { background:linear-gradient(135deg,#0d0420 0%,#2d1457 40%,#5b21b6 70%,#a855f7 100%); }
 
     .thumb-glow { position:absolute; inset:0; opacity:0; transition:opacity 0.35s; }
     .thumb-notasi   .thumb-glow { background:radial-gradient(ellipse at center,rgba(127,119,221,0.45) 0%,transparent 65%); }
@@ -202,6 +203,7 @@
     .thumb-repertoire   .thumb-glow { background:radial-gradient(ellipse at center,rgba(160,53,192,0.45) 0%,transparent 65%); }
     .thumb-musicianship .thumb-glow { background:radial-gradient(ellipse at center,rgba(53,160,192,0.45) 0%,transparent 65%); }
     .thumb-free-games   .thumb-glow { background:radial-gradient(ellipse at center,rgba(61,187,90,0.45) 0%,transparent 65%); }
+    .thumb-mini-games   .thumb-glow { background:radial-gradient(ellipse at center,rgba(168,85,247,0.45) 0%,transparent 65%); }
     .game-card:hover .thumb-glow { opacity:1; }
     .thumb-emoji { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:52px; filter:drop-shadow(0 4px 16px rgba(0,0,0,0.6)); transition:transform 0.35s; padding-bottom:20px; }
     .thumb-emoji.dim { opacity:0.42; }
@@ -281,6 +283,18 @@
     .modal-btn-locked { width:100%; padding:14px; border-radius:10px; border:none; font-family:'Nunito',sans-serif; font-size:16px; font-weight:900; cursor:pointer; background:var(--yellow); color:#5C4400; transition:background 0.2s; }
     .modal-btn-locked:hover { background:#FFE55A; }
 
+    /* ── MINI GAMES PICKER (di dalam modal) ── */
+    .mg-picker-grid { display:flex; flex-direction:column; gap:10px; }
+    .mg-pick-item { display:flex; align-items:center; gap:12px; width:100%; padding:14px 16px; border-radius:12px; border:1px solid rgba(255,255,255,0.1); background:rgba(255,255,255,0.04); color:#fff; font-family:'Nunito',sans-serif; cursor:pointer; transition:background 0.2s,border-color 0.2s; text-align:left; }
+    .mg-pick-item:hover { background:rgba(168,85,247,0.12); border-color:rgba(168,85,247,0.35); }
+    .mg-pick-item.soon { opacity:0.5; cursor:default; }
+    .mg-pick-item.soon:hover { background:rgba(255,255,255,0.04); border-color:rgba(255,255,255,0.1); }
+    .mg-pick-emoji { font-size:24px; flex-shrink:0; }
+    .mg-pick-label { flex:1; font-size:14px; font-weight:800; }
+    .mg-pick-badge { font-size:10px; font-weight:800; padding:4px 10px; border-radius:50px; flex-shrink:0; }
+    .mg-pick-badge.ready { background:rgba(168,85,247,0.18); color:#c89bfa; border:1px solid rgba(168,85,247,0.3); }
+    .mg-pick-badge.soon  { background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.35); border:1px solid rgba(255,255,255,0.1); }
+
     /* ── TOAST ── */
     #toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px); background:rgba(28,28,46,0.96); border:1px solid rgba(255,255,255,0.1); backdrop-filter:blur(12px); color:#fff; font-size:14px; font-weight:700; padding:12px 24px; border-radius:50px; opacity:0; transition:all 0.3s; pointer-events:none; z-index:9999; white-space:nowrap; }
     #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -296,28 +310,147 @@
       .card-thumb{width:150px;height:94px}
       .hero-title{font-size:28px}
     }
+
+    /* ── Banner Pendamping ── */
+    #companion-banner {
+      margin: 8px 5% 0;
+      background: linear-gradient(135deg, rgba(107,203,119,0.10) 0%, rgba(107,203,119,0.04) 100%);
+      border: 1px solid rgba(107,203,119,0.25);
+      border-radius: 14px; padding: 12px 18px;
+      display: none; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    #companion-banner.show { display: flex; }
+    .cb-icon { font-size: 24px; flex-shrink: 0; }
+    .cb-text { flex: 1; min-width: 0; font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.65); line-height: 1.5; }
+    .cb-text strong { color: var(--mint); }
+    .cb-btn {
+      padding: 7px 16px; border-radius: 50px; border: 1px solid rgba(107,203,119,0.35);
+      background: rgba(107,203,119,0.10); color: var(--mint);
+      font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+      cursor: pointer; white-space: nowrap; transition: all 0.2s; flex-shrink: 0;
+    }
+    .cb-btn:hover { background: rgba(107,203,119,0.20); }
+    .cb-close { background: none; border: none; color: rgba(255,255,255,0.25); font-size: 16px; cursor: pointer; flex-shrink: 0; padding: 4px; }
+    .cb-close:hover { color: rgba(255,255,255,0.6); }
+
+    /* ── Banner Referral Guru ── */
+    #referral-banner {
+      margin: 80px 5% 0;
+      background: linear-gradient(135deg, rgba(127,119,221,0.18) 0%, rgba(255,217,61,0.10) 100%);
+      border: 1px solid rgba(127,119,221,0.35);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: none;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    #referral-banner.show { display: flex; }
+    .rb-icon  { font-size: 32px; flex-shrink: 0; }
+    .rb-text  { flex: 1; min-width: 0; }
+    .rb-title { font-family: 'Fredoka One', cursive; font-size: 16px; color: #fff; margin-bottom: 3px; }
+    .rb-sub   { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.55); line-height: 1.4; }
+    .rb-sub em { color: var(--yellow); font-style: normal; }
+    .rb-close {
+      background: none; border: none; color: rgba(255,255,255,0.3);
+      font-size: 18px; cursor: pointer; padding: 4px; flex-shrink: 0;
+      transition: color 0.15s;
+    }
+    .rb-close:hover { color: rgba(255,255,255,0.7); }
+
+    /* ── Modal Gate (guest klik game premium) ── */
+    #gate-modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.82);
+      z-index: 9999;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px;
+      backdrop-filter: blur(6px);
+      font-family: 'Nunito', sans-serif;
+    }
+    #gate-modal-overlay.open { display: flex; animation: gateFadeIn 0.22s ease; }
+    @keyframes gateFadeIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+    #gate-modal {
+      background: #1c1c2e;
+      border: 1px solid rgba(127,119,221,0.3);
+      border-radius: 20px;
+      padding: 32px 28px 28px;
+      max-width: 380px; width: 100%;
+      text-align: center;
+    }
+    .gm-emoji { font-size: 48px; margin-bottom: 12px; }
+    .gm-title { font-family: 'Fredoka One', cursive; font-size: 22px; color: #fff; margin-bottom: 10px; }
+    .gm-desc  { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.6); line-height: 1.65; margin-bottom: 22px; }
+    .gm-desc em { color: var(--yellow); font-style: normal; }
+    .gm-btn-primary {
+      display: block; width: 100%;
+      padding: 14px; border-radius: 12px; border: none;
+      background: var(--purple); color: #fff;
+      font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900;
+      cursor: pointer; margin-bottom: 10px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .gm-btn-primary:hover { background: #6E66CC; transform: scale(1.02); }
+    .gm-btn-secondary {
+      display: block; width: 100%;
+      padding: 11px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: transparent; color: rgba(255,255,255,0.55);
+      font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+      cursor: pointer; margin-bottom: 8px;
+      transition: background 0.2s, color 0.2s;
+    }
+    .gm-btn-secondary:hover { background: rgba(255,255,255,0.06); color: #fff; }
+    .gm-login-hint { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.3); }
+    .gm-login-hint a { color: rgba(127,119,221,0.8); text-decoration: underline; cursor: pointer; }
+
+    /* ── Highlight card game yang di-referral ── */
+    .game-card.highlighted {
+      outline: 3px solid var(--yellow);
+      outline-offset: 3px;
+      border-radius: 10px;
+      animation: cardPulse 1.8s ease 0.4s 3;
+    }
+    @keyframes cardPulse {
+      0%,100% { outline-color: var(--yellow); box-shadow: 0 0 0 0 rgba(255,217,61,0); }
+      50%      { outline-color: #FFE55A;      box-shadow: 0 0 18px 4px rgba(255,217,61,0.35); }
+    }
   </style>
 </head>
 <body>
 
-
-<div style="
-position:fixed;
-top:0;
-left:0;
-width:100%;
-background:#ff3b3b;
-color:white;
-text-align:center;
-z-index:9999;
-font-size:12px;
-padding:4px;
-">
-⚠️ EXPERIMENTAL VERSION (STAGING)
+<!-- Banner Referral Guru -->
+<div id="referral-banner">
+  <div class="rb-icon">🎹</div>
+  <div class="rb-text">
+    <div class="rb-title" id="rb-title">Kamu diundang!</div>
+    <div class="rb-sub"  id="rb-sub">Bergabung dan mulai belajar piano.</div>
+  </div>
+  <button class="rb-close" onclick="document.getElementById('referral-banner').classList.remove('show')" title="Tutup">✕</button>
 </div>
 
-<!-- NAVBAR -->
-<nav class="nav" id="nav">
+<!-- Banner Pendamping (guru/ortu) — muncul untuk guest & member free -->
+<div id="companion-banner">
+  <div class="cb-icon">🎓</div>
+  <div class="cb-text">
+    <strong>Guru atau orang tua?</strong> Pantau progress anak atau muridmu dari dashboard Pendamping — gratis.
+  </div>
+  <button class="cb-btn" onclick="window.location.href='companion.html'">Pelajari →</button>
+  <button class="cb-close" onclick="document.getElementById('companion-banner').style.display='none'" title="Tutup">✕</button>
+</div>
+
+<!-- Modal Gate: guest klik game premium via link referral -->
+<div id="gate-modal-overlay">
+  <div id="gate-modal">
+    <div class="gm-emoji" id="gm-emoji">🎮</div>
+    <div class="gm-title" id="gm-title">Daftar Gratis untuk Main!</div>
+    <div class="gm-desc"  id="gm-desc">Buat akun gratis dan kamu bisa langsung main game ini.</div>
+    <button class="gm-btn-primary"   onclick="gateModalDaftar()">🎉 Buat Akun Gratis</button>
+    <button class="gm-btn-secondary" onclick="gateModalClose()">Nanti Dulu</button>
+    <div class="gm-login-hint">Sudah punya akun? <a onclick="gateModalLogin()">Masuk di sini</a></div>
+  </div>
+</div>
+
 <!-- NAVBAR -->
 <nav class="nav" id="nav">
   <div class="nav-logo" onclick="window.location.href='games.html'">
@@ -386,8 +519,7 @@ padding:4px;
   <div class="hero-content">
     <div class="hero-label">🎮 MyKey Music Labs</div>
     <h1 class="hero-title">Belajar Piano<br><em>Dengan Bermain!</em></h1>
-    <p class="hero-desc">Pilih game di bawah dan mulai perjalanan musikmu.<br>
-  Game Piano Interaktif 2 mode, <br> 🎮 bisa main di HP & juga main di Piano!🎹🌟 </p>
+    <p class="hero-desc">Pilih game di bawah dan mulai perjalanan musikmu. Gratis untuk semua pemula!</p>
   </div>
 </section>
 
@@ -431,6 +563,7 @@ padding:4px;
     <div class="modal-tags"  id="modal-tags"></div>
     <div class="modal-desc"  id="modal-desc"></div>
     <button id="modal-btn"></button>
+    <div class="mg-picker-grid" id="modal-minigames-grid" style="display:none"></div>
   </div>
 </div>
 
@@ -443,10 +576,16 @@ padding:4px;
   import { doc, getDoc }
     from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-  // ── Simpan referral code ke sessionStorage kalau ada di URL ──────
-  const _urlP = new URLSearchParams(window.location.search);
-  const _ref  = _urlP.get('ref');
-  if (_ref) sessionStorage.setItem('mykey_ref', _ref.toUpperCase());
+  // ── URL Params: referral & game highlight ──────────────────────
+  const _urlParams = new URLSearchParams(window.location.search);
+  const _urlRef    = _urlParams.get('ref')  || '';
+  const _urlGame   = _urlParams.get('game') || '';
+
+  // Simpan ref ke sessionStorage supaya register.html bisa baca
+  if (_urlRef) sessionStorage.setItem('mykey_ref', _urlRef.toUpperCase());
+
+  // State modal gate
+  let _gateGameData = null;
 
   /* ══════════════════════════════════════════════════════════
      STATE
@@ -591,8 +730,8 @@ padding:4px;
     // Role badge
     const roleEl = document.getElementById('pd-role');
     const roleLabels = {
-      student: '👨‍🎓 Murid',
-      teacher: '👨‍🏫 Guru',
+      student: '🎮 Member',
+      teacher: '🎓 Pendamping',
       admin:   '⚙️ Admin',
     };
     roleEl.textContent = roleLabels[data.role] || data.role || 'Pengguna';
@@ -616,14 +755,18 @@ padding:4px;
     const btnUpgrade = document.getElementById('btn-upgrade');
     if (data.role !== 'teacher' && data.role !== 'admin' && (data.membershipTier || 'free') === 'free') {
       btnUpgrade.style.display = 'block';
+      // Tampilkan banner pendamping untuk student free
+      if (data.role === 'student') {
+        document.getElementById('companion-banner')?.classList.add('show');
+      }
     } else {
       btnUpgrade.style.display = 'none';
     }
 
     // Label tombol Dashboard di dropdown sesuai role
     const pdDashBtn = document.getElementById('pd-dashboard-btn');
-    if (data.role === 'student')      pdDashBtn.innerHTML = '<span class="pd-icon">📊</span> Dashboard Murid';
-    else if (data.role === 'teacher') pdDashBtn.innerHTML = '<span class="pd-icon">👨‍🏫</span> Dashboard Guru';
+    if (data.role === 'student')      pdDashBtn.innerHTML = '<span class="pd-icon">📊</span> Dashboard';
+    else if (data.role === 'teacher') pdDashBtn.innerHTML = '<span class="pd-icon">🎓</span> Dashboard Pendamping';
     else if (data.role === 'admin')   pdDashBtn.innerHTML = '<span class="pd-icon">⚙️</span> Admin Panel';
     else                              pdDashBtn.innerHTML = '<span class="pd-icon">📊</span> Dashboard';
   }
@@ -635,19 +778,33 @@ padding:4px;
     if (g.access === 'free') return true;
     const tier = uData.membershipTier || 'free';
     // Tier dengan akses PENUH ke semua game premium
-    const FULL_ACCESS_TIERS = ['monthly', 'weekly1', 'weekly2', 'icecream'];
-    return FULL_ACCESS_TIERS.includes(tier);
+    const FULL_ACCESS_TIERS = ['monthly', 'weekly1', 'weekly2', 'icecream', 'companion_monthly'];
+    if (FULL_ACCESS_TIERS.includes(tier)) return true;
+    // referredGames: game yang di-share guru — boleh dimainkan user free
+    const referred = uData.referredGames || [];
+    return referred.includes(g.id);
   }
 
   /* ══════════════════════════════════════════════════════════
      PLAY GAME
   ══════════════════════════════════════════════════════════ */
+  function getGameUrl(g) {
+    if (g.type === 'engine') return `games/play.html?game=${encodeURIComponent(g.id)}`;
+    if (g.type === 'html') return `games/${g.file}`;
+    if (g.type === 'app' && g.url) return g.url;
+    return '';
+  }
+
   window.playGame = function(g) {
+    // Guest klik game premium → modal gate (daftar dulu)
+    if (uData.role === 'guest' && g.access !== 'free') {
+      showGateModal(g);
+      return;
+    }
     if (!canPlay(g)) { goUpgrade(g.name); return; }
-    if (g.type === 'engine') {
-      window.location.href = `games/play.html?game=${g.id}`;
-    } else if (g.type === 'html') {
-      window.location.href = `games/${g.file}`;
+    const targetUrl = getGameUrl(g);
+    if (targetUrl) {
+      window.location.href = targetUrl;
     } else {
       showToast('⚠️ Tipe game tidak dikenali: ' + g.type);
     }
@@ -657,6 +814,81 @@ padding:4px;
     showToast('🔒 ' + (name || 'Game ini') + ' perlu upgrade!');
     setTimeout(() => { window.location.href = 'paket.html'; }, 1400);
   };
+
+  /* ══════════════════════════════════════════════════════════
+     MODAL GATE (guest klik game premium)
+  ══════════════════════════════════════════════════════════ */
+  function showGateModal(g) {
+    _gateGameData = g;
+    const ref = sessionStorage.getItem('mykey_ref') || '';
+    document.getElementById('gm-emoji').textContent = g.emoji || '🎮';
+    document.getElementById('gm-title').textContent = `Main "${g.name}" Gratis!`;
+    document.getElementById('gm-desc').innerHTML =
+      `Buat akun gratis dan kamu langsung bisa main <em>${g.name}</em>` +
+      (ref ? ` — game ini sudah disiapkan gurumu untukmu!` : `.`) +
+      ` Tidak perlu beli paket.`;
+    document.getElementById('gate-modal-overlay').classList.add('open');
+  }
+
+  window.gateModalDaftar = function() {
+    gateModalClose();
+    const ref  = sessionStorage.getItem('mykey_ref') || '';
+    const game = _gateGameData ? _gateGameData.id : '';
+    const p = [];
+    if (ref)  p.push('ref='  + encodeURIComponent(ref));
+    if (game) p.push('game=' + encodeURIComponent(game));
+    window.location.href = 'register.html' + (p.length ? '?' + p.join('&') : '');
+  };
+
+  window.gateModalLogin = function() {
+    gateModalClose();
+    const dest = _gateGameData
+      ? encodeURIComponent(getGameUrl(_gateGameData) || 'games.html')
+      : encodeURIComponent('games.html');
+    window.location.href = 'login.html?redirect=' + dest;
+  };
+
+  window.gateModalClose = function() {
+    document.getElementById('gate-modal-overlay').classList.remove('open');
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     BANNER REFERRAL GURU
+  ══════════════════════════════════════════════════════════ */
+  async function showReferralBanner(refCode, gameId) {
+    try {
+      const snap = await getDoc(doc(db, 'referralCodes', refCode.toUpperCase()));
+      if (!snap.exists()) return;
+      const teacherName = snap.data().teacherName || 'Gurumu';
+      const allGames    = Object.values(STATE.gamesByCat).flat();
+      const gameMeta    = allGames.find(g => g.id === gameId);
+      const gameName    = gameMeta ? gameMeta.name : (gameId || '');
+      document.getElementById('rb-title').textContent = `Guru: ${teacherName} mengundangmu!`;
+      document.getElementById('rb-sub').innerHTML = gameName
+        ? `Coba game <em>${gameName}</em> dan mulai perjalanan musikmu 🎵`
+        : `Bergabung dan mulai belajar piano bersama!`;
+      document.getElementById('referral-banner').classList.add('show');
+    } catch(e) {
+      console.warn('[referral-banner] Gagal lookup guru:', e);
+    }
+  }
+
+  function highlightGame(gameId) {
+    const allCards = document.querySelectorAll('.game-card');
+    let target = null;
+    allCards.forEach(card => {
+      try {
+        const onclick = card.getAttribute('onclick') || '';
+        const match   = onclick.match(/openModal\('([^']+)'/);
+        if (!match) return;
+        const g = JSON.parse(decodeURIComponent(match[1]));
+        if (g.id === gameId) target = card;
+      } catch(e) { /* skip */ }
+    });
+    if (!target) return;
+    target.classList.add('highlighted');
+    target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  }
 
   /* ══════════════════════════════════════════════════════════
      BUILD CARD
@@ -696,7 +928,7 @@ padding:4px;
         <div class="info-hover">
           <div class="info-row1">
             <button class="info-play${ok?'':' locked'}"
-              onclick="event.stopPropagation(); playGame(JSON.parse(decodeURIComponent('${gJson}')))">
+              onclick="event.stopPropagation(); ${g.type === 'minigames-bundle' ? `openModal('${gJson}','${catKey}')` : `playGame(JSON.parse(decodeURIComponent('${gJson}')))`}">
               ${pi}
             </button>
             <button class="info-add" onclick="event.stopPropagation(); showToast('❤️ Ditambahkan ke favorit!')">♡</button>
@@ -743,6 +975,33 @@ padding:4px;
           </div>
         </div>`;
       container.insertAdjacentHTML('beforeend', freeRowHTML);
+    }
+
+    // ── MINI GAMES — row baru, paling atas setelah New & Free ─────
+    const miniGamesCat = STATE.categories.find(c => c.key === 'mini-games');
+    if (miniGamesCat) {
+      const mgGames = STATE.gamesByCat['mini-games'] || [];
+      if (mgGames.length > 0 || miniGamesCat.keepIfEmpty) {
+        const mgInner = mgGames.length === 0
+          ? `<div class="row-empty">Segera hadir 🎵</div>`
+          : `<div class="row-outer">
+               <button class="row-arrow" onclick="scrollRow('grid-mini-games',-1)">‹</button>
+               <div class="row-scroll" id="grid-mini-games">
+                 ${mgGames.map(g => buildCard(g, 'mini-games')).join('')}
+               </div>
+               <button class="row-arrow right" onclick="scrollRow('grid-mini-games',1)">›</button>
+             </div>`;
+        container.insertAdjacentHTML('beforeend', `
+          <div class="row" id="row-mini-games">
+            <div class="row-header">
+              <div class="row-title-wrap">
+                <div class="row-title">${esc(miniGamesCat.label)}</div>
+                <span class="row-badge">${mgGames.length} Lagu</span>
+              </div>
+            </div>
+            ${mgInner}
+          </div>`);
+      }
     }
 
     // ── NOTE-READING — subkategori vertikal ───────────────────────
@@ -807,6 +1066,64 @@ padding:4px;
         </div>`);
     }
 
+    // ── SIGHTPLAY — subkategori vertikal ──────────────────────────
+    const sightplayCat = STATE.categories.find(c => c.key === 'sightplay');
+    if (sightplayCat) {
+      const spGames = STATE.gamesByCat['sightplay'] || [];
+      const spSubs  = Array.isArray(sightplayCat.subCategories) ? sightplayCat.subCategories : [];
+      if (spGames.length > 0) {
+        container.insertAdjacentHTML('beforeend', `
+          <div class="cat-header-vertical">
+            <div class="cat-header-vertical-title">${esc(sightplayCat.label)}</div>
+            <span class="cat-header-vertical-badge">${spGames.length} Lagu</span>
+          </div>`);
+
+        spSubs.forEach(sub => {
+          const subGames = spGames.filter(g => g.subCategory === sub.key);
+          const gridId   = 'grid-sightplay-' + sub.key;
+          const inner = subGames.length === 0
+            ? `<div class="subcat-section-empty">Segera hadir 🎵</div>`
+            : `<div class="row-outer">
+                 <button class="row-arrow" onclick="scrollRow('${esc(gridId)}',-1)">‹</button>
+                 <div class="row-scroll" id="${esc(gridId)}">
+                   ${subGames.map(g => buildCard(g, 'sightplay')).join('')}
+                 </div>
+                 <button class="row-arrow right" onclick="scrollRow('${esc(gridId)}',1)">›</button>
+               </div>`;
+          container.insertAdjacentHTML('beforeend', `
+            <div class="subcat-section" id="subcat-sp-${esc(sub.key)}">
+              <div class="subcat-section-header">
+                <div class="subcat-section-dot"></div>
+                <div class="subcat-section-label">${esc(sub.label)}</div>
+                <div class="subcat-section-badge">${subGames.length} lagu</div>
+              </div>
+              <div class="subcat-section-divider"></div>
+              ${inner}
+            </div>`);
+        });
+
+        const spUncat = spGames.filter(g => !g.subCategory);
+        if (spUncat.length > 0) {
+          container.insertAdjacentHTML('beforeend', `
+            <div class="subcat-section" id="subcat-sp-other">
+              <div class="subcat-section-header">
+                <div class="subcat-section-dot"></div>
+                <div class="subcat-section-label">Lainnya</div>
+                <div class="subcat-section-badge">${spUncat.length} lagu</div>
+              </div>
+              <div class="subcat-section-divider"></div>
+              <div class="row-outer">
+                <button class="row-arrow" onclick="scrollRow('grid-sightplay-other',-1)">‹</button>
+                <div class="row-scroll" id="grid-sightplay-other">
+                  ${spUncat.map(g => buildCard(g, 'sightplay')).join('')}
+                </div>
+                <button class="row-arrow right" onclick="scrollRow('grid-sightplay-other',1)">›</button>
+              </div>
+            </div>`);
+        }
+      }
+    }
+
     // Kategori lain (sight-reading, rhythm, repertoire, musicianship)
     // tidak di-render sampai siap.
 
@@ -844,20 +1161,67 @@ padding:4px;
       ${(g.tags && g.tags.length) ? '<span class="modal-tag yellow">🎵 ' + g.tags.join(' ') + '</span>' : ''}
       ${free ? '<span class="modal-tag green">🆓 Gratis</span>' : ''}
       ${g.type === 'engine' ? '<span class="modal-tag engine">⚡ Interactive</span>' : ''}
+      ${g.type === 'app'    ? '<span class="modal-tag green">🎼 Sightplay</span>' : ''}
     `;
 
-    const btn = document.getElementById('modal-btn');
-    if (ok || free) {
-      btn.className   = 'modal-btn-play';
-      btn.textContent = '▶  Main Sekarang!';
-      btn.onclick     = () => { closeModal(); playGame(g); };
+    const btn  = document.getElementById('modal-btn');
+    const grid = document.getElementById('modal-minigames-grid');
+    if ((ok || free) && g.type === 'minigames-bundle') {
+      btn.style.display  = 'none';
+      grid.style.display = '';
+      grid.innerHTML      = buildMiniGamesGrid(g);
     } else {
-      btn.className   = 'modal-btn-locked';
-      btn.textContent = '🔓  Upgrade untuk Main';
-      btn.onclick     = () => { closeModal(); goUpgrade(g.name); };
+      grid.style.display = 'none';
+      grid.innerHTML      = '';
+      btn.style.display  = '';
+      if (ok || free) {
+        btn.className   = 'modal-btn-play';
+        btn.textContent = '▶  Main Sekarang!';
+        btn.onclick     = () => { closeModal(); playGame(g); };
+      } else if (uData.role === 'guest') {
+        btn.className   = 'modal-btn-play';
+        btn.textContent = '🎉 Daftar Gratis untuk Main';
+        btn.onclick     = () => { closeModal(); showGateModal(g); };
+      } else {
+        btn.className   = 'modal-btn-locked';
+        btn.textContent = '🔓  Upgrade untuk Main';
+        btn.onclick     = () => { closeModal(); goUpgrade(g.name); };
+      }
     }
 
     document.getElementById('modal').classList.add('open');
+  };
+
+  /* ══════════════════════════════════════════════════════════
+     MINI GAMES PICKER — modal lagu dengan beberapa pilihan mini-game
+  ══════════════════════════════════════════════════════════ */
+  function buildMiniGameUrl(g, mg) {
+    const seg = mg.segment || 'seg_phrase_a';
+    return `apps/sightplay/planet.html?src=${g.songSrc}&segment=${encodeURIComponent(seg)}&stage=${encodeURIComponent(mg.key)}`;
+  }
+
+  function buildMiniGamesGrid(g) {
+    const items = Array.isArray(g.miniGames) ? g.miniGames : [];
+    if (!items.length) return '<div class="row-empty">Segera hadir 🎵</div>';
+    return '<div class="mg-picker-grid">' + items.map((mg, i) => {
+      const ready  = mg.status === 'ready';
+      const gJson  = encodeURIComponent(JSON.stringify(g));
+      const onclick = ready
+        ? `playMiniGame('${gJson}',${i})`
+        : `showToast('🚧 ${esc(mg.label)} segera hadir!')`;
+      return `<button class="mg-pick-item${ready ? '' : ' soon'}" onclick="${onclick}">
+                <span class="mg-pick-emoji">${mg.emoji || '🎮'}</span>
+                <span class="mg-pick-label">${esc(mg.label)}</span>
+                <span class="mg-pick-badge ${ready ? 'ready' : 'soon'}">${ready ? 'Main' : 'Segera Hadir'}</span>
+              </button>`;
+    }).join('') + '</div>';
+  }
+
+  window.playMiniGame = function(gJson, idx) {
+    const g  = JSON.parse(decodeURIComponent(gJson));
+    const mg = g.miniGames[idx];
+    closeModal();
+    window.location.href = buildMiniGameUrl(g, mg);
   };
 
   window.closeModal   = () => document.getElementById('modal').classList.remove('open');
@@ -877,6 +1241,8 @@ onAuthStateChanged(auth, async (user) => {
     // Tampilkan tombol Login & Daftar, sembunyikan avatar
     document.getElementById('nav-guest-btns').style.display = 'flex';
     document.getElementById('btn-avatar').style.display     = 'none';
+    // Tampilkan banner pendamping untuk guest
+    document.getElementById('companion-banner')?.classList.add('show');
   } else {
     try {
       const snap = await getDoc(doc(db, 'users', user.uid));
@@ -953,6 +1319,10 @@ onAuthStateChanged(auth, async (user) => {
 
   renderAllCategories();
 
+  // ── Banner referral + highlight game setelah render ──────────
+  if (_urlRef)  showReferralBanner(_urlRef, _urlGame);
+  if (_urlGame) requestAnimationFrame(() => highlightGame(_urlGame));
+
 });
   /* ══════════════════════════════════════════════════════════
      LOGOUT
@@ -974,7 +1344,5 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('nav').classList.toggle('solid', window.scrollY > 60);
   });
 </script>
-<script src="/config/config.js"></script> 
-<script src="game.js"></script>
 </body>
 </html>

@@ -87,48 +87,6 @@
     .btn-secondary:hover { background: #EDE8FF; border-color: var(--purple); color: var(--purple-dark); }
     .btn-secondary:active { transform: translateY(2px); box-shadow: none; }
 
-    /* ─── Role Picker ─── */
-    .role-picker { display: flex; gap: 10px; margin-bottom: 1rem; }
-    .role-pill {
-      flex: 1; padding: 12px 8px; border-radius: 16px;
-      border: 2px solid var(--border); background: #4a2d85; color: var(--text-muted);
-      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
-      cursor: pointer; text-align: center; transition: all 0.2s;
-      box-shadow: 0 3px 0 #3a2070; line-height: 1.4;
-    }
-    .role-pill:hover { border-color: var(--purple); background: #3d2485; }
-    .role-pill.active {
-      border-color: var(--purple); background: var(--purple);
-      color: #fff; box-shadow: 0 3px 0 var(--purple-dark);
-    }
-    .role-pill.active-teacher {
-      border-color: #2d6b4a; background: #1a3d2b;
-      color: #6BCB77; box-shadow: 0 3px 0 #145c3a;
-    }
-    .role-pill-icon { font-size: 22px; display: block; margin-bottom: 4px; }
-    .role-pill-sub  { font-size: 11px; font-weight: 600; opacity: 0.85; margin-top: 2px; }
-
-    /* ─── Teacher Info Banner ─── */
-    .teacher-banner {
-      background: #1a3d2b; border: 2px solid #2d6b4a; border-radius: 14px;
-      padding: 12px 14px; margin-bottom: 1rem; display: none;
-      animation: fadeSlide 0.25s ease;
-    }
-    .teacher-banner.show { display: block; }
-    @keyframes fadeSlide { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
-    .teacher-banner-title { font-size: 13px; font-weight: 800; color: #6BCB77; margin-bottom: 4px; }
-    .teacher-banner-list  { font-size: 12px; font-weight: 700; color: #4CAF59; line-height: 1.8; }
-    .teacher-banner-cta   { margin-top: 10px; }
-    .btn-daftar-guru {
-      display: block; width: 100%; padding: 10px; border-radius: 12px;
-      background: #6BCB77; border: 2px solid #4CAF59; color: #0a2e14;
-      font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 900;
-      cursor: pointer; text-align: center; box-shadow: 0 3px 0 #4CAF59;
-      transition: transform 0.1s, box-shadow 0.1s; text-decoration: none;
-    }
-    .btn-daftar-guru:hover  { background: #7ad480; }
-    .btn-daftar-guru:active { transform: translateY(2px); box-shadow: none; }
-
     /* ─── Login Context Banner ─── */
     .login-context { border-radius: 14px; padding: 12px 16px; margin-bottom: 1rem; display: none; }
     .login-context.show { display: block; }
@@ -269,35 +227,7 @@
       </svg>
     </div>
     <div class="logo-title">MyKey Music Labs</div>
-    <div class="logo-sub" id="logo-sub">Kamu siapa hari ini?</div>
-  </div>
-
-  <!-- Role Picker -->
-  <div class="role-picker">
-    <button class="role-pill active" id="pill-student" onclick="selectRole('student')">
-      <span class="role-pill-icon">🎹</span>
-      Murid
-      <div class="role-pill-sub">Latihan piano</div>
-    </button>
-    <button class="role-pill" id="pill-teacher" onclick="selectRole('teacher')">
-      <span class="role-pill-icon">👩‍🏫</span>
-      Guru / Ortu
-      <div class="role-pill-sub">Pantau progress</div>
-    </button>
-  </div>
-
-  <!-- Teacher Info Banner -->
-  <div class="teacher-banner" id="teacher-banner">
-    <div class="teacher-banner-title">👩‍🏫 Untuk Guru &amp; Orang Tua</div>
-    <div class="teacher-banner-list">
-      ✓ Pantau progress belajar murid<br>
-      ✓ Lihat skor &amp; riwayat game<br>
-      ✓ Bagikan link undangan ke murid<br>
-      ✓ Notifikasi aktivitas belajar
-    </div>
-    <div class="teacher-banner-cta">
-      <a class="btn-daftar-guru" href="register.html?role=teacher">Daftar sebagai Guru / Orang Tua →</a>
-    </div>
+    <div class="logo-sub" id="logo-sub">Belajar piano jadi menyenangkan 🎹</div>
   </div>
 
   <!-- ✅ Bug 2 Fix: Banner dari URL ?msg= -->
@@ -347,6 +277,9 @@
     <div class="footer-note">
       Belum punya akun? <a href="register.html">Daftar gratis di sini</a>
     </div>
+    <div class="footer-note" style="margin-top:0.4rem;">
+      Guru / Orang Tua? <a href="companion.html">Pelajari Akun Pendamping →</a>
+    </div>
   </div>
 </div>
 
@@ -378,9 +311,10 @@
   let currentRole = 'student';
 
   // ─── Bug 2 Fix: Baca ?msg= dari URL ─────────────────────────────
-  const urlParams = new URLSearchParams(window.location.search);
-  const urlMsg    = urlParams.get('msg');
-  const banner    = document.getElementById('url-banner');
+  const urlParams    = new URLSearchParams(window.location.search);
+  const urlMsg       = urlParams.get('msg');
+  const urlRedirect  = urlParams.get('redirect') || ''; // e.g. "konfirmasi.html?plan=weekly1"
+  const banner       = document.getElementById('url-banner');
 
   if (urlMsg === 'rejected') {
     banner.className  = 'url-banner show rejected';
@@ -404,6 +338,7 @@
       if (data.role === 'teacher' && data.isApproved === 'rejected') return;
       if (data.role === 'admin')        window.location.href = 'admin.html';
       else if (data.role === 'teacher') window.location.href = 'teacher.html';
+      else if (urlRedirect)             window.location.href = urlRedirect;
       else                              window.location.href = 'games.html';
     } catch(e) { console.error(e); }
   });
@@ -421,10 +356,6 @@
     if (!snap.exists()) {
       // User baru via Google — buat dokumen dengan semua field wajib
       // termasuk isApproved (wajib per firestore.rules)
-      const referralCode = currentRole === 'teacher'
-        ? 'GURU-' + (user.displayName||'X').replace(/\s/g,'').substring(0,4).toUpperCase() + Math.random().toString(36).substring(2,6).toUpperCase()
-        : null;
-
       await setDoc(ref, {
         uid:              user.uid,
         name:             user.displayName || '',
@@ -438,20 +369,14 @@
         unlockedGames:    [],
         language:         'id',
         createdAt:        new Date().toISOString(),
+        // ✅ Bug 1 Fix: isApproved wajib ada sesuai firestore.rules
         isApproved:       currentRole === 'teacher' ? false : true,
+        // Field khusus guru
         ...(currentRole === 'teacher' && {
-          referralCode,
-          totalReward: 0,
+          referralCode: 'GURU-' + (user.displayName||'X').replace(/\s/g,'').substring(0,4).toUpperCase() + Math.random().toString(36).substring(2,6).toUpperCase(),
+          totalReward:  0,
         }),
       });
-
-      // Simpan lookup referralCode → teacherId di collection terpisah (aman, public readable)
-      if (referralCode) {
-        await setDoc(doc(db, 'referralCodes', referralCode), {
-          teacherId: user.uid,
-          createdAt: new Date().toISOString(),
-        });
-      }
     }
 
     const data = snap.exists() ? snap.data() : { role: currentRole };
@@ -464,36 +389,12 @@
 
     if (data.role === 'admin')        window.location.href = 'admin.html';
     else if (data.role === 'teacher') window.location.href = 'teacher.html';
+    else if (urlRedirect)             window.location.href = urlRedirect;
     else                              window.location.href = 'games.html';
   }
 
-  // ─── Role Picker ─────────────────────────────────────────────────
-  window.selectRole = function(role) {
-    currentRole = role;
-    const pillStudent = document.getElementById('pill-student');
-    const pillTeacher = document.getElementById('pill-teacher');
-    const banner      = document.getElementById('teacher-banner');
-    const submitBtn   = document.getElementById('submit-btn');
-    const logoSub     = document.getElementById('logo-sub');
-
-    if (role === 'teacher') {
-      pillStudent.className = 'role-pill';
-      pillTeacher.className = 'role-pill active-teacher';
-      banner.classList.add('show');
-      submitBtn.textContent = 'Masuk sebagai Guru / Ortu';
-      logoSub.textContent   = 'Dashboard guru & orang tua 👩‍🏫';
-    } else {
-      pillStudent.className = 'role-pill active';
-      pillTeacher.className = 'role-pill';
-      banner.classList.remove('show');
-      submitBtn.textContent = 'Masuk & Main Sekarang!';
-      logoSub.textContent   = 'Kamu siapa hari ini?';
-    }
-  };
-
   window.goRegister = function() {
-    const ctx = Object.values(contexts).find(c => c.role === currentRole && c.showRegister);
-    window.location.href = (ctx && ctx.redirect) ? ctx.redirect : 'register.html';
+    window.location.href = 'register.html';
   };
 
   // ─── Login Google ─────────────────────────────────────────────────

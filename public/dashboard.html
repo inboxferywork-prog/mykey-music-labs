@@ -249,6 +249,41 @@
     .btn-share-link { background:#EDE8FF; color:var(--purple-dark); border-color:#D4CCFF; }
     .btn-share-link:hover { background:#E0D8FF; }
 
+    /* ─── Progress Section ─── */
+    .progress-empty {
+      text-align: center; padding: 28px 16px;
+      color: var(--text-muted); font-size: 13px; font-weight: 600; line-height: 1.6;
+    }
+    .progress-empty span { font-size: 36px; display: block; margin-bottom: 8px; opacity: 0.5; }
+
+    .progress-game-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--bg-page); border: 2px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .pgr-icon { font-size: 26px; flex-shrink: 0; }
+    .pgr-info { flex: 1; min-width: 0; }
+    .pgr-name { font-size: 14px; font-weight: 800; color: var(--text);
+                white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pgr-meta { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-top: 2px; }
+    .pgr-right { text-align: right; flex-shrink: 0; }
+    .pgr-stars { font-size: 15px; line-height: 1; }
+    .pgr-sessions { font-size: 11px; font-weight: 700; color: var(--text-muted); margin-top: 3px; }
+
+    .weakness-wrap { margin-top: 14px; padding-top: 14px; border-top: 2px dashed var(--border); }
+    .weakness-title { font-size: 12px; font-weight: 800; color: var(--text-muted);
+                      text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px; }
+    .weakness-row {
+      display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+    }
+    .weakness-note { font-size: 13px; font-weight: 800; color: var(--text); min-width: 36px; }
+    .weakness-clef { font-size: 10px; font-weight: 700; color: var(--text-muted); min-width: 42px; }
+    .weakness-bar-wrap { flex: 1; background: var(--border); border-radius: 4px; height: 10px; overflow: hidden; }
+    .weakness-bar { height: 100%; border-radius: 4px;
+                    background: linear-gradient(90deg, var(--purple), var(--purple-dark)); }
+    .weakness-count { font-size: 12px; font-weight: 800; color: var(--purple-dark); min-width: 28px; text-align: right; }
+
     /* ─── Guru Card ─── */
     .card-guru {
       background: var(--bg-card);
@@ -380,6 +415,14 @@
     </div>
   </div>
 
+  <!-- PROGRESS -->
+  <div class="card" id="card-progress">
+    <h2>📊 Progress Latihanku</h2>
+    <div id="progress-list">
+      <div class="progress-empty"><span>🎹</span>Belum ada latihan yang tersimpan.<br>Main game sampai selesai, lalu buka Laporan!</div>
+    </div>
+  </div>
+
   <!-- GURU -->
   <div class="card card-guru">
     <h2>Referensi Guru / Pengajar</h2>
@@ -417,7 +460,7 @@
 <script type="module">
   import { auth, db } from './firebase-config.js';
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { doc, getDoc, updateDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   // ─── Toast helper ────────────────────────────────────────────────
   let toastTimer;
@@ -481,6 +524,70 @@
     }
   }
 
+  // ─── Load & render progress murid ───────────────────────────────
+  async function loadProgress(uid) {
+    const listEl = document.getElementById('progress-list');
+    try {
+      const snap = await getDocs(collection(db, 'progress', uid, 'games'));
+      if (snap.empty) return; // biarkan empty state
+
+      const games = snap.docs.map(d => d.data());
+      games.sort((a, b) => (b.lastPlayed || '').localeCompare(a.lastPlayed || ''));
+
+      listEl.innerHTML = games.map(g => {
+        const stars    = '⭐'.repeat(g.bestStars || 0) + '☆'.repeat(3 - (g.bestStars || 0));
+        const sessions = g.totalSessions || 1;
+        const lastPlay = g.lastPlayed
+          ? new Date(g.lastPlayed).toLocaleDateString('id-ID', { day:'numeric', month:'short', year:'numeric' })
+          : '—';
+
+        // Weakness bars — ambil top 3 note yang paling sering retry
+        const weakness = g.noteWeakness || {};
+        const topNotes = Object.entries(weakness)
+          .filter(([,v]) => v > 0)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3);
+        const maxCount = topNotes.length > 0 ? topNotes[0][1] : 1;
+
+        const weaknessHTML = topNotes.length > 0 ? `
+          <div class="weakness-wrap">
+            <div class="weakness-title">🔄 Perlu latihan lebih:</div>
+            ${topNotes.map(([key, count]) => {
+              const [note, clef] = key.split('_');
+              const label = note.charAt(0).toUpperCase() + note.slice(1);
+              const clefLabel = clef === 'F' ? 'Kunci F' : 'Kunci G';
+              const pct = Math.round(count / maxCount * 100);
+              return `<div class="weakness-row">
+                <span class="weakness-note">${label}</span>
+                <span class="weakness-clef">${clefLabel}</span>
+                <div class="weakness-bar-wrap">
+                  <div class="weakness-bar" style="width:${pct}%"></div>
+                </div>
+                <span class="weakness-count">${count}x</span>
+              </div>`;
+            }).join('')}
+          </div>` : '';
+
+        return `
+          <div class="progress-game-row">
+            <div class="pgr-icon">🎹</div>
+            <div class="pgr-info">
+              <div class="pgr-name">${g.gameId || '—'}</div>
+              <div class="pgr-meta">${sessions}x sesi &nbsp;·&nbsp; Terakhir: ${lastPlay}</div>
+              ${weaknessHTML}
+            </div>
+            <div class="pgr-right">
+              <div class="pgr-stars">${stars}</div>
+              <div class="pgr-sessions">${sessions}x</div>
+            </div>
+          </div>`;
+      }).join('');
+
+    } catch (e) {
+      console.warn('[dashboard] Gagal load progress:', e);
+    }
+  }
+
   // ─── Update teacher info ──────────────────────────────────────────
   async function renderTeacher(teacherId) {
     const el = document.getElementById('teacher-info');
@@ -524,6 +631,9 @@
 
     // Guru
     if (userData.teacherId) await renderTeacher(userData.teacherId);
+
+    // Progress
+    loadProgress(user.uid);
 
     // ─── Upgrade offer: tampilkan ke student yang belum dismiss ────
     const dismissed = localStorage.getItem('upgradeOfferDismissed');

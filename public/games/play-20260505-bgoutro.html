@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a4f8a">
+<title id="pageTitle">MyKey — Loading...</title>
+
+<!--
+  ══════════════════════════════════════════════════════════════════
+  play.html — Universal host untuk game engine modular
+  ══════════════════════════════════════════════════════════════════
+  URL: games/play.html?game=lobby-hotel
+
+  Flow:
+    1. Validasi gameId dari URL param
+    2. Whitelist VALID_GAMES
+    3. Firebase Auth check (redirect ke index.html jika belum login)
+    4. Cek akses game dari Firestore (tier / unlockedGames)
+    5. Load game .js           → set window.GAME_CONFIG
+    6. Load theme .js (opsional) → set window.GAME_THEME atau GAME_CONFIG.themeColors
+    7. Load 13 modul engine/ berurutan → _entry.js boot otomatis
+    8. Sisipkan tombol ← Explore Games ke splash/start/score screen
+    9. ✨ AUDIO SYSTEM v1 — bg music MP3 per game (hybrid fallback)
+
+  File ini DAN folder engine/ TIDAK perlu diedit saat tambah game baru.
+  Cukup:
+    1. Tambah file di games/js/ (set window.GAME_CONFIG)
+    2. Tambah entry di games.json
+    (Opsional) Tambah file di themes/ (set window.GAME_THEME)
+    (Opsional) Tambah folder audio/games/[id]/ dengan bg-intro.mp3 & bg-outro.mp3
+  ══════════════════════════════════════════════════════════════════
+-->
+
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  /* ══ Loading & Error state — style minimal, terpisah dari engine CSS ══ */
+  #play-loading {
+    position: fixed; inset: 0;
+    background: #0a4f8a;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px; z-index: 99999;
+    font-family: 'Fredoka One', cursive;
+    color: #fff;
+  }
+  #play-loading .pl-emoji { font-size: 56px; animation: plPulse 1.2s ease-in-out infinite; }
+  #play-loading .pl-text  { font-size: 22px; opacity: 0.9; }
+  #play-loading .pl-sub   { font-size: 14px; opacity: 0.55; font-family: 'Nunito', sans-serif; }
+  @keyframes plPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+
+  #play-error {
+    position: fixed; inset: 0;
+    background: #1a0a0a;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; z-index: 99999;
+    font-family: 'Nunito', sans-serif; color: #fff; padding: 32px;
+    text-align: center;
+  }
+  #play-error .pe-icon  { font-size: 52px; }
+  #play-error .pe-title { font-family: 'Fredoka One', cursive; font-size: 24px; }
+  #play-error .pe-msg   { font-size: 14px; color: rgba(255,255,255,0.6); max-width: 320px; line-height: 1.6; }
+  #play-error .pe-back  {
+    margin-top: 8px; padding: 12px 28px; border-radius: 50px;
+    background: #fff; color: #0a0a0f; font-family: 'Fredoka One', cursive;
+    font-size: 16px; border: none; cursor: pointer;
+  }
+  #play-error .pe-back:hover { background: rgba(255,255,255,0.88); }
+
+  /* ══ Tombol ← Explore Games ══ */
+  .back-to-games-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 50px;
+    background: rgba(255,255,255,0.92);
+    color: #0a4f8a;
+    font-family: 'Fredoka One', cursive; font-size: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    cursor: pointer; text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .back-to-games-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+  }
+  .back-to-games-btn:active { transform: translateY(1px); }
+  .btg-arrow { font-size: 16px; line-height: 1; }
+
+  /* ══ Modal Traktir (Guest) ══ */
+  #traktir-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.82);
+    z-index: 99998;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(6px);
+    font-family: 'Nunito', sans-serif;
+  }
+  #traktir-modal-overlay.open { display: flex; animation: tmFadeIn 0.25s ease; }
+  @keyframes tmFadeIn { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:scale(1); } }
+
+  #traktir-modal {
+    background: #1c1c2e;
+    border: 1px solid rgba(255,217,61,0.25);
+    border-radius: 20px;
+    padding: 32px 28px 28px;
+    max-width: 380px; width: 100%;
+    text-align: center;
+    position: relative;
+  }
+  .tm-emoji  { font-size: 52px; margin-bottom: 12px; }
+  .tm-title  { font-family: 'Fredoka One', cursive; font-size: 22px; color: #fff; margin-bottom: 8px; }
+  .tm-desc   { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.65); line-height: 1.65; margin-bottom: 6px; }
+  .tm-price  { font-family: 'Fredoka One', cursive; font-size: 28px; color: #FFD93D; margin: 12px 0 4px; }
+  .tm-period { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.4); margin-bottom: 24px; }
+  .tm-btn-primary {
+    display: block; width: 100%;
+    padding: 14px; border-radius: 12px; border: none;
+    background: #FFD93D; color: #5C4400;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900;
+    cursor: pointer; margin-bottom: 10px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .tm-btn-primary:hover { background: #FFE55A; transform: scale(1.02); }
+  .tm-btn-secondary {
+    display: block; width: 100%;
+    padding: 11px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: transparent; color: rgba(255,255,255,0.55);
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tm-btn-secondary:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+  /* ══ Banner Nudge Upsell (icecream member) ══ */
+  #upsell-banner {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 99997;
+    background: linear-gradient(135deg, #1c1c2e 0%, #2a1f4e 100%);
+    border-top: 1px solid rgba(127,119,221,0.3);
+    padding: 14px 20px;
+    display: none; align-items: center; justify-content: space-between; gap: 12px;
+    font-family: 'Nunito', sans-serif;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.4);
+  }
+  #upsell-banner.show { display: flex; animation: ubSlideUp 0.3s ease; }
+  @keyframes ubSlideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .ub-left   { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+  .ub-emoji  { font-size: 24px; flex-shrink: 0; }
+  .ub-text   { min-width: 0; }
+  .ub-title  { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 2px; }
+  .ub-sub    { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ub-btn {
+    padding: 9px 18px; border-radius: 50px; border: none;
+    background: #7F77DD; color: #fff;
+    font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+    cursor: pointer; flex-shrink: 0;
+    transition: background 0.2s;
+  }
+  .ub-btn:hover { background: #6E66CC; }
+  .ub-close {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: rgba(255,255,255,0.07); border: none;
+    color: rgba(255,255,255,0.4); font-size: 14px;
+    cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .ub-close:hover { background: rgba(255,255,255,0.14); color: #fff; }
+
+  /* Wrapper posisi tombol di tiap screen */
+  #splash-back-wrap {
+    position: fixed; top: clamp(12px, 3vw, 20px); left: clamp(12px, 3vw, 20px);
+    z-index: 110;
+  }
+  #start-back-wrap {
+    position: absolute; top: 12px; left: 12px;
+    z-index: 10;
+  }
+  #score-back-wrap {
+    margin-top: 12px; display: flex; justify-content: center;
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ Loading screen ══ -->
+<div id="play-loading">
+  <div class="pl-emoji">🎵</div>
+  <div class="pl-text">Memuat game...</div>
+  <div class="pl-sub" id="pl-sub">Menyiapkan engine</div>
+</div>
+
+<!-- ══ Error screen ══ -->
+<div id="play-error">
+  <div class="pe-icon">😢</div>
+  <div class="pe-title" id="pe-title">Terjadi kesalahan</div>
+  <div class="pe-msg" id="pe-msg">Coba refresh halaman ini.</div>
+  <button class="pe-back" onclick="window.location.href='../games.html'">← Kembali ke Games</button>
+</div>
+
+<!-- ══ Modal Traktir (Guest) ══ -->
+<div id="traktir-modal-overlay">
+  <div id="traktir-modal">
+    <div class="tm-emoji">🍦</div>
+    <div class="tm-title">Suka gamenya?</div>
+    <div class="tm-desc">Traktir es krim buat developer-nya dan buka akses <strong>semua game</strong> MyKey selama 3 hari!</div>
+    <div class="tm-price">Rp 19.900</div>
+    <div class="tm-period">akses semua game · 3 hari</div>
+    <button class="tm-btn-primary" onclick="traktirAmbil()">🍦 Ambil Sekarang</button>
+    <button class="tm-btn-secondary" onclick="traktirNanti()">Nanti Dulu — Lanjut Main</button>
+  </div>
+</div>
+
+<!-- ══ Banner Nudge Upsell (icecream member) ══ -->
+<div id="upsell-banner">
+  <div class="ub-left">
+    <span class="ub-emoji">⭐</span>
+    <div class="ub-text">
+      <div class="ub-title" id="ub-title">Upgrade ke Membership Penuh</div>
+      <div class="ub-sub" id="ub-sub">Buka akses semua game tanpa batas waktu</div>
+    </div>
+  </div>
+  <button class="ub-btn" onclick="window.location.href='../paket.html'">Lihat Paket</button>
+  <button class="ub-close" onclick="document.getElementById('upsell-banner').classList.remove('show')">✕</button>
+</div>
+
+<!--
+  ══ TIDAK ADA HTML ENGINE DI SINI ══
+  Splash, start, teach, game, score, modal, spotlight, piano, dll —
+  SEMUA di-inject oleh engine/04-dom.js via MKE.injectDOM()
+-->
+
+<script type="module">
+  import { onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { doc, getDoc, setDoc, updateDoc, increment }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── Helpers ───────────────────────────────────────────────────
+  const params = new URLSearchParams(window.location.search);
+  const gameId = params.get('game');
+
+  function setLoadingText(msg) {
+    const el = document.getElementById('pl-sub');
+    if (el) el.textContent = msg;
+  }
+
+  function showError(title, msg) {
+    document.getElementById('play-loading').style.display = 'none';
+    const err = document.getElementById('play-error');
+    err.style.display = 'flex';
+    document.getElementById('pe-title').textContent = title;
+    document.getElementById('pe-msg').textContent   = msg;
+  }
+
+  function loadScript(url) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('Gagal load: ' + url));
+      document.head.appendChild(s);
+    });
+  }
+
+  function loadScriptOptional(url) {
+    return new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = url;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+    });
+  }
+
+  // ── 1. Validasi gameId ─────────────────────────────────────────
+  if (!gameId) {
+    showError('Game tidak ditemukan', 'URL tidak memiliki parameter game. Coba pilih game dari halaman Games.');
+    throw new Error('No gameId');
+  }
+
+  if (!/^[a-z0-9-]+$/.test(gameId)) {
+    showError('Game tidak valid', `ID game "${gameId}" mengandung karakter tidak valid.`);
+    throw new Error('Invalid gameId format: ' + gameId);
+  }
+
+  // ── 3. Firebase init ───────────────────────────────────────────
+  setLoadingText('Menghubungkan...');
+  const { auth, db } = await (async () => {
+    const m = await import('../firebase-config.js');
+    return { auth: m.auth, db: m.db };
+  })();
+
+  // ── 4. Auth + akses check ──────────────────────────────────────
+  let bootStarted = false;
+
+  onAuthStateChanged(auth, async (user) => {
+    if (bootStarted) return;
+    bootStarted = true;
+
+    try {
+      setLoadingText('Memeriksa akses...');
+
+      const gRes  = await fetch('../games.json');
+      const gData = await gRes.json();
+
+      const catKeys = Array.isArray(gData._categories) && gData._categories.length > 0
+        ? gData._categories.filter(c => c && typeof c.key === 'string').map(c => c.key)
+        : ['notasi', 'interval', 'rhythm'];
+      const allGames = catKeys.flatMap(k => Array.isArray(gData[k]) ? gData[k] : []);
+
+      const gameMeta   = allGames.find(g => g.id === gameId);
+
+      if (!gameMeta) {
+        showError(
+          'Game tidak tersedia',
+          `Game "${gameId}" tidak ditemukan di daftar game. Pastikan sudah ditambahkan di games.json.`
+        );
+        return;
+      }
+
+      if (gameMeta.image) {
+        window.GAME_CONFIG = window.GAME_CONFIG || {};
+        window.GAME_CONFIG.mascot = gameMeta.image;
+      }
+      const isFreeGame = gameMeta.access === 'free';
+
+      // ── Guest mode (belum login) ──────────────────────────────
+      if (!user) {
+        if (!isFreeGame) {
+          showError(
+            '🔑 Login Dibutuhkan',
+            `"${gameMeta.name}" hanya bisa dimainkan setelah login. Kamu akan diarahkan ke halaman login.`
+          );
+          setTimeout(() => { window.location.href = '../login.html'; }, 2200);
+          return;
+        }
+
+        const SESSION_KEY = 'mykey_guest_played';
+        const playedId    = sessionStorage.getItem(SESSION_KEY);
+
+        if (!playedId || playedId === gameId) {
+          sessionStorage.setItem(SESSION_KEY, gameId);
+          await bootGame();
+        } else {
+          document.getElementById('play-loading').style.display = 'none';
+          showTraktirModal(() => {
+            sessionStorage.setItem(SESSION_KEY, gameId);
+            document.getElementById('play-loading').style.display = 'flex';
+            bootGame();
+          });
+        }
+        return;
+      }
+
+      // ── Logged-in: cek user data + tier ───────────────────────
+      const snap = await getDoc(doc(db, 'users', user.uid));
+      if (!snap.exists()) {
+        window.location.href = '../login.html';
+        return;
+      }
+
+      const uData = snap.data();
+
+      if (gameMeta.access !== 'free') {
+        const tier     = uData.membershipTier || 'free';
+        const unlocked = uData.unlockedGames  || [];
+
+        const expiry    = uData.membershipExpiry ? new Date(uData.membershipExpiry).getTime() : null;
+        const isExpired = !expiry || expiry < Date.now();
+
+        const FULL_ACCESS_TIERS = ['monthly', 'weekly1', 'weekly2', 'icecream'];
+        const hasAccess = FULL_ACCESS_TIERS.includes(tier) && !isExpired;
+
+        if (!hasAccess) {
+          showError(
+            '🔒 Game Premium',
+            `"${gameMeta.name}" membutuhkan upgrade. Kamu akan diarahkan ke halaman paket.`
+          );
+          setTimeout(() => { window.location.href = '../paket.html'; }, 2200);
+          return;
+        }
+      }
+
+      showUpsellBannerIfNeeded(uData);
+
+      _currentUser   = user;
+      _progressSaved = false;
+
+      // Catat lastGame + lastActive saat game dibuka (meski belum selesai)
+      try {
+        await updateDoc(doc(db, 'users', user.uid), {
+          lastGame:   gameId,
+          lastActive: new Date().toISOString(),
+        });
+      } catch (e) {
+        console.warn('[play.html] Gagal catat lastActive:', e.message);
+      }
+
+      await bootGame();
+
+    } catch (err) {
+      console.error('[play.html] Error:', err);
+      showError('Terjadi kesalahan', err.message || 'Coba refresh halaman ini.');
+    }
+  });
+
+  // ── Modal Traktir ──────────────────────────────────────────────
+  function showTraktirModal(onNanti) {
+    const overlay = document.getElementById('traktir-modal-overlay');
+    overlay.classList.add('open');
+
+    window.traktirAmbil = function() {
+      overlay.classList.remove('open');
+      window.location.href = '../paket.html';
+    };
+
+    window.traktirNanti = function() {
+      overlay.classList.remove('open');
+      if (typeof onNanti === 'function') onNanti();
+    };
+  }
+
+  // ── Nudge Upsell Banner ────────────────────────────────────────
+  function showUpsellBannerIfNeeded(uData) {
+    const tier   = uData.membershipTier || 'free';
+    const expiry = uData.membershipExpiry || null;
+
+    const TIMED_TIERS = ['monthly', 'weekly1', 'weekly2', 'icecream'];
+    if (!TIMED_TIERS.includes(tier) || !expiry) return;
+
+    const now        = Date.now();
+    const expiryTime = new Date(expiry).getTime();
+    const msPerDay   = 24 * 60 * 60 * 1000;
+
+    const isExpiringSoon = expiryTime > now && (expiryTime - now) < msPerDay;
+    const isExpired      = expiryTime <= now;
+
+    if (!isExpiringSoon && !isExpired) return;
+
+    const TIER_LABEL = {
+      icecream : 'Paket Traktir',
+      weekly1  : 'Paket Weekly',
+      weekly2  : 'Paket Weekly',
+      monthly  : 'Paket Monthly',
+    };
+    const label = TIER_LABEL[tier] || 'Paketmu';
+
+    const banner  = document.getElementById('upsell-banner');
+    const titleEl = document.getElementById('ub-title');
+    const subEl   = document.getElementById('ub-sub');
+
+    if (isExpiringSoon) {
+      const jamSisa = Math.ceil((expiryTime - now) / (60 * 60 * 1000));
+      titleEl.textContent = `⏰ ${label} hampir habis!`;
+      subEl.textContent   = `Sisa ${jamSisa} jam — perpanjang sekarang biar tidak terputus`;
+    } else {
+      titleEl.textContent = `🔒 ${label} sudah berakhir`;
+      subEl.textContent   = 'Perpanjang atau upgrade untuk akses semua game kembali';
+    }
+
+    banner.classList.add('show');
+  }
+
+  // ── Simpan referensi user untuk dipakai saveProgress ──────────
+  let _currentUser = null;
+  let _progressSaved = false;
+
+  // ── Save progress ke Firestore ─────────────────────────────────
+  async function saveProgress() {
+    if (!_currentUser || _progressSaved) return;
+    _progressSaved = true;
+
+    try {
+      const stats = window.sessionStats;
+      const level = window.currentLevel || 1;
+
+      // Kumpulkan data dari semua level yang sudah dimainkan
+      let bestStars = 0, totalFirstTry = 0, totalQuestions = 0;
+      for (let lv = 1; lv <= 3; lv++) {
+        const ld = stats && stats.levelData && stats.levelData[lv];
+        if (!ld) continue;
+        bestStars      = Math.max(bestStars, ld.rewards || 0);
+        totalFirstTry += ld.firstTryCorrect || 0;
+        totalQuestions += ld.totalQuestions || 0;
+      }
+
+      const now         = new Date().toISOString();
+      const uid         = _currentUser.uid;
+      const progressRef = doc(db, 'progress', uid, 'games', gameId);
+      const userRef     = doc(db, 'users', uid);
+
+      // Baca bestStars lama supaya tidak turun
+      const snap   = await getDoc(progressRef);
+      const old    = snap.exists() ? snap.data() : {};
+      const newBest = Math.max(bestStars, old.bestStars || 0);
+
+      await setDoc(progressRef, {
+        gameId,
+        lastPlayed:      now,
+        totalSessions:   increment(1),
+        bestStars:       newBest,
+        lastLevel:       level,
+        firstTryCorrect: totalFirstTry,
+        totalQuestions,
+      }, { merge: true });
+
+      await updateDoc(userRef, {
+        lastGame:   gameId,
+        lastActive: now,
+      });
+
+      console.log('[progress] Tersimpan:', gameId, '⭐', newBest);
+    } catch (e) {
+      console.warn('[progress] Gagal simpan:', e.message);
+    }
+  }
+
+  // ── Boot game ──────────────────────────────────────────────────
+  async function bootGame() {
+    setLoadingText('Memuat game...');
+    try {
+      await loadScript(`js/${gameId}.js`);
+    } catch (err) {
+      showError('Error', 'File game tidak ditemukan: ' + gameId + '.js');
+      return;
+    }
+
+    if (!window.GAME_CONFIG) {
+      showError('Error', 'File game tidak valid — GAME_CONFIG tidak ditemukan.');
+      return;
+    }
+
+    document.title = (window.GAME_CONFIG.title || gameId) + ' — MyKey';
+
+    const themeName = window.GAME_CONFIG.theme;
+    if (themeName) {
+      setLoadingText('Memuat tema ' + themeName + '...');
+      const ok = await loadScriptOptional(`../themes/${themeName}.js`);
+      if (!ok) {
+        console.warn(`[play.html] Theme file "themes/${themeName}.js" tidak ditemukan, fallback ke builtin/auto-generate.`);
+      }
+    }
+
+    if (window.GAME_THEME && window.GAME_CONFIG) {
+      const T = window.GAME_THEME, C = window.GAME_CONFIG;
+      if (T.colors && !C.themeColors) C.themeColors = T.colors;
+      if (T.deco   && !C.themeDeco)   C.themeDeco   = T.deco;
+      if (T.mascot && !C.mascot)      C.mascot      = T.mascot;
+    }
+
+    setLoadingText('Memuat engine...');
+    const ENGINE_MODULES = [
+      '../engine/00-core.js',
+      '../engine/01-audio.js',
+      '../engine/02-sequence.js',
+      '../engine/03-theme.js',
+      '../engine/04-dom.js',
+      '../engine/05-staff.js',
+      '../engine/06-piano.js',
+      '../engine/07-spotlight.js',
+      '../engine/08-teach.js',
+      '../engine/09-game.js',
+      '../engine/10-score.js',
+      '../engine/11-cert-report.js',
+      '../engine/_entry.js',
+    ];
+
+    try {
+      for (const url of ENGINE_MODULES) {
+        await loadScript(url);
+      }
+    } catch (err) {
+      showError('Error engine', err.message);
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      injectBackButtons();
+      initAudioSystem();   // ✨ Audio system aktif setelah engine + back buttons siap
+      document.getElementById('play-loading').style.display = 'none';
+    });
+  }
+
+  // ── Helper: sisipkan tombol "← Explore Games" ────────────────
+  function injectBackButtons() {
+    const btnHTML = `
+      <a class="back-to-games-btn" href="../games.html">
+        <span class="btg-arrow">←</span>
+        <span class="btg-label">Explore Games</span>
+      </a>`;
+
+    const splash = document.getElementById('splashScreen');
+    if (splash && !document.getElementById('splash-back-wrap')) {
+      const wrap = document.createElement('div');
+      wrap.id = 'splash-back-wrap';
+      wrap.innerHTML = btnHTML;
+      splash.appendChild(wrap);
+    }
+
+    const start = document.getElementById('startScreen');
+    if (start && !document.getElementById('start-back-wrap')) {
+      if (getComputedStyle(start).position === 'static') {
+        start.style.position = 'relative';
+      }
+      const wrap = document.createElement('div');
+      wrap.id = 'start-back-wrap';
+      wrap.innerHTML = btnHTML;
+      start.appendChild(wrap);
+    }
+
+    const score = document.getElementById('scoreScreen');
+    if (score && !document.getElementById('score-back-wrap')) {
+      const card = score.querySelector('.score-card') || score;
+      const wrap = document.createElement('div');
+      wrap.id = 'score-back-wrap';
+      wrap.innerHTML = btnHTML;
+      card.appendChild(wrap);
+    }
+  }
+
+  /*
+    ══════════════════════════════════════════════════════════════════
+    AUDIO SYSTEM v1 — BG Music MP3 per game (hybrid fallback)
+    ══════════════════════════════════════════════════════════════════
+    Strategi:
+      - Default: coba load audio/games/[id]/bg-intro.mp3 dan bg-outro.mp3
+      - Jika game-config menulis audio: 'engine' → biarkan engine bg music
+      - Jika MP3 file tidak ada (404) → fallback otomatis ke engine bg music
+
+    Cara kerja saat MP3 ada:
+      1. Disable engine bg music (override MKE.startBgMusic jadi no-op)
+      2. Tap pertama user → play bg-intro (autoplay policy aman)
+      3. Body class 'game-active' aktif → stop bg music (saat level mulai)
+      4. scoreScreen visible → play bg-outro
+
+    Cara tambah bg music ke game:
+      1. Buat folder: audio/games/[gameId]/
+      2. Taruh: bg-intro.mp3 dan bg-outro.mp3
+      3. Refresh — otomatis kepake, tidak perlu edit apa-apa
+
+    Cara skip MP3 (game lama, no console error 404):
+      Tambah di GAME_CONFIG: audio: 'engine'
+    ══════════════════════════════════════════════════════════════════
+  */
+  function initAudioSystem() {
+  // 🔒 Guard: hanya jalan di play.html
+  if (!location.pathname.includes('play.html')) {
+    console.log('[audio] skip init — bukan play.html');
+    return;
+  }
+
+  const audioMode = (window.GAME_CONFIG && window.GAME_CONFIG.audio) || 'auto';
+
+  if (audioMode === 'engine') {
+    console.log('[audio] mode=engine — pakai engine bg music');
+    return;
+  }
+
+  const AUDIO_BASE = `../audio/games/${gameId}/`;
+
+  // 🌐 Simpan global supaya bisa di-cleanup
+  window._bgIntro = new Audio(AUDIO_BASE + 'bg-intro.mp3');
+  window._bgOutro = new Audio(AUDIO_BASE + 'bg-outro.mp3');
+
+  const _bgIntro = window._bgIntro;
+  const _bgOutro = window._bgOutro;
+
+  [_bgIntro, _bgOutro].forEach(a => {
+    a.loop = true;
+    a.volume = 0.5;
+    a.preload = 'auto';
+    a.load();
+  });
+
+  let _mp3Available = true;
+
+  function onAudioError() {
+    _mp3Available = false;
+    console.log('[audio] MP3 tidak ditemukan, fallback ke engine');
+
+    if (window.MKE && window._origStartBgMusic) {
+      window.MKE.startBgMusic = window._origStartBgMusic;
+    }
+  }
+
+  _bgIntro.addEventListener('error', onAudioError);
+  _bgOutro.addEventListener('error', onAudioError);
+
+  // 🔇 Disable engine bg music
+  if (window.MKE) {
+    window._origStartBgMusic = window.MKE.startBgMusic;
+    window.MKE.startBgMusic = function() {};
+  }
+
+  function stopEngineBg() {
+    if (window.MKE?.stopBgMusic) {
+      window.MKE.stopBgMusic();
+    }
+  }
+
+  function playBgIntro() {
+    if (!_mp3Available || !location.pathname.includes('play.html')) return;
+
+    stopEngineBg();
+    _bgOutro.pause(); _bgOutro.currentTime = 0;
+    _bgIntro.play().catch(() => {});
+  }
+
+  function playBgOutro() {
+    if (!_mp3Available || !location.pathname.includes('play.html')) return;
+
+    stopEngineBg();
+    _bgIntro.pause(); _bgIntro.currentTime = 0;
+    _bgOutro.play().catch(() => {});
+  }
+
+  function stopAllAudio() {
+    stopEngineBg();
+    [_bgIntro, _bgOutro].forEach(a => {
+      a.pause();
+      a.currentTime = 0;
+      a.src = '';
+    });
+  }
+
+  // =============================
+  // 👀 OBSERVERS (disimpan)
+  // =============================
+  const observers = [];
+
+  function addObserver(target, options, callback) {
+    const obs = new MutationObserver(() => {
+      if (!location.pathname.includes('play.html')) return;
+      callback();
+    });
+    obs.observe(target, options);
+    observers.push(obs);
+  }
+
+  // 🎮 Game aktif → stop semua
+  addObserver(document.body, { attributes: true, attributeFilter: ['class'] }, () => {
+    if (document.body.classList.contains('game-active')) {
+      stopAllAudio();
+    }
+  });
+
+  // 📚 Teach screen → stop audio
+  addObserver(document.body, { subtree: true, attributes: true }, () => {
+    const teach = document.getElementById('teachScreen');
+    if (!teach) return;
+
+    const visible = !teach.classList.contains('hidden') && teach.style.display !== 'none';
+    if (visible) stopAllAudio();
+  });
+
+  // ▶️ Start screen → play intro
+  let _startWasHidden = false;
+  addObserver(document.body, { subtree: true, attributes: true }, () => {
+    const start = document.getElementById('startScreen');
+    if (!start) return;
+
+    const visible = !start.classList.contains('hidden') && start.style.display !== 'none';
+
+    if (!visible) {
+      _startWasHidden = true;
+    } else if (_startWasHidden) {
+      _startWasHidden = false;
+      playBgIntro();
+    }
+  });
+
+  // 🏁 Score screen → play outro
+  let _scoreShown = false;
+  addObserver(document.body, { subtree: true, attributes: true }, () => {
+    const score = document.getElementById('scoreScreen');
+    if (!score) return;
+
+    const visible = !score.classList.contains('hidden') && score.style.display !== 'none';
+
+    if (visible && !_scoreShown) {
+      _scoreShown = true;
+      console.log('[audio] play outro');
+      playBgOutro();
+      saveProgress?.();
+    } else if (!visible && _scoreShown) {
+      _scoreShown = false;
+    }
+  });
+
+  // 👆 First user tap → play intro
+  document.addEventListener('click', function firstTap() {
+    playBgIntro();
+    document.removeEventListener('click', firstTap);
+  }, { once: true });
+
+  // =============================
+  // 🧹 CLEANUP (WAJIB)
+  // =============================
+  window.addEventListener('beforeunload', () => {
+    console.log('[audio] cleanup');
+
+    observers.forEach(o => o.disconnect());
+    stopAllAudio();
+
+    // reset engine
+    if (window.MKE && window._origStartBgMusic) {
+      window.MKE.startBgMusic = window._origStartBgMusic;
+    }
+  });
+
+  console.log('[audio] system ready (safe mode)');
+  }
+</script>
+<script src="/config/config.js"></script> ✅ HARUS duluan
+<script src="game.js"></script>
+</body>
+</html>

@@ -52,6 +52,8 @@ service cloud.firestore {
       // - Boleh update field profil: name, whatsapp, photoURL, language, lastGame, lastActive
       // - Boleh update field pending payment: pendingPlanType, pendingGames,
       //   pendingOrderId, membershipRequestedAt, membershipPendingConfirm (hanya boleh set true)
+      // - Boleh update field assigned game: assignedTeacher (hanya kalau belum ada),
+      //   assignedGames (hanya append, tidak bisa hapus)
       // - TIDAK boleh ubah: role, isApproved, uid, email, membershipTier,
       //   membershipExpiry, unlockedGames, referralCode
       allow update: if isOwner(uid)
@@ -66,12 +68,18 @@ service cloud.firestore {
                     && !(
                          fieldChanged('membershipPendingConfirm')
                          && request.resource.data.membershipPendingConfirm == false
+                       )
+                    // assignedTeacher hanya boleh di-set kalau belum ada (immutable setelah set)
+                    && !(
+                         fieldChanged('assignedTeacher')
+                         && 'assignedTeacher' in resource.data
                        );
 
       // UPDATE oleh admin: bebas
       allow update: if isAdmin();
 
-      allow delete: if false;
+      // DELETE hanya admin
+      allow delete: if isAdmin();
     }
 
     // ─── Collection: songs ────────────────────────────────────────────
@@ -81,11 +89,11 @@ service cloud.firestore {
     }
 
     // ─── Collection: referralCodes ────────────────────────────────────
-    // Hanya berisi { teacherId, createdAt } — aman dibaca siapapun yang login
-    // Dipakai saat murid register via link referral guru
+    // Berisi { teacherId, teacherName, createdAt }
+    // Boleh dibaca siapapun (termasuk guest) — untuk lookup nama guru di banner referral
     match /referralCodes/{code} {
-      allow read:   if isLoggedIn();
-      allow create: if isLoggedIn() && getMyData().role == 'teacher';
+      allow read:   if true;
+      allow create: if isLoggedIn() && (getMyData().role == 'teacher' || isAdmin());
       allow update, delete: if isAdmin();
     }
 
@@ -118,6 +126,42 @@ service cloud.firestore {
                     && resource.data.userId == request.auth.uid
                     && request.resource.data.userId == request.auth.uid;
       allow delete: if false;
+    }
+
+    // ─── Collection: assignedGames ──────────────────────────────────
+    // Berisi { gameId, teacherId, title, createdAt }
+    // Dibuat guru untuk assign game ke murid — diakses murid via ?ref= di URL
+    match /assignedGames/{assignmentId} {
+      // Semua user login boleh baca (murid perlu fetch saat buka link)
+      allow read: if isLoggedIn();
+
+      // Hanya approved teacher yang boleh buat assignment
+      allow create: if isApprovedTeacher()
+                    && request.resource.data.teacherId == request.auth.uid;
+
+      // Update & delete: hanya teacher pemilik atau admin
+      allow update, delete: if isAdmin()
+                            || (isApprovedTeacher()
+                                && resource.data.teacherId == request.auth.uid);
+    }
+
+    // ─── Subcollection: users/{uid}/students ─────────────────────────
+    // Berisi daftar murid yang terhubung ke guru (uid)
+    // Murid menulis doc dirinya sendiri saat pertama kali akses assigned game
+    match /users/{uid}/students/{studentId} {
+      // Murid bisa create doc dirinya sendiri di subcollection guru manapun
+      // (validasi guru yang benar dilakukan di access.js + rules assignedGames)
+      allow create: if isLoggedIn()
+                    && request.auth.uid == studentId;
+
+      // Update tidak diizinkan — immutable setelah dibuat
+      allow update: if false;
+
+      // Guru pemilik & admin bisa baca daftar murid
+      allow read: if isOwner(uid) || isAdmin();
+
+      // Hanya admin yang bisa hapus
+      allow delete: if isAdmin();
     }
 
     // ─── Blokir semua collection lain ────────────────────────────────

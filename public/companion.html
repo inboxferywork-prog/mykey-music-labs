@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akun Pendamping — MyKey Music Labs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:       #0a0a0f;
+      --bg2:      #0f0f1a;
+      --yellow:   #FFD93D;
+      --yellow-dk:#C9A800;
+      --purple:   #7F77DD;
+      --purple-dk:#534AB7;
+      --mint:     #6BCB77;
+      --coral:    #FF6B6B;
+      --orange:   #FF9F43;
+      --text:     #f0eeff;
+      --muted:    rgba(255,255,255,0.55);
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+    body {
+      font-family:'Nunito',sans-serif;
+      background:var(--bg);
+      color:var(--text);
+      overflow-x:hidden;
+      min-height:100vh;
+    }
+
+    /* ── NAVBAR ── */
+    .nav {
+      position:fixed; top:0; left:0; right:0; z-index:900; height:60px;
+      display:flex; align-items:center; justify-content:space-between; padding:0 5%;
+      background:rgba(10,10,15,0.85); backdrop-filter:blur(12px);
+      border-bottom:1px solid rgba(255,255,255,0.05);
+    }
+    .nav-logo { display:flex; align-items:center; gap:10px; cursor:pointer; text-decoration:none; }
+    .nav-logo-icon { width:32px; height:32px; background:var(--yellow); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:0 0 16px rgba(255,217,61,0.4); }
+    .nav-logo-text { font-family:'Fredoka One',cursive; font-size:17px; color:#fff; }
+    .nav-back {
+      display:flex; align-items:center; gap:6px;
+      font-size:13px; font-weight:800; color:rgba(255,255,255,0.55);
+      cursor:pointer; border:none; background:none; transition:color 0.2s;
+    }
+    .nav-back:hover { color:#fff; }
+
+    /* ── HERO ── */
+    .hero {
+      position:relative; min-height:100vh;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      padding:100px 5% 80px; text-align:center; overflow:hidden;
+    }
+
+    /* Mesh background */
+    .hero::before {
+      content:'';
+      position:absolute; inset:0; z-index:0;
+      background:
+        radial-gradient(ellipse 70% 60% at 20% 30%, rgba(127,119,221,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 50% 50% at 80% 70%, rgba(255,217,61,0.10) 0%, transparent 55%),
+        radial-gradient(ellipse 40% 40% at 60% 10%, rgba(107,203,119,0.08) 0%, transparent 50%),
+        linear-gradient(160deg, #0d0b22 0%, #0a0a0f 50%, #0d0b22 100%);
+    }
+
+    /* Floating piano keys deco */
+    .deco-keys {
+      position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:1;
+    }
+    .deco-key {
+      position:absolute;
+      background:rgba(255,255,255,0.03);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:0 0 6px 6px;
+      animation:floatKey 10s ease-in-out infinite;
+    }
+    .deco-key:nth-child(1){ width:28px; height:90px; top:12%; left:8%; animation-delay:0s; }
+    .deco-key:nth-child(2){ width:18px; height:55px; top:18%; left:13%; animation-delay:0.4s; background:rgba(127,119,221,0.08); }
+    .deco-key:nth-child(3){ width:28px; height:90px; top:8%;  right:10%; animation-delay:1.2s; }
+    .deco-key:nth-child(4){ width:18px; height:55px; top:15%; right:15%; animation-delay:1.6s; background:rgba(255,217,61,0.07); }
+    .deco-key:nth-child(5){ width:28px; height:90px; bottom:18%; left:5%; animation-delay:2.5s; }
+    .deco-key:nth-child(6){ width:28px; height:90px; bottom:20%; right:7%; animation-delay:3s; }
+    .deco-key:nth-child(7){ width:18px; height:55px; bottom:25%; right:12%; animation-delay:0.8s; background:rgba(107,203,119,0.07); }
+
+    @keyframes floatKey {
+      0%,100%{ transform:translateY(0) rotate(-2deg); opacity:0.6; }
+      50%    { transform:translateY(-18px) rotate(2deg); opacity:1; }
+    }
+
+    /* Particles */
+    .particles { position:absolute; inset:0; pointer-events:none; z-index:1; }
+    .particle {
+      position:absolute; border-radius:50%;
+      animation:particleFly 8s ease-in-out infinite;
+      opacity:0;
+    }
+    .particle:nth-child(1){ width:4px;height:4px;background:var(--yellow);   left:25%; top:30%; animation-delay:0s; }
+    .particle:nth-child(2){ width:3px;height:3px;background:var(--purple);   left:70%; top:20%; animation-delay:1.5s; }
+    .particle:nth-child(3){ width:5px;height:5px;background:var(--mint);     left:55%; top:65%; animation-delay:3s; }
+    .particle:nth-child(4){ width:3px;height:3px;background:var(--coral);    left:15%; top:70%; animation-delay:4.5s; }
+    .particle:nth-child(5){ width:4px;height:4px;background:var(--yellow);   left:85%; top:50%; animation-delay:2s; }
+    @keyframes particleFly {
+      0%  { opacity:0; transform:translateY(0) scale(1); }
+      20% { opacity:0.9; }
+      80% { opacity:0.6; }
+      100%{ opacity:0; transform:translateY(-70px) scale(0.4); }
+    }
+
+    .hero-content { position:relative; z-index:2; max-width:680px; }
+
+    .hero-badge {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(107,203,119,0.12); border:1px solid rgba(107,203,119,0.3);
+      border-radius:50px; padding:6px 16px;
+      font-size:12px; font-weight:800; color:var(--mint);
+      letter-spacing:0.06em; text-transform:uppercase; margin-bottom:24px;
+      animation:fadeUp 0.6s ease both;
+    }
+    .badge-dot {
+      width:6px; height:6px; border-radius:50%; background:var(--mint);
+      animation:pulse 2s ease infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+
+    .hero-title {
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(36px, 6vw, 68px);
+      line-height:1.05; margin-bottom:20px;
+      animation:fadeUp 0.6s 0.1s ease both;
+    }
+    .hero-title em { color:var(--yellow); font-style:normal; position:relative; }
+    .hero-title em::after {
+      content:'';
+      position:absolute; left:0; bottom:-4px; right:0; height:3px;
+      background:linear-gradient(90deg, var(--yellow), transparent);
+      border-radius:2px;
+    }
+
+    .hero-sub {
+      font-size:17px; font-weight:600; color:var(--muted);
+      line-height:1.75; max-width:520px; margin:0 auto 36px;
+      animation:fadeUp 0.6s 0.2s ease both;
+    }
+    .hero-sub strong { color:#fff; font-weight:800; }
+
+    .hero-ctas {
+      display:flex; flex-wrap:wrap; gap:12px; justify-content:center;
+      animation:fadeUp 0.6s 0.3s ease both;
+    }
+    .btn-primary {
+      padding:14px 32px; border-radius:50px;
+      background:var(--yellow); border:none; color:#3a2800;
+      font-family:'Nunito',sans-serif; font-size:15px; font-weight:900;
+      cursor:pointer; box-shadow:0 0 32px rgba(255,217,61,0.4);
+      transition:all 0.2s; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-primary:hover { transform:scale(1.05); box-shadow:0 0 48px rgba(255,217,61,0.55); }
+    .btn-secondary {
+      padding:14px 28px; border-radius:50px;
+      background:rgba(255,255,255,0.06); border:1.5px solid rgba(255,255,255,0.15);
+      color:#fff; font-family:'Nunito',sans-serif; font-size:15px; font-weight:800;
+      cursor:pointer; transition:all 0.2s; text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+    }
+    .btn-secondary:hover { background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.3); }
+
+    .hero-note {
+      margin-top:20px; font-size:12px; font-weight:700; color:rgba(255,255,255,0.3);
+      animation:fadeUp 0.6s 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+      from{ opacity:0; transform:translateY(20px); }
+      to  { opacity:1; transform:translateY(0); }
+    }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position:absolute; bottom:32px; left:50%; transform:translateX(-50%);
+      z-index:2; display:flex; flex-direction:column; align-items:center; gap:6px;
+      font-size:11px; font-weight:800; color:rgba(255,255,255,0.25); letter-spacing:0.1em; text-transform:uppercase;
+      animation:fadeUp 1s 0.8s ease both;
+    }
+    .scroll-arrow { width:20px; height:20px; border-right:2px solid rgba(255,255,255,0.2); border-bottom:2px solid rgba(255,255,255,0.2); transform:rotate(45deg); animation:scrollBounce 1.6s ease infinite; }
+    @keyframes scrollBounce { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(5px)} }
+
+    /* ── SECTION UMUM ── */
+    .section { padding:80px 5%; }
+    .section-label {
+      display:inline-flex; align-items:center; gap:8px;
+      font-size:11px; font-weight:800; color:var(--muted);
+      letter-spacing:0.12em; text-transform:uppercase; margin-bottom:14px;
+    }
+    .section-label::before { content:''; width:20px; height:1.5px; background:var(--purple); }
+    .section-title {
+      font-family:'Fredoka One',cursive;
+      font-size:clamp(28px,4vw,44px); line-height:1.1; margin-bottom:16px;
+    }
+    .section-sub { font-size:16px; font-weight:600; color:var(--muted); line-height:1.7; max-width:560px; }
+
+    /* ── BENEFIT SECTION ── */
+    .benefits { padding:80px 5%; }
+    .benefits-header { text-align:center; margin-bottom:56px; }
+    .benefits-header .section-label { justify-content:center; }
+    .benefits-header .section-label::before { display:none; }
+    .benefits-header .section-sub { margin:0 auto; text-align:center; }
+
+    .benefits-grid {
+      display:grid;
+      grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));
+      gap:16px; max-width:1100px; margin:0 auto;
+    }
+
+    .benefit-card {
+      background:#0f0f1a;
+      border:1px solid rgba(255,255,255,0.07);
+      border-radius:20px; padding:28px 24px;
+      position:relative; overflow:hidden;
+      transition:transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      cursor:default;
+    }
+    .benefit-card::before {
+      content:''; position:absolute; inset:0;
+      background:var(--card-glow, rgba(127,119,221,0.05));
+      opacity:0; transition:opacity 0.3s;
+    }
+    .benefit-card:hover { transform:translateY(-6px); border-color:rgba(255,255,255,0.14); box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+    .benefit-card:hover::before { opacity:1; }
+
+    .benefit-card.c1 { --card-glow:radial-gradient(ellipse at top left, rgba(107,203,119,0.12), transparent 60%); }
+    .benefit-card.c2 { --card-glow:radial-gradient(ellipse at top left, rgba(127,119,221,0.12), transparent 60%); }
+    .benefit-card.c3 { --card-glow:radial-gradient(ellipse at top left, rgba(255,217,61,0.10), transparent 60%); }
+    .benefit-card.c4 { --card-glow:radial-gradient(ellipse at top left, rgba(255,107,107,0.10), transparent 60%); }
+    .benefit-card.c5 { --card-glow:radial-gradient(ellipse at top left, rgba(255,159,67,0.10), transparent 60%); }
+    .benefit-card.c6 { --card-glow:radial-gradient(ellipse at top left, rgba(107,203,119,0.10), transparent 60%); }
+
+    .benefit-icon {
+      width:48px; height:48px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:24px; margin-bottom:18px;
+    }
+    .c1 .benefit-icon { background:rgba(107,203,119,0.12); }
+    .c2 .benefit-icon { background:rgba(127,119,221,0.12); }
+    .c3 .benefit-icon { background:rgba(255,217,61,0.10); }
+    .c4 .benefit-icon { background:rgba(255,107,107,0.10); }
+    .c5 .benefit-icon { background:rgba(255,159,67,0.10); }
+    .c6 .benefit-icon { background:rgba(107,203,119,0.10); }
+
+    .benefit-label {
+      font-size:10px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase;
+      margin-bottom:8px; opacity:0.5;
+    }
+    .benefit-title {
+      font-family:'Fredoka One',cursive; font-size:20px; margin-bottom:10px; line-height:1.2;
+    }
+    .benefit-desc { font-size:13px; font-weight:600; color:var(--muted); line-height:1.7; }
+
+    .benefit-soon {
+      display:inline-flex; align-items:center; gap:5px;
+      font-size:10px; font-weight:800; color:var(--orange);
+      background:rgba(255,159,67,0.1); border:1px solid rgba(255,159,67,0.2);
+      border-radius:50px; padding:3px 10px; margin-top:12px;
+    }
+
+    /* ── CARA KERJA ── */
+    .how {
+      padding:80px 5%;
+      background:linear-gradient(180deg, transparent 0%, rgba(127,119,221,0.04) 50%, transparent 100%);
+    }
+    .how-inner { max-width:900px; margin:0 auto; }
+    .how-header { margin-bottom:52px; }
+
+    .steps { display:flex; flex-direction:column; gap:0; }
+    .step {
+      display:grid; grid-template-columns:64px 1fr;
+      gap:0 24px; position:relative;
+    }
+    .step:not(:last-child) .step-line {
+      position:absolute; left:31px; top:64px; bottom:0;
+      width:2px; background:linear-gradient(to bottom, rgba(127,119,221,0.4), rgba(127,119,221,0.05));
+    }
+
+    .step-num {
+      width:64px; height:64px; border-radius:50%;
+      border:2px solid rgba(127,119,221,0.3);
+      background:rgba(127,119,221,0.08);
+      display:flex; align-items:center; justify-content:center;
+      font-family:'Fredoka One',cursive; font-size:24px; color:var(--purple);
+      flex-shrink:0; position:relative; z-index:1;
+      transition:all 0.3s;
+    }
+    .step:hover .step-num {
+      background:rgba(127,119,221,0.18); border-color:rgba(127,119,221,0.6);
+      box-shadow:0 0 24px rgba(127,119,221,0.2);
+    }
+
+    .step-body { padding:12px 0 48px; }
+    .step-title { font-family:'Fredoka One',cursive; font-size:22px; margin-bottom:8px; }
+    .step-desc { font-size:14px; font-weight:600; color:var(--muted); line-height:1.7; max-width:480px; }
+
+    /* ── COMPARE ── */
+    .compare { padding:80px 5%; }
+    .compare-inner { max-width:800px; margin:0 auto; }
+    .compare-table {
+      width:100%; border-collapse:separate; border-spacing:0;
+      border:1px solid rgba(255,255,255,0.07); border-radius:16px;
+      overflow:hidden; margin-top:40px;
+    }
+    .compare-table th {
+      padding:16px 20px; font-family:'Fredoka One',cursive; font-size:16px;
+      text-align:left; background:rgba(255,255,255,0.03);
+      border-bottom:1px solid rgba(255,255,255,0.07);
+    }
+    .compare-table th:first-child { color:var(--muted); font-size:13px; font-family:'Nunito',sans-serif; font-weight:800; }
+    .compare-table th.col-member  { color:var(--mint); }
+    .compare-table th.col-companion{ color:var(--yellow); }
+    .compare-table td {
+      padding:14px 20px; font-size:13px; font-weight:700;
+      border-bottom:1px solid rgba(255,255,255,0.05);
+      vertical-align:middle;
+    }
+    .compare-table tr:last-child td { border-bottom:none; }
+    .compare-table tr:hover td { background:rgba(255,255,255,0.02); }
+    .check { color:var(--mint); font-size:16px; }
+    .cross { color:rgba(255,255,255,0.2); font-size:16px; }
+    .col-feature { color:var(--muted); }
+
+    /* ── CTA BOTTOM ── */
+    .cta-bottom {
+      padding:100px 5%; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .cta-bottom::before {
+      content:'';
+      position:absolute; inset:0;
+      background:radial-gradient(ellipse 60% 70% at 50% 50%, rgba(127,119,221,0.1), transparent 70%);
+    }
+    .cta-bottom-inner { position:relative; z-index:1; max-width:580px; margin:0 auto; }
+    .cta-title { font-family:'Fredoka One',cursive; font-size:clamp(30px,5vw,52px); line-height:1.1; margin-bottom:16px; }
+    .cta-sub { font-size:16px; font-weight:600; color:var(--muted); line-height:1.7; margin-bottom:36px; }
+    .cta-btns { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; }
+
+    /* ── FAQ ── */
+    .faq { padding:60px 5%; max-width:720px; margin:0 auto; }
+    .faq-title { font-family:'Fredoka One',cursive; font-size:28px; margin-bottom:28px; text-align:center; }
+    .faq-item {
+      border-bottom:1px solid rgba(255,255,255,0.06); padding:18px 0;
+      cursor:pointer;
+    }
+    .faq-q {
+      display:flex; align-items:center; justify-content:space-between;
+      font-size:15px; font-weight:800; gap:16px;
+      transition:color 0.2s;
+    }
+    .faq-q:hover { color:var(--yellow); }
+    .faq-arrow { font-size:18px; transition:transform 0.3s; flex-shrink:0; color:var(--muted); }
+    .faq-item.open .faq-arrow { transform:rotate(180deg); color:var(--yellow); }
+    .faq-a {
+      font-size:13px; font-weight:600; color:var(--muted); line-height:1.75;
+      max-height:0; overflow:hidden; transition:max-height 0.3s ease, padding 0.3s ease;
+      padding-top:0;
+    }
+    .faq-item.open .faq-a { max-height:200px; padding-top:12px; }
+
+    /* ── FOOTER ── */
+    .footer {
+      border-top:1px solid rgba(255,255,255,0.05);
+      padding:32px 5%; display:flex; align-items:center;
+      justify-content:space-between; flex-wrap:wrap; gap:12px;
+    }
+    .footer-logo { font-family:'Fredoka One',cursive; font-size:16px; color:rgba(255,255,255,0.35); }
+    .footer-note { font-size:12px; font-weight:700; color:rgba(255,255,255,0.2); }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity:0; transform:translateY(28px);
+      transition:opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+    .reveal-delay-1 { transition-delay:0.1s; }
+    .reveal-delay-2 { transition-delay:0.2s; }
+    .reveal-delay-3 { transition-delay:0.3s; }
+    .reveal-delay-4 { transition-delay:0.4s; }
+    .reveal-delay-5 { transition-delay:0.5s; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:640px){
+      .benefits-grid { grid-template-columns:1fr; }
+      .step { grid-template-columns:48px 1fr; gap:0 16px; }
+      .step-num { width:48px; height:48px; font-size:20px; }
+      .step:not(:last-child) .step-line { left:23px; top:48px; }
+      .compare-table th, .compare-table td { padding:12px 14px; font-size:12px; }
+      .footer { flex-direction:column; text-align:center; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <a class="nav-logo" href="games.html">
+    <div class="nav-logo-icon">🎹</div>
+    <span class="nav-logo-text">MyKey Music Labs</span>
+  </a>
+  <button class="nav-back" onclick="window.location.href='games.html'">
+    ← Kembali ke Games
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="deco-keys">
+    <div class="deco-key"></div>
+    <div class="deco-key"></div>
+    <div class="deco-key"></div>
+    <div class="deco-key"></div>
+    <div class="deco-key"></div>
+    <div class="deco-key"></div>
+    <div class="deco-key"></div>
+  </div>
+  <div class="particles">
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Gratis — Langsung Aktif
+    </div>
+
+    <h1 class="hero-title">
+      Pantau perjalanan musik<br>
+      <em>anak atau muridmu</em>
+    </h1>
+
+    <p class="hero-sub">
+      Kamu guru atau orang tua?<br>
+      Dengan <strong>Akun Pendamping</strong>, kamu bisa memantau progress,
+      membagikan game ke anak atau muridmu, dan melihat hasilnya — semua dari satu dashboard.
+    </p>
+
+    <div class="hero-ctas">
+      <a class="btn-primary" href="register.html?type=companion">
+        🎓 Daftar Sebagai Pendamping
+      </a>
+      <a class="btn-secondary" href="login.html">
+        Sudah punya akun? Masuk →
+      </a>
+    </div>
+
+    <p class="hero-note">Rp 47.000 / bulan · Gratis coba 7 hari · Tidak perlu kartu kredit</p>
+  </div>
+
+  <div class="scroll-hint">
+    <span>Lihat benefit</span>
+    <div class="scroll-arrow"></div>
+  </div>
+</section>
+
+<!-- BENEFIT -->
+<section class="benefits">
+  <div class="benefits-header reveal">
+    <div class="section-label">Apa yang kamu dapat</div>
+    <h2 class="section-title">Semua yang kamu butuhkan<br>untuk mendampingi belajar musik</h2>
+    <p class="section-sub">Dirancang khusus untuk guru les, guru sekolah, dan orang tua yang ingin terlibat dalam perjalanan musik anak.</p>
+  </div>
+
+  <div class="benefits-grid">
+    <div class="benefit-card c1 reveal reveal-delay-1">
+      <div class="benefit-icon">📊</div>
+      <div class="benefit-label">Progress Tracking</div>
+      <div class="benefit-title">Pantau Progress Real-time</div>
+      <div class="benefit-desc">Lihat game apa saja yang sudah dimainkan murid atau anakmu, berapa kali mereka berlatih, dan skor terbaik yang pernah dicapai.</div>
+    </div>
+
+    <div class="benefit-card c2 reveal reveal-delay-2">
+      <div class="benefit-icon">🔗</div>
+      <div class="benefit-label">Share Game</div>
+      <div class="benefit-title">Share Game Langsung via WA</div>
+      <div class="benefit-desc">Pilih game spesifik dari library, lalu kirim linknya ke murid lewat WhatsApp. Murid langsung bisa main — tidak perlu cari-cari sendiri.</div>
+    </div>
+
+    <div class="benefit-card c3 reveal reveal-delay-3">
+      <div class="benefit-icon">⏱️</div>
+      <div class="benefit-label">Aktivitas</div>
+      <div class="benefit-title">Riwayat Sesi Berlatih</div>
+      <div class="benefit-desc">Tahu kapan terakhir kali muridmu aktif, berapa lama sesi latihannya, dan game mana yang paling sering dimainkan.</div>
+    </div>
+
+    <div class="benefit-card c4 reveal reveal-delay-1">
+      <div class="benefit-icon">👥</div>
+      <div class="benefit-label">Multi Murid</div>
+      <div class="benefit-title">Kelola Banyak Murid Sekaligus</div>
+      <div class="benefit-desc">Satu akun Pendamping bisa memantau semua murid atau anak yang bergabung pakai link referralmu — semua tampil di satu tabel.</div>
+    </div>
+
+    <div class="benefit-card c5 reveal reveal-delay-2">
+      <div class="benefit-icon">📈</div>
+      <div class="benefit-label">Laporan — Segera Hadir</div>
+      <div class="benefit-title">Laporan Kemajuan Berkala</div>
+      <div class="benefit-desc">Grafik visual kemajuan murid per minggu — cocok untuk dilaporkan ke orang tua atau dijadikan catatan evaluasi belajar.</div>
+      <div class="benefit-soon">🚧 Segera hadir</div>
+    </div>
+
+    <div class="benefit-card c6 reveal reveal-delay-3">
+      <div class="benefit-icon">💰</div>
+      <div class="benefit-label">Harga</div>
+      <div class="benefit-title">Rp 47.000 / Bulan</div>
+      <div class="benefit-desc">Hemat Rp 12.000 dari harga member normal (Rp 59.000). Sudah termasuk akses semua game premium + semua fitur dashboard Pendamping.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CARA KERJA -->
+<section class="how">
+  <div class="how-inner">
+    <div class="how-header reveal">
+      <div class="section-label">Cara kerja</div>
+      <h2 class="section-title">Mulai dalam 3 langkah mudah</h2>
+      <p class="section-sub">Tidak ada proses persetujuan. Akun langsung aktif setelah daftar.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal reveal-delay-1">
+        <div class="step-line"></div>
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Daftar Akun Pendamping</div>
+          <div class="step-desc">Isi nama, email, dan password. Akun Pendamping gratis dan langsung aktif — tidak perlu menunggu persetujuan siapapun.</div>
+        </div>
+      </div>
+
+      <div class="step reveal reveal-delay-2">
+        <div class="step-line"></div>
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Bagikan Link Referral ke Murid / Anak</div>
+          <div class="step-desc">Setelah login, kamu dapat link unik. Kirim link ini ke murid atau anakmu — mereka daftar gratis lewat link tersebut dan otomatis terhubung ke akunmu.</div>
+        </div>
+      </div>
+
+      <div class="step reveal reveal-delay-3">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Pantau dari Dashboard</div>
+          <div class="step-desc">Semua murid yang bergabung lewat linkmu akan muncul di dashboard-mu. Lihat progress mereka, share game spesifik, dan pantau aktivitas berlatih kapan saja.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section class="compare">
+  <div class="compare-inner">
+    <div class="reveal">
+      <div class="section-label">Perbandingan</div>
+      <h2 class="section-title">Member biasa vs Pendamping</h2>
+    </div>
+
+    <table class="compare-table reveal reveal-delay-1">
+      <thead>
+        <tr>
+          <th>Fitur</th>
+          <th class="col-member">🎮 Member</th>
+          <th class="col-companion">🎓 Pendamping</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-feature">Main game gratis</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Upgrade paket premium</td>
+          <td><span class="check">✓</span></td>
+          <td><span class="cross">—</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Dashboard pantau murid</td>
+          <td><span class="cross">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Lihat progress & skor murid</td>
+          <td><span class="cross">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Share game via link / WA</td>
+          <td><span class="cross">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Riwayat sesi berlatih</td>
+          <td><span class="cross">—</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Laporan kemajuan berkala</td>
+          <td><span class="cross">—</span></td>
+          <td><span class="check">✓</span> <span style="font-size:11px;color:var(--orange)">Segera</span></td>
+        </tr>
+        <tr>
+          <td class="col-feature">Harga</td>
+          <td style="color:var(--mint);font-weight:800">Gratis — Rp 59.000/bln premium</td>
+          <td style="color:var(--yellow);font-weight:800">Rp 47.000/bln</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <h2 class="faq-title reveal">Pertanyaan Umum</h2>
+
+  <div class="faq-item reveal" onclick="toggleFaq(this)">
+    <div class="faq-q">
+      Berapa biaya Akun Pendamping?
+      <span class="faq-arrow">↓</span>
+    </div>
+    <div class="faq-a">Akun Pendamping adalah Rp 47.000 per bulan — hemat Rp 12.000 dari harga member normal (Rp 59.000/bulan). Harga ini sudah termasuk akses penuh ke semua game premium sekaligus semua fitur dashboard Pendamping.</div>
+  </div>
+
+  <div class="faq-item reveal reveal-delay-1" onclick="toggleFaq(this)">
+    <div class="faq-q">
+      Apakah murid harus bayar untuk bermain?
+      <span class="faq-arrow">↓</span>
+    </div>
+    <div class="faq-a">Tidak harus. Semua murid bisa mendaftar gratis dan langsung main game gratis yang tersedia. Jika ingin akses ke seluruh koleksi game premium, mereka bisa memilih upgrade paket — tapi itu opsional, bukan kewajiban.</div>
+  </div>
+
+  <div class="faq-item reveal reveal-delay-2" onclick="toggleFaq(this)">
+    <div class="faq-q">
+      Berapa banyak murid yang bisa saya pantau?
+      <span class="faq-arrow">↓</span>
+    </div>
+    <div class="faq-a">Tidak ada batasan. Semua murid atau anak yang mendaftar menggunakan link referralmu akan otomatis terhubung ke akunmu dan muncul di dashboard.</div>
+  </div>
+
+  <div class="faq-item reveal reveal-delay-3" onclick="toggleFaq(this)">
+    <div class="faq-q">
+      Saya sudah daftar sebagai member biasa. Bisa upgrade ke Pendamping?
+      <span class="faq-arrow">↓</span>
+    </div>
+    <div class="faq-a">Fitur upgrade dari akun Member ke Pendamping sedang dalam pengembangan. Untuk saat ini, silakan daftar akun baru dengan email berbeda sebagai Pendamping. Hubungi kami jika butuh bantuan.</div>
+  </div>
+
+  <div class="faq-item reveal reveal-delay-4" onclick="toggleFaq(this)">
+    <div class="faq-q">
+      Apakah saya bisa melihat nilai atau skor murid secara detail?
+      <span class="faq-arrow">↓</span>
+    </div>
+    <div class="faq-a">Ya! Dari dashboard kamu bisa melihat game apa yang dimainkan, bintang terbaik yang dicapai, jumlah sesi berlatih, dan kapan terakhir mereka aktif. Laporan visual yang lebih detail sedang dalam pengembangan.</div>
+  </div>
+</section>
+
+<!-- CTA BOTTOM -->
+<section class="cta-bottom">
+  <div class="cta-bottom-inner reveal">
+    <h2 class="cta-title">Siap jadi Pendamping<br>perjalanan musik mereka? 🎹</h2>
+    <p class="cta-sub">Rp 47.000/bulan — sudah termasuk akses semua game + dashboard murid.</p>
+    <div class="cta-btns">
+      <a class="btn-primary" href="register.html?type=companion">
+        🎓 Daftar Sebagai Pendamping
+      </a>
+      <a class="btn-secondary" href="games.html">
+        Lihat game dulu →
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-logo">MyKey Music Labs</div>
+  <div class="footer-note">© 2025 MyKey Music Labs · Untuk guru dan orang tua Indonesia 🇮🇩</div>
+</footer>
+
+<script>
+  // ── FAQ Toggle ────────────────────────────────────────────────
+  function toggleFaq(el) {
+    const isOpen = el.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+    if (!isOpen) el.classList.add('open');
+  }
+
+  // ── Scroll Reveal ─────────────────────────────────────────────
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer  = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ── Navbar solid on scroll ────────────────────────────────────
+  const nav = document.querySelector('.nav');
+  window.addEventListener('scroll', () => {
+    nav.style.background = window.scrollY > 40
+      ? 'rgba(10,10,15,0.97)'
+      : 'rgba(10,10,15,0.85)';
+  });
+</script>
+</body>
+</html>

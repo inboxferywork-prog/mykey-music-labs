@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a4f8a">
+<title id="pageTitle">MyKey — Loading...</title>
+
+<!--
+  ══════════════════════════════════════════════════════════════════
+  play.html — Universal host untuk game engine modular
+  ══════════════════════════════════════════════════════════════════
+  URL: games/play.html?game=lobby-hotel
+
+  Flow:
+    1. Validasi gameId dari URL param
+    2. Firebase Auth check (redirect ke index.html jika belum login)
+    3. Cek akses game dari Firestore (tier / unlockedGames)
+    4. Load game .js           → set window.GAME_CONFIG
+    5. Load theme .js (opsional) → set window.GAME_THEME atau GAME_CONFIG.themeColors
+    6. Load 13 modul engine/ berurutan → _entry.js boot otomatis
+    7. Sisipkan tombol ← Explore Games ke splash/start/score screen
+
+  File ini DAN folder engine/ TIDAK perlu diedit saat tambah game baru.
+  Cukup:
+    1. Tambah file di games/js/ (set window.GAME_CONFIG)
+    2. Tambah entry di games.json
+    (Opsional) Tambah file di themes/ (set window.GAME_THEME)
+
+  Modul:
+    play/teacher.js   — teacher share panel
+    play/progress.js  — progress saving (🔜 Fase 1b)
+    play/guest.js     — traktir modal + ref-login modal (🔜 Fase 1c)
+    play/boot.js      — bootGame() (🔜 Fase 2)
+    play/auth.js      — auth + tier check (🔜 Fase 2)
+  ══════════════════════════════════════════════════════════════════
+-->
+
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Fredoka+One&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  /* ══ Loading & Error state — style minimal, terpisah dari engine CSS ══ */
+  #play-loading {
+    position: fixed; inset: 0;
+    background: #0a4f8a;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 16px; z-index: 99999;
+    font-family: 'Fredoka One', cursive;
+    color: #fff;
+  }
+  #play-loading .pl-emoji { font-size: 56px; animation: plPulse 1.2s ease-in-out infinite; }
+  #play-loading .pl-text  { font-size: 22px; opacity: 0.9; }
+  #play-loading .pl-sub   { font-size: 14px; opacity: 0.55; font-family: 'Nunito', sans-serif; }
+  @keyframes plPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.12)} }
+
+  #play-error {
+    position: fixed; inset: 0;
+    background: #1a0a0a;
+    display: none; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; z-index: 99999;
+    font-family: 'Nunito', sans-serif; color: #fff; padding: 32px;
+    text-align: center;
+  }
+  #play-error .pe-icon  { font-size: 52px; }
+  #play-error .pe-title { font-family: 'Fredoka One', cursive; font-size: 24px; }
+  #play-error .pe-msg   { font-size: 14px; color: rgba(255,255,255,0.6); max-width: 320px; line-height: 1.6; }
+  #play-error .pe-back  {
+    margin-top: 8px; padding: 12px 28px; border-radius: 50px;
+    background: #fff; color: #0a0a0f; font-family: 'Fredoka One', cursive;
+    font-size: 16px; border: none; cursor: pointer;
+  }
+  #play-error .pe-back:hover { background: rgba(255,255,255,0.88); }
+
+  /* ══ Tombol ← Explore Games ══ */
+  .back-to-games-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 50px;
+    background: rgba(255,255,255,0.92);
+    color: #0a4f8a;
+    font-family: 'Fredoka One', cursive; font-size: 13px;
+    border: 2px solid rgba(255,255,255,0.4);
+    cursor: pointer; text-decoration: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .back-to-games-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.22);
+  }
+  .back-to-games-btn:active { transform: translateY(1px); }
+  .btg-arrow { font-size: 16px; line-height: 1; }
+
+  /* ══ Tombol Share Game (Teacher only) ══ */
+  #teacher-share-btn {
+    position: fixed;
+    bottom: 24px; right: 20px;
+    z-index: 9000;
+    background: linear-gradient(135deg, #6BCB77, #4CAF59);
+    color: #fff;
+    font-family: 'Fredoka One', cursive; font-size: 15px;
+    border: none; border-radius: 50px;
+    padding: 12px 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(107,203,119,0.45);
+    display: none;
+    align-items: center; gap: 8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  #teacher-share-btn.visible { display: flex; }
+  #teacher-share-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(107,203,119,0.55); }
+  #teacher-share-btn:active { transform: translateY(1px); }
+
+  /* Panel share */
+  #teacher-share-panel {
+    position: fixed;
+    bottom: 76px; right: 20px;
+    z-index: 9001;
+    background: linear-gradient(160deg, #1e0e4a, #2d1b69);
+    border: 1.5px solid rgba(107,203,119,0.35);
+    border-radius: 18px;
+    padding: 18px;
+    width: 300px;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.55);
+    display: none;
+    flex-direction: column; gap: 10px;
+  }
+  #teacher-share-panel.open { display: flex; animation: spSlideUp 0.2s ease; }
+  @keyframes spSlideUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+  .sp-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 14px; color: #FFD93D;
+    margin-bottom: 2px;
+  }
+  .sp-link-box {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 11px; font-weight: 700;
+    color: rgba(255,255,255,0.6);
+    word-break: break-all; line-height: 1.5;
+  }
+  .sp-link-box span { color: #6BCB77; }
+  .sp-btn-row { display: flex; gap: 8px; }
+  .sp-btn-copy {
+    flex: 1;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+    padding: 9px; border-radius: 10px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .sp-btn-copy:hover { background: rgba(255,255,255,0.18); }
+  .sp-btn-copy.copied { background: rgba(107,203,119,0.25); border-color: #6BCB77; color: #6BCB77; }
+  .sp-btn-wa {
+    flex: 1;
+    background: #25D366;
+    border: 1.5px solid #1ebe5d;
+    color: #fff;
+    font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800;
+    padding: 9px; border-radius: 10px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .sp-btn-wa:hover { background: #20c45a; }
+
+  /* ══ Modal Login Wajib (Guest via Referral — Level 2 selesai) ══ */
+  #ref-login-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.88);
+    z-index: 99999;
+    display: none;
+    align-items: center; justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+  #ref-login-overlay.open { display: flex; animation: rlFadeIn 0.3s ease; }
+  @keyframes rlFadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+  #ref-login-modal {
+    background: linear-gradient(160deg, #1e0e4a, #2d1b69);
+    border: 2px solid rgba(255,217,61,0.35);
+    border-radius: 24px;
+    padding: 32px 28px;
+    max-width: 360px; width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .rl-emoji   { font-size: 52px; margin-bottom: 12px; }
+  .rl-title   {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; color: #FFD93D;
+    margin-bottom: 8px; line-height: 1.2;
+  }
+  .rl-desc    {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px; font-weight: 700;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.6; margin-bottom: 24px;
+  }
+  .rl-desc strong { color: #fff; }
+  .rl-btn-primary {
+    display: block; width: 100%;
+    background: linear-gradient(135deg, #FFD93D, #FFC107);
+    color: #1a0a3e;
+    font-family: 'Fredoka One', cursive; font-size: 17px;
+    border: none; border-radius: 50px;
+    padding: 14px 24px; cursor: pointer; margin-bottom: 10px;
+    box-shadow: 0 4px 0 #e6a800;
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .rl-btn-primary:active { transform: translateY(3px); box-shadow: 0 1px 0 #e6a800; }
+  .rl-btn-secondary {
+    display: block; width: 100%;
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.8);
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+    border: 1.5px solid rgba(255,255,255,0.15); border-radius: 50px;
+    padding: 12px 24px; cursor: pointer;
+    transition: background 0.15s;
+  }
+  .rl-btn-secondary:hover { background: rgba(255,255,255,0.13); }
+  .rl-stars {
+    display: flex; justify-content: center; gap: 6px;
+    font-size: 28px; margin-bottom: 16px;
+  }
+
+  /* ══ Modal Traktir (Guest) ══ */
+  #traktir-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.82);
+    z-index: 99998;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(6px);
+    font-family: 'Nunito', sans-serif;
+  }
+  #traktir-modal-overlay.open { display: flex; animation: tmFadeIn 0.25s ease; }
+  @keyframes tmFadeIn { from { opacity:0; transform:scale(0.96); } to { opacity:1; transform:scale(1); } }
+
+  #traktir-modal {
+    background: #1c1c2e;
+    border: 1px solid rgba(255,217,61,0.25);
+    border-radius: 20px;
+    padding: 32px 28px 28px;
+    max-width: 380px; width: 100%;
+    text-align: center;
+  }
+  .tm-emoji  { font-size: 52px; margin-bottom: 12px; }
+  .tm-title  { font-family: 'Fredoka One', cursive; font-size: 22px; color: #fff; margin-bottom: 10px; }
+  .tm-desc   { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.65); line-height: 1.65; margin-bottom: 16px; }
+  .tm-plan-badge {
+    display: inline-flex; flex-direction: column; align-items: center;
+    background: rgba(127,119,221,0.12); border: 1px solid rgba(127,119,221,0.3);
+    border-radius: 14px; padding: 12px 20px; margin-bottom: 8px; width: 100%;
+  }
+  .tm-plan-name  { font-family: 'Fredoka One', cursive; font-size: 17px; color: #fff; margin-bottom: 4px; }
+  .tm-plan-perks { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.5); margin-bottom: 8px; }
+  .tm-price      { font-family: 'Fredoka One', cursive; font-size: 28px; color: #FFD93D; }
+  .tm-paket-hint {
+    font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.4);
+    margin-bottom: 22px; line-height: 1.6;
+  }
+  .tm-paket-hint a { color: rgba(127,119,221,0.85); text-decoration: underline; cursor: pointer; }
+  .tm-btn-primary {
+    display: block; width: 100%;
+    padding: 14px; border-radius: 12px; border: none;
+    background: #FFD93D; color: #5C4400;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900;
+    cursor: pointer; margin-bottom: 10px;
+    transition: background 0.2s, transform 0.15s;
+  }
+  .tm-btn-primary:hover { background: #FFE55A; transform: scale(1.02); }
+  .tm-btn-secondary {
+    display: block; width: 100%;
+    padding: 11px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: transparent; color: rgba(255,255,255,0.55);
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .tm-btn-secondary:hover { background: rgba(255,255,255,0.06); color: #fff; }
+
+  /* Wrapper posisi tombol di tiap screen */
+  #splash-back-wrap {
+    position: fixed; top: clamp(12px, 3vw, 20px); left: clamp(12px, 3vw, 20px);
+    z-index: 110;
+  }
+  #start-back-wrap {
+    position: absolute; top: 12px; left: 12px;
+    z-index: 10;
+  }
+  #score-back-wrap {
+    margin-top: 12px; display: flex; justify-content: center;
+  }
+
+  /* ══ Modal Assigned Paywall (wajib beli — game ke-3 dari guru) ══ */
+  #assigned-paywall-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 99999;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: 'Nunito', sans-serif;
+  }
+  #assigned-paywall-overlay.open { display: flex; animation: apwFadeIn 0.3s ease; }
+  @keyframes apwFadeIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+
+  #assigned-paywall-modal {
+    background: linear-gradient(160deg, #1e0e4a, #2d1b69);
+    border: 2px solid rgba(255,217,61,0.4);
+    border-radius: 24px;
+    padding: 32px 28px 28px;
+    max-width: 360px; width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.06);
+  }
+  .apw-emoji  { font-size: 52px; margin-bottom: 12px; }
+  .apw-title  {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; color: #FFD93D;
+    margin-bottom: 8px; line-height: 1.2;
+  }
+  .apw-desc   {
+    font-size: 14px; font-weight: 700;
+    color: rgba(255,255,255,0.75);
+    line-height: 1.65; margin-bottom: 6px;
+  }
+  .apw-teacher-name { color: #fff; }
+  .apw-highlight {
+    display: inline-block;
+    background: rgba(255,217,61,0.12);
+    border: 1px solid rgba(255,217,61,0.25);
+    border-radius: 10px;
+    padding: 10px 16px; margin: 12px 0 20px;
+    font-size: 13px; font-weight: 700;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.6; width: 100%;
+  }
+  .apw-highlight strong { color: #FFD93D; }
+  .apw-btn-primary {
+    display: block; width: 100%;
+    padding: 14px; border-radius: 12px; border: none;
+    background: linear-gradient(135deg, #FFD93D, #FFC107);
+    color: #5C4400;
+    font-family: 'Nunito', sans-serif; font-size: 15px; font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 16px rgba(255,217,61,0.35);
+  }
+  .apw-btn-primary:hover { transform: scale(1.02); box-shadow: 0 6px 20px rgba(255,217,61,0.45); }
+  .apw-btn-primary:active { transform: scale(0.98); }
+
+  /* ══ Modal Assigned Error (link invalid / konflik guru) ══ */
+  #assigned-error-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.92);
+    z-index: 99999;
+    display: none; align-items: center; justify-content: center;
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: 'Nunito', sans-serif;
+  }
+  #assigned-error-overlay.open { display: flex; animation: aeFadeIn 0.3s ease; }
+  @keyframes aeFadeIn { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+
+  #assigned-error-modal {
+    background: linear-gradient(160deg, #1f0a0a, #3d1515);
+    border: 2px solid rgba(255,100,100,0.35);
+    border-radius: 24px;
+    padding: 32px 28px 28px;
+    max-width: 360px; width: 100%;
+    text-align: center;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+  }
+  .ae-emoji { font-size: 52px; margin-bottom: 12px; }
+  .ae-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 22px; color: #FF6B6B;
+    margin-bottom: 8px;
+  }
+  .ae-msg {
+    font-size: 14px; font-weight: 700;
+    color: rgba(255,255,255,0.65);
+    line-height: 1.65; margin-bottom: 24px;
+  }
+  .ae-btn {
+    display: block; width: 100%;
+    padding: 13px; border-radius: 12px; border: none;
+    background: rgba(255,255,255,0.1);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    color: #fff;
+    font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ae-btn:hover { background: rgba(255,255,255,0.16); }
+</style>
+</head>
+<body>
+
+<!-- ══ Loading screen ══ -->
+<div id="play-loading">
+  <div class="pl-emoji">🎵</div>
+  <div class="pl-text">Memuat game...</div>
+  <div class="pl-sub" id="pl-sub">Menyiapkan engine</div>
+</div>
+
+<!-- ══ Error screen ══ -->
+<div id="play-error">
+  <div class="pe-icon">😢</div>
+  <div class="pe-title" id="pe-title">Terjadi kesalahan</div>
+  <div class="pe-msg" id="pe-msg">Coba refresh halaman ini.</div>
+  <button class="pe-back" onclick="window.location.href='../games.html'">← Kembali ke Games</button>
+</div>
+
+<!-- Tombol Share Game — hanya muncul untuk role teacher -->
+<button id="teacher-share-btn" onclick="toggleSharePanel()">
+  📤 Share Game Ini
+</button>
+<div id="teacher-share-panel">
+  <div class="sp-title">📤 Share ke Murid</div>
+  <div class="sp-link-box" id="sp-link-display">—</div>
+  <div class="sp-btn-row">
+    <button class="sp-btn-copy" id="sp-btn-copy" onclick="spCopyLink()">📋 Salin</button>
+    <button class="sp-btn-wa"                    onclick="spShareWA()">💬 WA</button>
+  </div>
+</div>
+
+<!-- Modal Login Wajib — muncul saat guest-via-referral selesaikan Level 2 -->
+<div id="ref-login-overlay">
+  <div id="ref-login-modal">
+    <div class="rl-emoji">🎉</div>
+    <div class="rl-stars" id="rl-stars">⭐⭐⭐</div>
+    <div class="rl-title">Level 2 Selesai!</div>
+    <div class="rl-desc">
+      Kamu sudah main sampai Level 2 — <strong>hampir selesai!</strong><br>
+      Daftar gratis sekarang untuk lanjut ke Level 3 dan simpan progressmu.
+    </div>
+    <button class="rl-btn-primary" onclick="refLoginDaftar()">
+      🎹 Daftar Gratis & Lanjut
+    </button>
+    <button class="rl-btn-secondary" onclick="refLoginMasuk()">
+      Sudah punya akun? Masuk →
+    </button>
+  </div>
+</div>
+
+<div id="traktir-modal-overlay">
+  <div id="traktir-modal">
+    <div class="tm-emoji">🍦</div>
+    <div class="tm-title">Suka gamenya?</div>
+    <div class="tm-desc">Traktir developer MyKey dan dukung terus pengembangan platform ini!</div>
+    <div class="tm-plan-badge">
+      <div class="tm-plan-name">🚀 Note Reading Starter</div>
+      <div class="tm-plan-perks">✅ Akses semua game · 📅 7 hari</div>
+      <div class="tm-price">Rp 25.000</div>
+    </div>
+    <div class="tm-paket-hint">
+      Mau pilihan lebih hemat? <a onclick="window.location.href='../paket.html'">Lihat semua paket →</a>
+    </div>
+    <button class="tm-btn-primary" onclick="traktirAmbil()">🍦 Traktir Sekarang</button>
+    <button class="tm-btn-secondary" onclick="traktirNanti()">Nanti Dulu — Lanjut Main</button>
+  </div>
+</div>
+
+<!-- Modal Assigned Paywall — muncul saat murid coba akses game ke-3 dari guru -->
+<div id="assigned-paywall-overlay">
+  <div id="assigned-paywall-modal">
+    <div class="apw-emoji">🎹</div>
+    <div class="apw-title">Latihan ke-3 Terbuka!</div>
+    <div class="apw-desc">
+      Kamu sudah menyelesaikan <strong>2 latihan gratis</strong> dari
+      <span class="apw-teacher-name">Gurumu</span>. 🎉
+    </div>
+    <div class="apw-highlight">
+      Untuk membuka latihan berikutnya,<br>
+      pilih <strong>paket MyKey</strong> dan lanjut belajar!
+    </div>
+    <button class="apw-btn-primary" onclick="assignedPaywallBeli()">
+      🚀 Lihat Paket MyKey
+    </button>
+  </div>
+</div>
+
+<!-- Modal Assigned Error — muncul saat link invalid atau konflik guru -->
+<div id="assigned-error-overlay">
+  <div id="assigned-error-modal">
+    <div class="ae-emoji">🔒</div>
+    <div class="ae-title">Akses Ditolak</div>
+    <div class="ae-msg" class="ae-msg">Link ini tidak bisa diakses dari akunmu.</div>
+    <button class="ae-btn" onclick="assignedErrorBack()">← Kembali ke Games</button>
+  </div>
+</div>
+
+<!--
+  ══ TIDAK ADA HTML ENGINE DI SINI ══
+  Splash, start, teach, game, score, modal, spotlight, piano, dll —
+  SEMUA di-inject oleh engine/04-dom.js via MKE.injectDOM()
+-->
+
+<script type="module">
+  import {
+    toggleSharePanel,
+    spCopyLink,
+    spShareWA,
+    initOutsideClickHandler,
+  } from './play/teacher.js';
+
+  import { runAuthCheck }              from './play/auth.js';
+  import { showError, setLoadingText } from './play/boot.js';
+
+  // Expose ke onclick HTML (dipanggil dari markup, bukan dari module scope)
+  window.toggleSharePanel = toggleSharePanel;
+  window.spCopyLink       = spCopyLink;
+  window.spShareWA        = spShareWA;
+
+  // Pasang listener klik di luar panel (sekali saat load)
+  initOutsideClickHandler();
+
+  // ── Parse URL params ───────────────────────────────────────────
+  const params = new URLSearchParams(window.location.search);
+  const gameId = params.get('game');
+
+  // ── Referral dari guru — simpan ke sessionStorage ──────────────
+  const refFromUrl = params.get('ref');
+  if (refFromUrl) {
+    sessionStorage.setItem('mykey_ref', refFromUrl.toUpperCase());
+  }
+  const savedRef = sessionStorage.getItem('mykey_ref') || '';
+
+  // ── Validasi gameId ────────────────────────────────────────────
+  if (!gameId) {
+    showError('Game tidak ditemukan', 'URL tidak memiliki parameter game. Coba pilih game dari halaman Games.');
+    throw new Error('No gameId');
+  }
+
+  if (!/^[a-z0-9-]+$/.test(gameId)) {
+    showError('Game tidak valid', `ID game "${gameId}" mengandung karakter tidak valid.`);
+    throw new Error('Invalid gameId format: ' + gameId);
+  }
+
+  // ── Firebase init ───────────────────────────────────────────────
+  setLoadingText('Menghubungkan...');
+  const { auth, db } = await (async () => {
+    const m = await import('../firebase-config.js');
+    return { auth: m.auth, db: m.db };
+  })();
+
+  // ── Auth + akses check → boot game ─────────────────────────────
+  runAuthCheck(auth, db, gameId, savedRef);
+</script>
+
+</body>
+</html>

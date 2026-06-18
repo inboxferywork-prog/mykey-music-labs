@@ -215,16 +215,25 @@
     createUserWithEmailAndPassword, updateProfile,
     onAuthStateChanged, signOut
   } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { doc, setDoc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   // ─── State ────────────────────────────────────────────────────────
   let tempUser = null;
 
   // ─── URL Params ───────────────────────────────────────────────────
-  const urlParams  = new URLSearchParams(window.location.search);
-  const refFromURL = urlParams.get('ref') || sessionStorage.getItem('mykey_ref') || '';
-  const gameFromURL= urlParams.get('game') || '';
-  const fromCoba   = urlParams.get('from') === 'coba';
+  const urlParams       = new URLSearchParams(window.location.search);
+  const refFromURL      = urlParams.get('ref')    || '';
+  const gameFromURL     = urlParams.get('game')   || '';
+  const fromCoba        = urlParams.get('from')   === 'coba';
+  const isCompanionMode = urlParams.get('type')   === 'companion';
+
+  // ─── Mode Pendamping ──────────────────────────────────────────────
+  if (isCompanionMode) {
+    document.getElementById('logo-sub').textContent = '🎓 Daftar sebagai Pendamping';
+    // Ubah teks tombol submit step 2
+    const btnLabel = document.getElementById('btn-finish-label');
+    if (btnLabel) btnLabel.textContent = 'Daftar sebagai Pendamping 🎓';
+  }
 
   // Referral dari URL
   if (refFromURL) {
@@ -258,14 +267,12 @@
   });
 
   function redirectByRole(role) {
-    // Bersihkan referral dari sessionStorage setelah register berhasil
-    sessionStorage.removeItem('mykey_ref');
-    // ✅ Aturan baru: SEMUA role (admin/teacher/student) setelah daftar/login
-    //    diarahkan ke games.html. Akses dashboard masing-masing dilakukan
-    //    via avatar dropdown di navbar games.html.
-    //    Jika user daftar dari share game (?game=xxx), bawa parameter highlight.
+    if (role === 'teacher') {
+      window.location.href = 'teacher.html';
+      return;
+    }
     const dest = gameFromURL
-      ? `games.html?highlight=${encodeURIComponent(gameFromURL)}`
+      ? `games.html?game=${encodeURIComponent(gameFromURL)}`
       : 'games.html';
     window.location.href = dest;
   }
@@ -304,35 +311,81 @@
     return null;
   }
 
-  // ─── Resolve referral code → teacherId ───────────────────────────
+  // ─── Resolve referral code → UID guru ────────────────────────────
   async function resolveTeacherId(refCode) {
     if (!refCode) return null;
     try {
-      const snap = await getDoc(doc(db, 'referralCodes', refCode.toUpperCase()));
-      if (snap.exists()) return snap.data().teacherId || null;
-    } catch(e) { console.warn('Gagal resolve referral:', e); }
-    return null;
+      const q    = query(collection(db, 'users'), where('referralCode', '==', refCode.toUpperCase()));
+      const snap = await getDocs(q);
+      if (snap.empty) return null;
+      return snap.docs[0].id; // UID guru
+    } catch(e) {
+      console.warn('[register] resolveTeacherId gagal:', e);
+      return null;
+    }
   }
 
-  // ─── Build user doc (semua user = student) ────────────────────────
+  // ─── Generate referral code untuk Pendamping ──────────────────────
+  function generateReferralCode(name) {
+    const prefix = (name || 'X').replace(/\s/g, '').substring(0, 4).toUpperCase();
+    const suffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+    return 'GURU-' + prefix + suffix;
+  }
+
+  // ─── Build user doc ───────────────────────────────────────────────
   async function buildUserDoc(uid, name, email, photoURL, waNum) {
+    if (isCompanionMode) {
+      // Mode Pendamping: role teacher, langsung approved, punya referralCode
+      const refCode = generateReferralCode(name);
+      // Buat juga doc di referralCodes/{KODE} agar banner games.html bisa lookup
+      try {
+        await setDoc(doc(db, 'referralCodes', refCode), {
+          teacherUid:  uid,
+          teacherName: name,
+          createdAt:   new Date().toISOString(),
+        });
+      } catch(e) {
+        console.warn('[register] Gagal buat referralCodes doc:', e);
+      }
+      return {
+        uid,
+        name,
+        email,
+        photoURL:         photoURL || '',
+        role:             'teacher',
+        teacherId:        null,
+        referredBy:       null,
+        referredGames:    [],
+        referralCode:     refCode,
+        totalReward:      0,
+        whatsapp:         cleanWA(waNum),
+        membershipTier:   'free',
+        membershipExpiry: null,
+        unlockedGames:    [],
+        language:         'id',
+        createdAt:        new Date().toISOString(),
+        isApproved:       true,  // Langsung aktif, tidak perlu approval
+      };
+    }
+
+    // Mode Member (student) biasa
     const teacherId = await resolveTeacherId(refFromURL);
     return {
       uid,
       name,
       email,
       photoURL:         photoURL || '',
-      role:             'student',       // ✅ selalu student saat daftar
-      teacherId:        teacherId,       // ✅ terisi jika daftar via referral guru
-      referredBy:       refFromURL || null,  // simpan kode undangan (backup)
-      referredGame:     gameFromURL || null, // game yang dishare
+      role:             'student',
+      teacherId:        teacherId,              // ✅ fix: diisi dari referral code
+      referredBy:       refFromURL || null,
+      referredGames:    gameFromURL ? [gameFromURL] : [],
       whatsapp:         cleanWA(waNum),
       membershipTier:   'free',
       membershipExpiry: null,
       unlockedGames:    [],
       language:         'id',
       createdAt:        new Date().toISOString(),
-      isApproved:       true,            // student langsung approved
+      isApproved:       true,
     };
   }
 
@@ -355,7 +408,7 @@
       // Akun baru Google — langsung simpan, skip step 2 WA
       const userData = await buildUserDoc(user.uid, user.displayName || user.email?.split('@')[0] || 'User', user.email, user.photoURL, waNum);
       await setDoc(doc(db, 'users', user.uid), userData);
-      redirectByRole('student');
+      redirectByRole(userData.role);
 
     } catch(e) {
       const msg = e.code === 'auth/popup-closed-by-user' ? 'Login dibatalkan.' : 'Daftar Google gagal: ' + (e.code || e.message);
@@ -412,7 +465,7 @@
       const waNum    = document.getElementById('whatsapp-step2').value.trim() || tempUser.waNum || '';
       const userData = await buildUserDoc(tempUser.uid, tempUser.name, tempUser.email, tempUser.photoURL, waNum);
       await setDoc(doc(db, 'users', tempUser.uid), userData);
-      redirectByRole('student');
+      redirectByRole(userData.role);
     } catch(e) {
       console.error(e);
       showError('error-msg-step2', 'Gagal menyimpan data. Coba lagi ya!');

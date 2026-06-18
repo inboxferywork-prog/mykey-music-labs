@@ -248,8 +248,9 @@
     const WA_ADMIN = '6289686302757';
 
     const PLAN_INFO = {
-      weekly1:  { emoji:'🚀', label:'Note Reading Starter', desc:'Akses semua game • 7 hari',    price:'Rp 25.000' },
-      monthly:  { emoji:'🏆', label:'Note Reading Prime',   desc:'Akses semua game • 30 hari',   price:'Rp 59.000' },
+      weekly1:           { emoji:'🚀', label:'Note Reading Starter',  desc:'Akses semua game • 7 hari',                            price:'Rp 25.000' },
+      monthly:           { emoji:'🏆', label:'Note Reading Prime',    desc:'Akses semua game • 30 hari',                           price:'Rp 59.000' },
+      companion_monthly: { emoji:'🎓', label:'Paket Pendamping',      desc:'Akses semua game + dashboard murid • 30 hari',         price:'Rp 47.000' },
     };
 
     // ── State ─────────────────────────────────────────────────────────────────
@@ -272,6 +273,7 @@
     // ── Helper: update WA link ────────────────────────────────────────────────
     function updateWALink() {
       if (!currentPlan || !currentEmail) return;
+      const isCompanion = planKey === 'companion_monthly';
       const waMsg = [
         `Halo MyKey! 👋`,
         ``,
@@ -279,9 +281,10 @@
         `📦 Paket: ${currentPlan.emoji} ${currentPlan.label} — ${currentPlan.price}`,
         `📧 Email akun: ${currentEmail}`,
         `💳 Metode: Transfer BCA`,
+        isCompanion ? `👤 Tipe akun: Pendamping (Guru/Orang Tua)` : '',
         ``,
         `Bukti transfer terlampir. Mohon konfirmasi upgrade akun. Terima kasih! 🎹`,
-      ].join('\n');
+      ].filter(Boolean).join('\n');
       document.getElementById('wa-btn').href = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(waMsg)}`;
     }
 

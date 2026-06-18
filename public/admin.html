@@ -219,6 +219,27 @@
     select { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-family: var(--display); font-size: 14px; padding: 8px 12px; cursor: pointer; outline: none; }
     select:focus { border-color: var(--accent); }
 
+    .btn-delete { background: var(--red-bg); color: var(--red); border-color: rgba(248,113,113,0.3); }
+    .btn-delete:hover { background: rgba(248,113,113,0.2); }
+
+    /* ── Modal Ubah Tier ── */
+    .tier-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); z-index: 300; display: none; align-items: center; justify-content: center; }
+    .tier-modal-overlay.open { display: flex; }
+    .tier-modal { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 28px; width: 420px; max-width: 92vw; }
+    .tier-modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+    .tier-modal .tm-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; font-family: var(--mono); }
+    .tier-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .tier-opt { padding: 12px 14px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface2); cursor: pointer; transition: all 0.15s; }
+    .tier-opt:hover { border-color: var(--accent); }
+    .tier-opt.selected { border-color: var(--accent); background: var(--accent-glow); }
+    .tier-opt .to-label { font-size: 14px; font-weight: 700; margin-bottom: 2px; }
+    .tier-opt .to-dur   { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+    .tier-opt.free-opt  { grid-column: 1 / -1; }
+    .dur-note { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; font-family: var(--mono); padding: 10px 14px; background: var(--surface2); border-radius: 8px; border: 1px solid var(--border); }
+    .tier-actions { display: flex; gap: 10px; justify-content: flex-end; }
+    .tier-confirm { background: var(--accent); color: white; border-color: var(--accent); }
+    .tier-confirm:hover { background: #534AB7; }
+
     @media (max-width: 900px) {
       .stats-grid { grid-template-columns: repeat(2, 1fr); }
       .broadcast-grid { grid-template-columns: 1fr; }
@@ -253,7 +274,7 @@
     <div class="nav-item active" onclick="showSection('overview', this)"><span class="icon">◈</span> Overview</div>
     <div class="nav-item" onclick="showSection('teachers', this)"><span class="icon">👨‍🏫</span> Guru <span class="nav-badge" id="pending-badge" style="display:none">0</span></div>
     <div class="nav-item" onclick="showSection('students', this)"><span class="icon">🎹</span> Murid</div>
-    <div class="nav-item" onclick="showSection('membership', this)"><span class="icon">⭐</span> Membership</div>
+    <div class="nav-item" onclick="showSection('membership', this)"><span class="icon">⭐</span> Membership <span class="nav-badge" id="pending-payment-badge" style="display:none;background:var(--yellow);color:#0e0c1a">0</span></div>
     <div class="nav-item" onclick="showSection('broadcast', this)"><span class="icon">📢</span> Broadcast</div>
   </nav>
 
@@ -295,6 +316,21 @@
 
     <!-- TEACHERS -->
     <div id="section-teachers" class="section">
+      <div class="table-card" style="margin-bottom:16px">
+        <div class="table-header">
+          <div class="table-title">🔑 Referral Codes</div>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);font-weight:600;padding:0 20px 12px">
+          Guru yang di-approve sebelum update sistem mungkin belum punya dokumen <code>referralCodes</code> di Firestore.
+          Klik tombol di bawah untuk backfill semua guru approved sekaligus.
+        </p>
+        <div style="padding:0 20px 20px">
+          <button class="action-btn btn-approve" id="btn-backfill" onclick="backfillReferralCodes()" style="padding:10px 20px;font-size:13px">
+            ⚙️ Backfill Referral Codes
+          </button>
+          <span id="backfill-status" style="margin-left:12px;font-size:13px;font-weight:700;color:var(--text-muted)"></span>
+        </div>
+      </div>
       <div class="table-card">
         <div class="table-header"><div class="table-title">👨‍🏫 Semua Guru</div><div class="table-count" id="teachers-count">memuat...</div></div>
         <div id="teachers-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
@@ -311,6 +347,15 @@
 
     <!-- MEMBERSHIP -->
     <div id="section-membership" class="section">
+      <!-- Antrian Menunggu Konfirmasi -->
+      <div class="table-card" id="pending-payment-card" style="margin-bottom:24px">
+        <div class="table-header">
+          <div class="table-title">⏳ Menunggu Konfirmasi Pembayaran</div>
+          <div class="table-count" id="pending-payment-count">memuat...</div>
+        </div>
+        <div id="pending-payment-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
+      </div>
+      <!-- Semua User -->
       <div class="table-card">
         <div class="table-header"><div class="table-title">⭐ Kelola Membership</div><div class="table-count" id="membership-count">memuat...</div></div>
         <div id="membership-list"><div class="loading"><span class="spinner"></span>Memuat data...</div></div>
@@ -413,16 +458,59 @@
   </div>
 </div>
 
+<!-- Modal Ubah Tier -->
+<div class="tier-modal-overlay" id="tier-modal-overlay">
+  <div class="tier-modal">
+    <h3>⭐ Ubah Membership</h3>
+    <div class="tm-sub"><span id="tm-user-name"></span> · <span id="tm-user-email"></span></div>
+
+    <div class="tier-row">
+      <div class="tier-opt free-opt" data-tier="free" onclick="selectTierOpt('free')">
+        <div class="to-label">🆓 Free</div>
+        <div class="to-dur">Tanpa akses premium · tanpa expiry</div>
+      </div>
+      <div class="tier-opt" data-tier="weekly1" onclick="selectTierOpt('weekly1')">
+        <div class="to-label">🚀 1 Minggu</div>
+        <div class="to-dur">7 hari · Rp 44.900</div>
+      </div>
+      <div class="tier-opt" data-tier="weekly2" onclick="selectTierOpt('weekly2')">
+        <div class="to-label">🔥 2 Minggu</div>
+        <div class="to-dur">14 hari · Rp 74.900</div>
+      </div>
+      <div class="tier-opt" data-tier="monthly" onclick="selectTierOpt('monthly')">
+        <div class="to-label">🏆 1 Bulan</div>
+        <div class="to-dur">30 hari · Rp 99.900</div>
+      </div>
+      <div class="tier-opt" data-tier="companion_monthly" onclick="selectTierOpt('companion_monthly')">
+        <div class="to-label">🤝 1 Bulan (Pendamping)</div>
+        <div class="to-dur">30 hari · harga pendamping</div>
+      </div>
+      <div class="tier-opt" data-tier="icecream" onclick="selectTierOpt('icecream')" style="opacity:0.5">
+        <div class="to-label">🍦 Es Krim <span style="font-size:10px;color:var(--text-muted)">(deprecated)</span></div>
+        <div class="to-dur">3 hari · Rp 19.900</div>
+      </div>
+    </div>
+
+    <div class="dur-note" id="tier-note">Pilih tier di atas.</div>
+
+    <div class="tier-actions">
+      <button class="modal-btn modal-cancel" onclick="closeTierModal()">Batal</button>
+      <button class="modal-btn modal-confirm tier-confirm" onclick="confirmTierChange()">✅ Simpan Perubahan</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { auth, db } from './firebase-config.js';
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-  import { collection, getDocs, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { collection, getDocs, doc, getDoc, updateDoc, deleteDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
   // ─── EmailJS Init ───
   emailjs.init('aVdI_0jFeIXyBYct-');
 
   const EMAILJS_SERVICE  = 'service_uwppo8j';
   const EMAILJS_TEMPLATE = 'template_7w8yfub';
+  const EMAILJS_TEMPLATE_TIER = 'template_tier_change'; // ← Template baru untuk notif tier
   const APP_URL = 'https://mykey-music-labs.web.app';
 
   // ─── State ───
@@ -463,6 +551,11 @@
     const badge = document.getElementById('pending-badge');
     badge.textContent = pending;
     badge.style.display = pending > 0 ? 'inline-block' : 'none';
+
+    const pendingPayment = allUsers.filter(u => u.membershipPendingConfirm === true).length;
+    const payBadge = document.getElementById('pending-payment-badge');
+    payBadge.textContent = pendingPayment;
+    payBadge.style.display = pendingPayment > 0 ? 'inline-block' : 'none';
   }
 
   // ─── Navigation ───
@@ -533,12 +626,13 @@
     if (!students.length) { document.getElementById('students-list').innerHTML = `<div class="empty-state"><div class="empty-icon">🎹</div><div class="empty-text">Belum ada murid terdaftar</div></div>`; return; }
     const teacherMap = {};
     allUsers.filter(u => u.role === 'teacher').forEach(t => teacherMap[t.id] = t.name);
-    document.getElementById('students-list').innerHTML = `<table><thead><tr><th>MURID</th><th>GURU</th><th>MEMBERSHIP</th><th>BERGABUNG</th></tr></thead><tbody>
+    document.getElementById('students-list').innerHTML = `<table><thead><tr><th>MURID</th><th>GURU</th><th>MEMBERSHIP</th><th>BERGABUNG</th><th>AKSI</th></tr></thead><tbody>
       ${students.map(u => `<tr>
         <td><div class="user-cell"><div class="user-avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div class="user-name">${esc(u.name||'-')}</div><div class="user-email">${esc(u.email||'-')}</div></div></div></td>
         <td style="color:var(--text-muted);font-size:13px">${u.teacherId ? (teacherMap[u.teacherId]||'Guru Tidak Ditemukan') : '—'}</td>
         <td>${membershipBadge(u.membershipTier)}</td>
         <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${formatDate(u.createdAt)}</td>
+        <td><button class="action-btn btn-delete" onclick="confirmDelete('${u.id}','${esc(u.name||'User')}','${esc(u.email||'')}')">🗑 Hapus</button></td>
       </tr>`).join('')}
     </tbody></table>`;
   }
@@ -546,14 +640,45 @@
   // ─── MEMBERSHIP ───
   function renderMembership() {
     const users = allUsers.filter(u => u.role !== 'admin');
+    const pending = users.filter(u => u.membershipPendingConfirm === true);
+
+    // ── Antrian pending ──
+    const pendingCountEl = document.getElementById('pending-payment-count');
+    const pendingListEl  = document.getElementById('pending-payment-list');
+    pendingCountEl.textContent = pending.length + ' antrian';
+    if (pending.length === 0) {
+      pendingListEl.innerHTML = `<div class="empty-state"><div class="empty-icon">✅</div><div class="empty-text">Tidak ada pembayaran yang menunggu konfirmasi</div></div>`;
+    } else {
+      pendingListEl.innerHTML = `<table><thead><tr><th>USER</th><th>TIER SAAT INI</th><th>PLAN DIMINTA</th><th>ORDER ID</th><th>DIMINTA PADA</th><th>AKSI</th></tr></thead><tbody>
+        ${pending.map(u => {
+          const planLabel = TIER_DURATIONS[u.pendingPlanType]?.label || u.pendingPlanType || '—';
+          return `<tr>
+            <td><div class="user-cell"><div class="user-avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div class="user-name">${esc(u.name||'-')}</div><div class="user-email">${esc(u.email||'-')}</div></div></div></td>
+            <td>${membershipBadge(u.membershipTier)}</td>
+            <td><span class="badge badge-pending">${esc(planLabel)}</span></td>
+            <td><span class="code-text" style="font-size:11px">${esc(u.pendingOrderId||'—')}</span></td>
+            <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${formatDate(u.membershipRequestedAt)}</td>
+            <td>
+              <button class="action-btn btn-approve" onclick="openTierModal('${u.id}','${esc(u.name||'User')}','${esc(u.email||'')}','${u.membershipTier||'free'}')">✏️ Set Tier</button>
+            </td>
+          </tr>`;
+        }).join('')}
+      </tbody></table>`;
+    }
+
+    // ── Semua user ──
     document.getElementById('membership-count').textContent = users.length + ' user';
     if (!users.length) { document.getElementById('membership-list').innerHTML = `<div class="empty-state"><div class="empty-icon">⭐</div><div class="empty-text">Belum ada user</div></div>`; return; }
-    document.getElementById('membership-list').innerHTML = `<table><thead><tr><th>USER</th><th>ROLE</th><th>TIER SAAT INI</th><th>UBAH TIER</th></tr></thead><tbody>
+    document.getElementById('membership-list').innerHTML = `<table><thead><tr><th>USER</th><th>ROLE</th><th>TIER SAAT INI</th><th>EXPIRY</th><th>AKSI</th></tr></thead><tbody>
       ${users.map(u => `<tr>
         <td><div class="user-cell"><div class="user-avatar">${(u.name||'?')[0].toUpperCase()}</div><div><div class="user-name">${esc(u.name||'-')}</div><div class="user-email">${esc(u.email||'-')}</div></div></div></td>
-        <td><span class="badge ${u.role==='teacher'?'badge-approved':'badge-student'}">${u.role}</span></td>
-        <td>${membershipBadge(u.membershipTier)}</td>
-        <td><select onchange="changeTier('${u.id}',this.value)"><option value="free" ${u.membershipTier==='free'?'selected':''}>🆓 Free</option><option value="icecream" ${u.membershipTier==='icecream'?'selected':''}>🍦 Es Krim</option><option value="weekly1" ${u.membershipTier==='weekly1'?'selected':''}>🚀 1 Minggu</option><option value="weekly2" ${u.membershipTier==='weekly2'?'selected':''}>🔥 2 Minggu</option><option value="monthly" ${u.membershipTier==='monthly'?'selected':''}>🏆 1 Bulan</option></select></td>
+        <td><span class="badge ${u.role==='teacher'?'badge-approved':u.role==='student'?'badge-student':'badge-rejected'}">${u.role||'undefined'}</span></td>
+        <td>${membershipBadge(u.membershipTier)}${u.membershipPendingConfirm ? ' <span style="font-size:11px;color:var(--yellow)">⏳</span>' : ''}</td>
+        <td style="font-family:var(--mono);font-size:12px;color:var(--text-muted)">${u.membershipExpiry ? formatDate(u.membershipExpiry) : '—'}</td>
+        <td>
+          <button class="action-btn btn-approve" onclick="openTierModal('${u.id}','${esc(u.name||'User')}','${esc(u.email||'')}','${u.membershipTier||'free'}')">✏️ Ubah</button>
+          <button class="action-btn btn-delete" onclick="confirmDelete('${u.id}','${esc(u.name||'User')}','${esc(u.email||'')}')">🗑 Hapus</button>
+        </td>
       </tr>`).join('')}
     </tbody></table>`;
   }
@@ -668,16 +793,75 @@
     try {
       if (type === 'approve') {
         await updateDoc(doc(db, 'users', uid), { isApproved: true });
+
+        // Buat dokumen /referralCodes/{KODE} supaya murid bisa resolve teacherId saat register
+        const guruSnap = await getDoc(doc(db, 'users', uid));
+        if (guruSnap.exists()) {
+          const refCode     = guruSnap.data().referralCode;
+          const teacherName = guruSnap.data().name || '';
+          if (refCode) {
+            await setDoc(doc(db, 'referralCodes', refCode.toUpperCase()), {
+              teacherId:   uid,
+              teacherName: teacherName,
+              createdAt:   new Date().toISOString(),
+            });
+          }
+        }
+
         showToast(`✅ ${name} berhasil diapprove`, 'success');
-      } else {
+      } else if (type === 'reject') {
         await updateDoc(doc(db, 'users', uid), { isApproved: 'rejected' });
         showToast(`🚫 ${name} ditolak/dicabut aksesnya`, 'error');
+      } else if (type === 'delete') {
+        await deleteDoc(doc(db, 'users', uid));
+        allUsers = allUsers.filter(u => u.id !== uid);
+        showToast(`🗑 Akun ${name} dihapus dari Firestore`, 'success');
+        renderCurrentSection();
+        updatePendingBadge();
+        return;
       }
       const idx = allUsers.findIndex(u => u.id === uid);
       if (idx > -1) allUsers[idx].isApproved = type === 'approve' ? true : 'rejected';
       renderCurrentSection();
       updatePendingBadge();
     } catch (e) { showToast('Gagal: ' + e.message, 'error'); }
+  };
+
+  window.backfillReferralCodes = async function() {
+    const btn    = document.getElementById('btn-backfill');
+    const status = document.getElementById('backfill-status');
+    btn.disabled = true;
+    status.textContent = '⏳ Memproses...';
+
+    const approvedGurus = allUsers.filter(u => u.role === 'teacher' && u.isApproved === true && u.referralCode);
+    if (approvedGurus.length === 0) {
+      status.textContent = 'Tidak ada guru approved yang perlu dibackfill.';
+      btn.disabled = false;
+      return;
+    }
+
+    let ok = 0, skip = 0, fail = 0;
+    for (const guru of approvedGurus) {
+      try {
+        const code = guru.referralCode.toUpperCase();
+        const refSnap = await getDoc(doc(db, 'referralCodes', code));
+        // Kalau sudah ada tapi belum punya teacherName → update
+        if (refSnap.exists() && refSnap.data().teacherName) { skip++; continue; }
+        await setDoc(doc(db, 'referralCodes', code), {
+          teacherId:   guru.id,
+          teacherName: guru.name || '',
+          createdAt:   refSnap.exists() ? refSnap.data().createdAt : new Date().toISOString(),
+        });
+        ok++;
+      } catch(e) {
+        console.error('[backfill] Gagal untuk', guru.referralCode, e);
+        fail++;
+      }
+    }
+
+    status.style.color = fail > 0 ? 'var(--red)' : 'var(--green)';
+    status.textContent = `✅ ${ok} dibuat · ⏭ ${skip} sudah ada · ${fail > 0 ? '❌ ' + fail + ' gagal' : ''}`.trim();
+    btn.disabled = false;
   };
 
   window.changeTier = async function(uid, tier) {
@@ -687,6 +871,114 @@
       if (idx > -1) allUsers[idx].membershipTier = tier;
       showToast(`⭐ Membership diubah ke ${tier}`, 'success');
     } catch (e) { showToast('Gagal ubah tier: ' + e.message, 'error'); }
+  };
+
+  // ─── TIER MODAL ───
+  const TIER_DURATIONS = {
+    free:              { days: 0,   label: '🆓 Free',                  desc: 'Tanpa expiry' },
+    icecream:          { days: 3,   label: '🍦 Es Krim',              desc: '3 hari akses' },
+    weekly1:           { days: 7,   label: '🚀 1 Minggu',             desc: '7 hari akses' },
+    weekly2:           { days: 14,  label: '🔥 2 Minggu',             desc: '14 hari akses' },
+    monthly:           { days: 30,  label: '🏆 1 Bulan',              desc: '30 hari akses (member)' },
+    companion_monthly: { days: 30,  label: '🤝 1 Bulan (Pendamping)', desc: '30 hari akses (pendamping)' },
+  };
+
+  let _tierTarget = null; // { uid, name, email, currentTier }
+  let _tierSelected = null;
+
+  window.openTierModal = function(uid, name, email, currentTier) {
+    _tierTarget   = { uid, name, email, currentTier };
+    _tierSelected = currentTier;
+
+    document.getElementById('tm-user-name').textContent = name;
+    document.getElementById('tm-user-email').textContent = email;
+
+    // Highlight tier yang sedang aktif
+    document.querySelectorAll('.tier-opt').forEach(el => {
+      el.classList.toggle('selected', el.dataset.tier === currentTier);
+    });
+    updateTierNote();
+    document.getElementById('tier-modal-overlay').classList.add('open');
+  };
+
+  window.closeTierModal = function() {
+    document.getElementById('tier-modal-overlay').classList.remove('open');
+    _tierTarget = null;
+    _tierSelected = null;
+  };
+
+  window.selectTierOpt = function(tier) {
+    _tierSelected = tier;
+    document.querySelectorAll('.tier-opt').forEach(el => {
+      el.classList.toggle('selected', el.dataset.tier === tier);
+    });
+    updateTierNote();
+  };
+
+  function updateTierNote() {
+    const note = document.getElementById('tier-note');
+    if (!_tierSelected || _tierSelected === 'free') {
+      note.textContent = 'Tier Free tidak memiliki tanggal expiry.';
+      return;
+    }
+    const cfg = TIER_DURATIONS[_tierSelected];
+    const expDate = new Date(Date.now() + cfg.days * 86400000);
+    note.textContent = `Expiry akan di-set: ${expDate.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' })} (${cfg.days} hari dari sekarang)`;
+  }
+
+  window.confirmTierChange = async function() {
+    if (!_tierTarget || !_tierSelected) return;
+    const { uid, name, email } = _tierTarget;
+    const tier = _tierSelected;
+    const cfg  = TIER_DURATIONS[tier];
+
+    closeTierModal();
+
+    const updates = { membershipTier: tier };
+    if (tier === 'free') {
+      updates.membershipExpiry = null;
+    } else {
+      const expDate = new Date(Date.now() + cfg.days * 86400000);
+      updates.membershipExpiry = expDate.toISOString();
+    }
+
+    try {
+      await updateDoc(doc(db, 'users', uid), updates);
+      const idx = allUsers.findIndex(u => u.id === uid);
+      if (idx > -1) { allUsers[idx].membershipTier = tier; allUsers[idx].membershipExpiry = updates.membershipExpiry; }
+      showToast(`⭐ Tier ${name} diubah ke ${cfg.label}`, 'success');
+      renderCurrentSection();
+
+      // Kirim email notifikasi ke user
+      if (email && tier !== 'free') {
+        try {
+          const expDate = new Date(updates.membershipExpiry);
+          const expStr  = expDate.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+          await emailjs.send(EMAILJS_SERVICE, EMAILJS_TEMPLATE_TIER, {
+            to_email:   email,
+            user_name:  name || 'Pengguna',
+            tier_label: cfg.label,
+            tier_desc:  cfg.desc,
+            expiry_date: expStr,
+            app_url:    APP_URL,
+          });
+          showToast(`📧 Email notifikasi terkirim ke ${email}`, 'success');
+        } catch (e) {
+          console.warn('Email notifikasi gagal:', e);
+          showToast('⚠️ Tier diubah, tapi email gagal terkirim', 'error');
+        }
+      }
+    } catch (e) { showToast('Gagal ubah tier: ' + e.message, 'error'); }
+  };
+
+  // ─── DELETE USER ───
+  window.confirmDelete = function(uid, name, email) {
+    pendingAction = { type: 'delete', uid, name, email };
+    document.getElementById('modal-title').textContent = '🗑 Hapus Akun Murid';
+    document.getElementById('modal-desc').textContent  = `Hapus akun "${name}" (${email})? Data Firestore akan dihapus. Akun tidak bisa login lagi.`;
+    document.getElementById('modal-confirm-btn').className = 'modal-btn modal-confirm danger';
+    document.getElementById('modal-confirm-btn').textContent = 'Ya, Hapus';
+    document.getElementById('confirm-modal').classList.add('open');
   };
 
   window.logout = async function() { await signOut(auth); window.location.href = 'index.html'; };
@@ -699,10 +991,11 @@
   }
 
   function membershipBadge(tier) {
-    if (tier === 'monthly')  return `<span class="badge badge-premium">🏆 1 Bulan</span>`;
-    if (tier === 'weekly2')  return `<span class="badge badge-premium">🔥 2 Minggu</span>`;
-    if (tier === 'weekly1')  return `<span class="badge" style="background:rgba(77,150,255,0.1);color:#60a5fa;border:1px solid rgba(77,150,255,0.2)">🚀 1 Minggu</span>`;
-    if (tier === 'icecream') return `<span class="badge" style="background:rgba(77,150,255,0.1);color:#60a5fa;border:1px solid rgba(77,150,255,0.2)">🍦 Es Krim</span>`;
+    if (tier === 'monthly')           return `<span class="badge badge-premium">🏆 1 Bulan</span>`;
+    if (tier === 'companion_monthly') return `<span class="badge" style="background:rgba(74,222,128,0.1);color:#4ade80;border:1px solid rgba(74,222,128,0.3)">🤝 1 Bulan (Pendamping)</span>`;
+    if (tier === 'weekly2')           return `<span class="badge badge-premium">🔥 2 Minggu</span>`;
+    if (tier === 'weekly1')           return `<span class="badge" style="background:rgba(77,150,255,0.1);color:#60a5fa;border:1px solid rgba(77,150,255,0.2)">🚀 1 Minggu</span>`;
+    if (tier === 'icecream')          return `<span class="badge" style="background:rgba(77,150,255,0.1);color:#60a5fa;border:1px solid rgba(77,150,255,0.2)">🍦 Es Krim</span>`;
     return `<span class="badge badge-free">🆓 Free</span>`;
   }
 

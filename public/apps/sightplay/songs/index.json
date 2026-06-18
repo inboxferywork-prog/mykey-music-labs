@@ -1,0 +1,55 @@
+{
+  "version": 2,
+  "songs": [
+    {
+      "src": "songs/R1 I'm not the only one.json",
+      "label": "I'm not the only one — 4/4 · 80 BPM · 28 bars · Key F · segments",
+      "title": "I'm not the only one",
+      "composer": "Rockshool Book",
+      "level": "beginner",
+      "listed": true,
+      "collectionId": "rockschool-piano-contemporary",
+      "tags": []
+    },
+    {
+      "src": "songs/R1 Wildest Dream.json",
+      "label": "Wildest Dream — 4/4 · 142 BPM · 48 bars · Key G · segments",
+      "title": "Wildest Dream",
+      "composer": "Rockshool Book",
+      "level": "beginner",
+      "listed": true,
+      "collectionId": "rockschool-piano-contemporary",
+      "tags": []
+    },
+    {
+      "src": "songs/minuet in G major.json",
+      "label": "Minuet in G — 3/4 · 80 BPM · 16 bars · Key G · segments",
+      "title": "Minuet in G",
+      "composer": "Yamaha Book",
+      "level": "beginner",
+      "listed": true,
+      "collectionId": "yamaha-extension-3",
+      "tags": []
+    },
+    {
+      "src": "songs/Minuet Don Giovanni.json",
+      "label": "Minuet Don Giovanni — 3/4 · 110 BPM · 16 bars · Key F · segments",
+      "title": "Minuet Don Giovanni",
+      "composer": "Composer / arranger",
+      "level": "early_beginner",
+      "collectionId": null,
+      "listed": true,
+      "tags": []
+    },
+    {
+      "src": "songs/R8 Bohemian Rhapsody.json",
+      "label": "Bohemian Rhapsody — 4/4 · 72 BPM · 61 bars · Key Bb",
+      "title": "Bohemian Rhapsody",
+      "composer": "Unknown",
+      "level": "advanced",
+      "collectionId": null,
+      "listed": true,
+      "tags": []
+    }
+  ]
+}

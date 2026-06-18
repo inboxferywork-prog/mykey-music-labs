@@ -2,7 +2,8 @@
   "_comment": "Master list semua game MyKey. Untuk tambah game baru: tambah entry di array kategori yang sesuai. Untuk tambah kategori baru: edit _categories + tambah array baru. Untuk tambah sub-kategori: edit field 'subCategories' di kategori terkait + tambah field 'subCategory' di tiap game.",
   "_types": {
     "engine": "Game .js — dijalankan lewat games/play.html?game=[id]",
-    "html": "Game .html legacy — dibuka langsung games/[file]"
+    "html": "Game .html legacy — dibuka langsung games/[file]",
+    "app": "App mandiri — dibuka langsung via URL di field 'url'"
   },
   "_category_fields": {
     "key": "ID internal (kebab-case). Jangan diubah setelah ada game — bersifat permanen.",
@@ -42,11 +43,11 @@
       ]
     },
     {
-      "key": "sight-reading",
-      "label": "🎼 Sight Reading — Main Langsung",
-      "modalLabel": "🎼 Sight Reading",
+      "key": "sightplay",
+      "label": "🎹 Sightplay — Main Lagu",
+      "modalLabel": "🎹 Sightplay",
       "thumbClass": "thumb-interval",
-      "keepIfEmpty": true,
+      "keepIfEmpty": false,
       "subCategories": [
         {
           "key": "c-major",
@@ -59,20 +60,15 @@
         {
           "key": "f-major",
           "label": "F Major"
-        },
-        {
-          "key": "d-minor",
-          "label": "D minor"
-        },
-        {
-          "key": "a-minor",
-          "label": "A minor"
-        },
-        {
-          "key": "e-minor",
-          "label": "E minor"
         }
       ]
+    },
+    {
+      "key": "mini-games",
+      "label": "🪐 Mini Games — Latihan Elemen Lagu",
+      "modalLabel": "🪐 Mini Games",
+      "thumbClass": "thumb-mini-games",
+      "keepIfEmpty": true
     },
     {
       "key": "rhythm",
@@ -680,8 +676,7 @@
       "file": null,
       "dur": "10 menit",
       "subCategory": "alternating-hands",
-      "image": "images/games/the-wheels-on-the-bus.jpg",
-      "featuredOrder": 2
+      "image": "images/games/the-wheels-on-the-bus.jpg"
     },
     {
       "id": "hush-a-little-baby",
@@ -697,6 +692,19 @@
       "image": "images/games/hush-a-little-baby.jpg"
     },
     {
+      "id": "itsy-bitsy-spider",
+      "name": "itsy bitsy spider",
+      "desc": "Latihan bermain Tangan Kanan & Kiri\nJari 1 di middle Do",
+      "emoji": "🎵",
+      "level": "Beginner",
+      "access": "member",
+      "type": "engine",
+      "file": null,
+      "dur": "10 menit",
+      "subCategory": "alternating-hands",
+      "image": "images/games/itsy-bitsy-spider.png"
+    },
+    {
       "id": "if-youre-happy",
       "name": "if you're happy",
       "desc": "Latihan Tangan Kanan & Kiri bergantian,\nJari 1 Middle Do",
@@ -708,6 +716,19 @@
       "dur": "10 menit",
       "subCategory": "alternating-hands",
       "image": "images/games/if-youre-happy.jpg"
+    },
+    {
+      "id": "row-your-boat",
+      "name": "row your boat",
+      "desc": "Latihan Tangan Kanan & Kiri bergantian - Posisi jari middle Do jari 1",
+      "emoji": "🎵",
+      "level": "Beginner",
+      "access": "member",
+      "type": "engine",
+      "file": null,
+      "dur": "10 menit",
+      "subCategory": "alternating-hands",
+      "image": "images/games/row-your-boat.jpg"
     },
     {
       "id": "bola-kecil",
@@ -749,19 +770,6 @@
       "image": "images/games/putar-balik.png"
     },
     {
-      "id": "row-your-boat",
-      "name": "row your boat",
-      "desc": "Latihan Tangan Kanan & Kiri bergantian - Posisi jari middle Do jari 1",
-      "emoji": "🎵",
-      "level": "Beginner",
-      "access": "member",
-      "type": "engine",
-      "file": null,
-      "dur": "10 menit",
-      "subCategory": "alternating-hands",
-      "image": "images/games/row-your-boat.jpg"
-    },
-    {
       "id": "anak-kambing-saya",
       "name": "anak kambing saya",
       "desc": "Latihan Tangan Kanan & Kiri Bergantian.\nJari 1 posisi Middle Do",
@@ -776,8 +784,134 @@
       "featuredOrder": 3
     }
   ],
-  "sight-reading": [],
+  "sightplay": [
+    {
+      "id": "sightplay-roti-panas",
+      "name": "Roti Panas",
+      "desc": "Lagu anak-anak — C Major — Tangan Kanan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "free",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/0101%20Roti%20Panas-Piano.json",
+      "dur": "—",
+      "subCategory": "c-major",
+      "tags": ["C Major", "RH"],
+      "featuredOrder": 1
+    },
+    {
+      "id": "sightplay-lihat-pelangi",
+      "name": "Lihat Pelangi",
+      "desc": "Lagu anak-anak — C Major — Tangan Kanan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/0102%20Lihat%20Pelangi.json",
+      "dur": "—",
+      "subCategory": "c-major",
+      "tags": ["C Major", "RH"]
+    },
+    {
+      "id": "sightplay-pembuat-sepatu",
+      "name": "Pembuat Sepatu",
+      "desc": "Lagu anak-anak — C Major — Kedua Tangan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/0103%20Pembuat%20Sepatu.json",
+      "dur": "—",
+      "subCategory": "c-major",
+      "tags": ["C Major", "Both Hands"]
+    },
+    {
+      "id": "sightplay-sampai-jumpa",
+      "name": "Sampai Jumpa Lagi",
+      "desc": "Lagu anak-anak — C Major — Kedua Tangan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/0105%20Sampai%20Jumpa%20Lagi.json",
+      "dur": "—",
+      "subCategory": "c-major",
+      "tags": ["C Major", "Both Hands"]
+    },
+    {
+      "id": "sightplay-woodpecker",
+      "name": "Woodpecker",
+      "desc": "Lagu anak-anak — C Major — Kedua Tangan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/0106%20Woodpecker.json",
+      "dur": "—",
+      "subCategory": "c-major",
+      "tags": ["C Major", "Both Hands"]
+    },
+    {
+      "id": "sightplay-jam-kuku",
+      "name": "Jam Ku-ku",
+      "desc": "Lagu anak-anak — C Major — Kedua Tangan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/0107%20Jam%20Kuku.json",
+      "dur": "—",
+      "subCategory": "c-major",
+      "tags": ["C Major", "Both Hands"]
+    },
+    {
+      "id": "sightplay-minuet-g",
+      "name": "Minuet in G",
+      "desc": "Bach — G Major — Kedua Tangan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/minuet%20in%20G%20major.json",
+      "dur": "—",
+      "subCategory": "g-major",
+      "tags": ["G Major", "Both Hands"]
+    },
+    {
+      "id": "sightplay-minuet-don-giovanni",
+      "name": "Minuet Don Giovanni",
+      "desc": "Mozart — F Major — Kedua Tangan",
+      "emoji": "🎵",
+      "level": "Pemula",
+      "access": "member",
+      "type": "app",
+      "url": "apps/sightplay/index.html?song=songs/Minuet%20Don%20Giovanni.json",
+      "dur": "—",
+      "subCategory": "f-major",
+      "tags": ["F Major", "Both Hands"]
+    }
+  ],
+  "mini-games": [
+    {
+      "id": "minigames-minuet-g",
+      "name": "Minuet in G",
+      "desc": "Latihan elemen lagu — pilih mini-game di bawah",
+      "emoji": "🪐",
+      "level": "Pemula",
+      "access": "member",
+      "type": "minigames-bundle",
+      "songSrc": "songs/minuet%20in%20G%20major.json",
+      "dur": "—",
+      "tags": ["G Major"],
+      "miniGames": [
+        { "key": "flash-notes",     "label": "Flash Notes",     "emoji": "⚡", "status": "ready", "segment": "seg_phrase_a" },
+        { "key": "match-memori",    "label": "Match Memori",    "emoji": "🃏", "status": "soon" },
+        { "key": "match-note-name", "label": "Match Note-Name", "emoji": "🔤", "status": "soon" }
+      ]
+    }
+  ],
   "rhythm": [],
   "repertoire": [],
-  "musicianship": []
+  "musicianship": [],
+  "unlisted": []
 }
